@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Objective board</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#000,#f5f5f5);--flip:light-dark(#fff,#000);--dim:light-dark(#696969,#a3a3a3);--line:light-dark(#d9d9d9,#383838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0}
+button,select{cursor:pointer}
+textarea{display:block;width:100%;resize:none}
+::placeholder{color:var(--dim);opacity:1}
+ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+.app{min-height:100%;display:grid;grid-template-columns:clamp(210px,27vw,330px) minmax(0,1fr)}
+.menu{width:44px;height:44px;display:grid;place-items:center;margin:-12px 0 -14px 1px}.menu:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+nav{border-right:1px solid var(--ink);padding:28px 14px;display:flex;flex-direction:column;gap:24px}
+h2{margin:0 0 4px 12px;font-size:14px;font-weight:500;color:var(--dim)}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 12px;text-align:left;font-weight:500;line-height:24px;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.item:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.item[aria-current=true]{background:var(--ink);color:var(--flip)}
+.item i{flex:none;font-style:normal;font-weight:400;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
+nav form input{width:100%;height:40px;padding:0 12px}
+nav form input:focus{outline:0;box-shadow:inset 0 -1px var(--ink)}
+.none{margin:0;padding:8px 12px;color:var(--dim)}
+details{margin-top:auto;color:var(--dim)}
+summary{padding:10px 12px;font-size:14px;cursor:pointer}
+details li{display:flex;align-items:flex-start;padding-left:12px}
+details span{flex:1;padding:8px 0;font-size:15px;line-height:22px;text-decoration:line-through;overflow-wrap:anywhere}
+.lockrow{display:flex;flex-wrap:wrap;gap:0 16px;padding-left:12px;margin-top:-16px}.lockrow button{min-height:40px;font-size:14px;color:var(--dim)}.lockrow button:hover{color:var(--ink)}
+details button{min-height:38px;padding:0 8px;font-size:14px}details button:hover{color:var(--ink)}
+</style>
+<div class="app" id="app" inert>
+<nav aria-label="Tasks" id="nav">
+<button type="button" class="menu" id="b-home" aria-label="Home" title="Home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button>
+<section aria-labelledby="h-l"><h2 id="h-l">Large</h2><div id="list-l"></div><form data-size="l"><input id="add-l" placeholder="+ Add large" aria-label="Add a large task" autocomplete="off" enterkeyhint="done"></form></section>
+<section aria-labelledby="h-m"><h2 id="h-m">Medium</h2><div id="list-m"></div><form data-size="m"><input id="add-m" placeholder="+ Add medium" aria-label="Add a medium task" autocomplete="off" enterkeyhint="done"></form></section>
+<div id="old" style="margin-top:auto"></div>
+<div class="lockrow"><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Change password</button><button type="button" id="b-link">Add device</button></div>
+</nav>
+<style>
+.home{display:none;min-height:100%;padding:16px max(20px,2vw) 56px}
+.athome .home{display:block}.athome .app{display:block}.athome nav,.athome main{display:none}
+.home header{display:flex;align-items:center;gap:8px}.home header .menu{margin:0 0 0 -11px}
+.home h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.map{position:relative;max-width:1180px;margin:0 auto}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map .ln{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round;pointer-events:none}.map .ln.maybe{stroke-dasharray:1 7}
+.map .hit{stroke:transparent;stroke-width:20;fill:none;cursor:pointer}
+.map .ln.on{stroke-width:3}.map .knot{fill:var(--ink)}
+.spot{position:absolute;left:0;top:0;width:max-content;max-width:min(240px,44vw);text-align:center}
+.box{position:relative;display:inline-block}
+.node{display:block;padding:12px 18px;line-height:1.2;overflow-wrap:anywhere;border:1.5px solid var(--ink);background:var(--bg);font-weight:500;font-size:16px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.l .node{background:var(--ink);color:var(--flip);font-size:20px;font-weight:600;padding:17px 24px;letter-spacing:-.01em}
+.node:hover,.aim .node{box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 18%,transparent)}
+.held .node{cursor:grabbing}
+.spot p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer}
+.pull{position:absolute;right:-17px;top:-17px;width:34px;height:34px;display:grid;place-items:center;cursor:crosshair;touch-action:none}
+.pull::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+.pull:hover::before,.pull:focus-visible::before,.from .pull::before{width:14px;height:14px;background:var(--ink)}
+.why button{margin-left:10px;color:var(--dim);font-size:14px;min-height:32px;text-decoration:underline;text-underline-offset:3px}.why button:hover{color:var(--ink)}
+.why:empty{display:none}.why{max-width:680px;margin:14px auto 0;text-align:center;font-size:16px;line-height:1.5;text-wrap:pretty}
+.below{max-width:680px;margin:28px auto 0;padding-bottom:110px}
+.below h2{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--dim)}
+.sug{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sug p{flex:1;margin:0;line-height:1.5}
+.sug button,.askrow button,.more{flex:none;min-height:32px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}.sug button:hover,.askrow button:hover,.more:hover{color:var(--ink)}
+.sug .x,.askrow .x{width:32px;min-width:32px;font-size:18px;text-decoration:none}
+.more{min-height:44px;border-top:1px solid var(--line);width:100%;text-align:left}
+#askform{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#askform div{display:flex;max-width:680px;margin:0 auto}#askform input{flex:1;height:50px;padding:0 14px;border:1px solid var(--ink);border-right:0;background:var(--bg)}#askform input:focus{outline:0;box-shadow:inset 0 -2px var(--ink)}
+.athome .toast{bottom:98px}
+#askform button{height:50px;padding:0 22px;background:var(--ink);color:var(--flip);font-weight:600}
+.askrow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.5}.askrow p{flex:1;margin:0}.askrow small{display:block;font-size:14px;color:var(--dim)}
+.read{margin:8px 0 0;font-size:14px;color:var(--dim)}
+.linked{margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--dim)}.linked:empty{display:none}
+.linked button{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+main{position:relative;container-type:inline-size;display:flex;flex-direction:column}
+.pad{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,27cqi,230px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head small" "note small";gap:0 clamp(18px,4cqi,40px);padding:clamp(24px,5cqi,56px) clamp(20px,6cqi,64px) clamp(24px,5cqi,40px)}
+.head{grid-area:head}
+#name{font-size:clamp(28px,5.6cqi,44px);font-weight:600;letter-spacing:-.035em;line-height:1.08;overflow:hidden;padding:0 0 4px}
+#name:focus{outline:0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:4px 0 14px;font-size:15px;color:var(--dim)}
+.acts button,.acts select{min-height:40px}
+.acts button:hover,.acts select:hover{color:var(--ink)}
+.acts option{background:var(--bg);color:var(--ink)}
+.steps li{display:flex;align-items:flex-start}
+.steps input[type=checkbox]{flex:none;appearance:none;width:16px;height:16px;margin:10px 12px 0 0;border:1.5px solid var(--ink);display:grid;place-items:center;cursor:pointer}
+.steps input:checked{background:var(--ink)}
+.steps input:checked::after{content:"";width:8px;height:4px;margin-top:-2px;border:solid var(--flip);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.steps label{flex:1;padding:6px 0;line-height:24px;overflow-wrap:anywhere;cursor:pointer}
+.steps input:checked+label{color:var(--dim);text-decoration:line-through}
+.steps button{flex:none;width:36px;height:36px;color:var(--dim)}
+#stepform input{width:100%;height:38px;margin-bottom:12px}
+#stepform input:focus{outline:0;box-shadow:inset 0 -1px var(--ink)}
+#note{grid-area:note;min-height:max(300px,45vh);height:100%;font-size:18px;line-height:1.65;padding:6px 0}
+#note:focus{outline:0}
+.small{grid-area:small;align-self:start;height:50%;overflow-y:auto;color:var(--dim);font-size:15px;border-left:1px solid var(--line);padding:0 2px 0 18px}
+.small.low{align-self:end}
+.small .cap{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.small h2{margin:0}
+.small .cap button{min-height:36px;font-size:13px;text-decoration:underline;text-underline-offset:3px}.small .cap button:hover{color:var(--ink)}
+.small li{display:flex;align-items:flex-start}
+.small .dot{flex:none;width:24px;height:36px;margin-left:-9px;display:grid;place-items:center}
+.small .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-sizing:border-box}
+.small .dot:hover::before,.small .dot:focus-visible::before{width:14px;height:14px;background:none;border:1.5px solid var(--ink)}
+.small .item{padding:7px 4px;min-height:36px;font-weight:400;line-height:22px}
+.small .item:hover{background:none;color:var(--ink)}
+.small .item[aria-current=true]{background:none;color:var(--ink);font-weight:600}
+.small form input{width:100%;height:36px;padding-left:20px}
+.small form input:focus{outline:0;box-shadow:inset 0 -1px var(--ink)}
+#saved{font-size:13px}
+@media(max-width:600px){.sug{flex-wrap:wrap;gap:0 16px}.sug p{flex:1 1 calc(100% - 50px);order:-2}.sug .x{order:-1}.map .node{font-size:15px;padding:10px 12px}.map .l .node{font-size:17px;padding:13px 14px}.why{text-align:left}.app{display:block}nav{border:0;border-bottom:1px solid var(--ink);padding:16px 8px}.pad{grid-template-columns:minmax(0,1fr);grid-template-areas:"small" "head" "note";grid-template-rows:auto;gap:20px 0}.small,.small.low{align-self:auto;height:auto;border:0;padding:0}.small .cap button{display:none}}
+</style>
+<div class="home" id="home">
+<header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1></header>
+<div class="map" id="map"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
+<p class="why" id="why" role="status"></p>
+<div class="below">
+<div id="sugs"></div>
+<div id="asks"></div>
+<p class="read" id="readat"></p>
+</div>
+<form id="askform"><div><input id="ask" aria-label="Tell Claude" placeholder="Tell Claude, e.g. put a meeting on Thursday at 2" autocomplete="off" enterkeyhint="send"><button type="submit">Save</button></div></form>
+</div>
+<main id="main" aria-label="Notepad">
+<div class="pad">
+<div class="head" id="head" hidden>
+<textarea id="name" rows="1" aria-label="Task name"></textarea>
+<div class="acts"><select id="size" aria-label="Size"><option value="l">Large</option><option value="m">Medium</option><option value="s">Small</option></select><button type="button" id="b-done">Done</button><button type="button" id="b-pop">Pop out</button><button type="button" id="b-del">Delete</button><span id="saved" role="status"></span></div>
+<p class="linked" id="linked"></p>
+<ul class="steps" id="steps"></ul>
+<form id="stepform"><input id="step" placeholder="+ Add subtask" aria-label="Add a subtask" autocomplete="off" enterkeyhint="done"></form>
+</div>
+<textarea id="note" aria-label="Notes" placeholder="Write anything here" hidden></textarea>
+<aside class="small" id="small" aria-labelledby="h-s"><div class="cap"><h2 id="h-s">Small</h2><button type="button" id="b-low">Move down</button></div><div id="list-s"></div><form data-size="s"><input id="add-s" placeholder="+ Add small" aria-label="Add a small task" autocomplete="off" enterkeyhint="done"></form></aside>
+</div>
+</main>
+</div>
+<style>
+.win{position:fixed;z-index:5;width:360px;height:340px;min-width:240px;min-height:180px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--ink);box-shadow:0 14px 40px rgb(0 0 0/.22);resize:both;overflow:hidden}
+.win header{flex:none;display:flex;align-items:center;background:var(--ink);color:var(--flip);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.win b{flex:1;padding:0 14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win header button{flex:none;width:44px;height:44px;font-size:20px;line-height:1}
+.win header button:focus-visible{outline-color:var(--flip);outline-offset:-5px}
+.win textarea{flex:1;padding:14px 16px;font-size:16px;line-height:1.6}.win textarea:focus{outline:0}
+.toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;max-width:calc(100vw - 32px);padding:4px 20px;background:var(--ink);color:var(--flip);font-size:15px}
+.toast button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+</style>
+<style>
+body.locked .app{filter:blur(9px)}body.locked #askform{display:none}body.locked #wins,body.locked #toast{display:none}
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.gate form{width:min(340px,100%);display:grid;gap:12px;padding:28px;background:var(--bg);border:1px solid var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.18)}
+.gate h1{margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.gate input{width:100%;height:48px;padding:0 14px;border:1px solid var(--dim)}
+.gate button[type=submit]{height:48px;background:var(--ink);color:var(--flip);font-weight:600}
+.gate button:disabled{opacity:.5;cursor:default}
+.gate button[type=button]{min-height:40px;color:var(--dim)}
+.gate p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}.gate p:empty{display:none}
+.gate p[role=alert]{color:var(--ink);font-weight:600}
+</style>
+<div class="gate" id="gate"><form id="gateform" aria-labelledby="g-title">
+<h1 id="g-title">Password</h1>
+<p id="g-help"></p>
+<input id="g-repo" aria-label="Private data repo" placeholder="you/objective-board-data" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+<input type="password" id="g-token" aria-label="GitHub token" placeholder="GitHub token" autocomplete="off" hidden>
+<input type="password" id="g-pass" aria-label="Password" autocomplete="off" disabled>
+<input type="password" id="g-again" aria-label="Type it again" placeholder="Type it again" autocomplete="off" hidden>
+<p role="alert" id="g-err"></p>
+<button type="submit" id="g-go" disabled>Unlock</button>
+<button type="button" id="g-cancel" hidden>Cancel</button>
+</form></div>
+<div id="wins"></div>
+<div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
+<script>
+{
+const $=i=>document.getElementById(i), SIZES=['l','m','s'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let tasks={}, sel=null, ready=false, note='Loading your tasks', col=null, tt, undoFn=null, top=5, last=null, locked=true, atHome=true;
+const pend={}, chain={}, wait={}, shown={}, wins={};
+try{sel=localStorage.getItem('sel')}catch{}
+
+/* ---------- saving ---------- */
+/* after a save, keep what is on screen until the store hands that same version back */
+const hold={}, canon=o=>o&&JSON.stringify(Object.keys(o).filter(k=>k!=='id').sort().map(k=>[k,o[k]]));
+const busy=id=>pend[id]>0||wait[id];
+function status(){const n=Object.values(pend).some(x=>x>0)||Object.values(wait).some(Boolean);$('saved').textContent=!ready?'':n?'Saving':store?.state||''}
+function write(id){
+  clearTimeout(wait[id]);wait[id]=0;if(!col)return;
+  pend[id]=(pend[id]||0)+1;status();
+  chain[id]=(chain[id]||Promise.resolve()).then(()=>{
+    const t=tasks[id];hold[id]={v:canon(t),until:Date.now()+8000};setTimeout(()=>last&&take(last),8100);return t?col.doc(id).set(JSON.parse(JSON.stringify(t))):col.doc(id).delete();
+  }).then(()=>{pend[id]--;status()},()=>{pend[id]--;delete hold[id];$('saved').textContent='Not saved';toast('That change didn’t save.','Try again',()=>write(id))});
+}
+function put(id,change,soon){
+  tasks[id]={...tasks[id],...change};
+  if(soon){clearTimeout(wait[id]);wait[id]=setTimeout(()=>write(id),500);status()}else write(id);
+  draw();
+}
+const flush=()=>{for(const id in wait)if(wait[id])write(id)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+function toast(msg,label,fn){
+  clearTimeout(tt);$('t-msg').textContent=msg;$('t-btn').textContent=label;undoFn=fn;$('toast').hidden=false;
+  tt=setTimeout(()=>{$('toast').hidden=true},7000);
+}
+$('t-btn').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+
+/* Ctrl or Cmd + Enter closes the popup you are in, or the front one. The text is already kept. */
+addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey)||locked)return;
+  const w=e.target.closest?.('.win')||Object.values(wins).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];
+  if(!w)return;
+  e.preventDefault();e.stopImmediatePropagation();w.shut();
+},true);
+
+/* ---------- drawing ---------- */
+const sorted=()=>Object.values(tasks).sort((a,b)=>SIZES.indexOf(a.size)-SIZES.indexOf(b.size)||(a.order||0)-(b.order||0));
+const grow=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
+function fill(id,html){if(shown[id]!==html){shown[id]=html;$(id).innerHTML=html}}
+function same(e,v){if(e.value!==v)e.value=v}
+function row(t){
+  const s=t.steps||[], n=s.length?`<i>${s.filter(x=>x.done).length}/${s.length}</i>`:'';
+  const b=`<button type="button" class="item" data-id="${esc(t.id)}" title="Triple click to pop out"><span>${esc(t.name)}</span>${n}</button>`;
+  return t.size==='s'?`<li><button type="button" class="dot" data-done="${esc(t.id)}" aria-label="Finish ${esc(t.name)}" title="Mark done"></button>${b}</li>`:`<li>${b}</li>`;
+}
+/* while locked, only stand-in words sit behind the blur, never the real tasks */
+function blank(){
+  const f=(k,n)=>fill('list-'+k,'<ul>'+Array.from({length:n},(_,i)=>`<li><span class="item">${['Something here','A longer piece of work','Another thing','Work','One more item'][i]}</span></li>`).join('')+'</ul>');
+  f('l',5);f('m',3);f('s',2);fill('old','');fill('steps','');
+  clearHome();document.body.classList.remove('athome');$('linked').innerHTML='';
+  $('head').hidden=$('note').hidden=false;$('stepform').hidden=true;$('name').value='A page of notes';$('note').value='Some lines of writing\nthat are not your notes';
+}
+function draw(){
+  if(locked)return blank();
+  const all=sorted(), live=all.filter(t=>!t.done), old=all.filter(t=>t.done);
+  if(ready&&(!tasks[sel]||tasks[sel].done))sel=live[0]?.id||null;
+  for(const k of SIZES){
+    const mine=live.filter(t=>t.size===k);
+    fill('list-'+k,!ready?(k==='l'?`<p class="none">${esc(note)}</p>`:''):`<ul>${mine.map(row).join('')}</ul>`);
+    $('add-'+k).disabled=!ready;
+  }
+  const wasOpen=$('old').querySelector('details')?.open;
+  fill('old',old.length?`<details><summary>${old.length} done</summary><ul>${old.map(t=>`<li><span>${esc(t.name)}</span><button type="button" data-back="${esc(t.id)}" aria-label="Bring back ${esc(t.name)}">Undo</button><button type="button" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">×</button></li>`).join('')}</ul></details>`:'');
+  if(wasOpen&&$('old').firstChild)$('old').firstChild.open=true;
+  document.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-current',b.dataset.id===sel));
+  document.body.classList.toggle('athome',atHome);
+  const t=ready&&tasks[sel];
+  $('head').hidden=$('note').hidden=!t;
+  if(t){
+    if(document.activeElement!==$('name')||$('name').dataset.id!==sel){same($('name'),t.name);$('name').dataset.id=sel}
+    same($('note'),t.info||'');same($('size'),t.size);
+    $('stepform').hidden=t.size!=='l'&&!t.steps?.length;
+    fill('steps',(t.steps||[]).map(s=>`<li><input type="checkbox" id="k-${esc(s.id)}" data-step="${esc(s.id)}" ${s.done?'checked':''}><label for="k-${esc(s.id)}">${esc(s.name)}</label><button type="button" data-unstep="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join(''));
+    $('linked').innerHTML=linksOf(sel).map(l=>{const o=l.a===sel?l.b:l.a;return`<button type="button" data-go="${esc(o)}" title="${esc(l.why)}">${esc(tasks[o].name)}</button>`}).join(', ');
+    if($('linked').innerHTML)$('linked').prepend('Connected to ');
+    grow($('name'));
+  }
+  if(atHome)drawHome();
+  for(const id in wins){
+    if(!tasks[id]||tasks[id].done){wins[id].remove();delete wins[id];remember();continue}
+    wins[id].querySelector('b').textContent=tasks[id].name;same(wins[id].querySelector('textarea'),tasks[id].info||'');
+  }
+  status();
+}
+
+/* ---------- tasks ---------- */
+function pick(id){sel=id;$('step').value='';try{localStorage.setItem('sel',id)}catch{}draw()}
+function finish(id){put(id,{done:true});toast('Done.','Undo',()=>put(id,{done:false}))}
+function remove(id){const old=tasks[id];delete tasks[id];write(id);draw();toast('Deleted.','Undo',()=>{tasks[id]=old;write(id);draw()})}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){atHome=false;return pick(d.go)}
+  if(b.matches('.item')){
+    if(e.detail>=3)return pop(d.id);
+    if(d.id!==sel)pick(d.id);
+    if(e.detail<2&&innerWidth<=600)$('head').scrollIntoView({block:'start'});
+  }
+  else if(d.done)finish(d.done);
+  else if(d.back)put(d.back,{done:false});
+  else if(d.del)remove(d.del);
+  else if(d.unstep)put(sel,{steps:tasks[sel].steps.filter(s=>s.id!==d.unstep)});
+});
+$('b-done').onclick=()=>finish(sel);
+$('b-del').onclick=()=>remove(sel);
+$('b-pop').onclick=()=>pop(sel);
+$('size').onchange=e=>put(sel,{size:e.target.value,order:Date.now()});
+$('steps').onchange=e=>{const k=e.target.dataset.step;if(k)put(sel,{steps:tasks[sel].steps.map(s=>s.id===k?{...s,done:e.target.checked}:s)})};
+$('note').oninput=e=>put(sel,{info:e.target.value},true);
+$('name').oninput=e=>{grow(e.target);const v=e.target.value.replace(/\s+/g,' ').trim();if(v&&tasks[sel])put(sel,{name:v},true)};
+$('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('note').focus()}};
+$('name').onblur=()=>{if(tasks[sel]){same($('name'),tasks[sel].name);grow($('name'))}};
+addEventListener('resize',()=>grow($('name')));
+document.addEventListener('submit',e=>{
+  if(e.target.id==='gateform'||e.target.id==='askform')return;
+  e.preventDefault();const f=e.target, i=f.querySelector('input'), v=i.value.trim();if(!v||!ready)return;i.value='';
+  if(f.dataset.size){const id=uid();tasks[id]={id,name:v,size:f.dataset.size,done:false,info:'',steps:[],order:Date.now()};write(id);draw()}
+  else put(sel,{steps:[...(tasks[sel].steps||[]),{id:uid(),name:v,done:false}]});
+});
+
+/* ---------- home: a map of the large and medium tasks ----------
+   links, suggestions and replies are written by Claude into the ai and asks collections */
+let ai={links:[],suggestions:[]}, gone=[], asks=[], allSugs=false, spots='';
+let mine=[], cutOff=[], layout={}, chosen=null, tying=null;
+const touched={};
+const alive=id=>tasks[id]&&!tasks[id].done, pair=(a,b)=>[a,b].sort().join('|');
+/* strings: the ones you tied, plus any Claude adds later, minus the ones you cut */
+function allLinks(){const o={};for(const l of[...mine,...(ai.links||[])]){const k=pair(l.a,l.b);if(l.a!==l.b&&!cutOff.includes(k)&&alive(l.a)&&alive(l.b))o[k]??={...l,k}}return Object.values(o)}
+const linksOf=id=>allLinks().filter(l=>l.a===id||l.b===id);
+const saveAi=(id,data)=>{touched[id]=Date.now();return store?.collection('ai').doc(id).set(data).catch(()=>toast('That didn’t save.','OK',()=>{}))};
+function clearHome(){for(const i of['nodes','sugs','asks'])fill(i,'');$('lines').innerHTML='';S={};ropes={};chosen=tying=null;$('why').textContent=$('readat').textContent='';$('ask').value='';spots=''}
+function drawHome(){
+  const list=sorted().filter(t=>!t.done&&t.size!=='s'), links=allLinks().filter(l=>tasks[l.a].size!=='s'&&tasks[l.b].size!=='s');
+  fill('nodes',!ready?`<p class="none">${esc(note)}</p>`:list.map(t=>{const n=(t.info||'').replace(/\s+/g,' ').trim();return`<div class="spot ${t.size==='l'?'l':'m'}" data-id="${esc(t.id)}"><div class="box"><button type="button" class="node">${esc(t.name)}</button><button type="button" class="pull" aria-label="Tie a string from ${esc(t.name)}" title="Pull a string to another task"></button></div>${n?`<p>${esc(n.slice(0,260))}</p>`:''}</div>`}).join('')||'<p class="none">Nothing large or medium yet. Open the list to add some.</p>');
+  if(ready)spread(list,links);
+  say();
+  const Q=(ai.suggestions||[]).filter(x=>!gone.includes(x.id)&&(x.tasks||[]).every(alive)), few=allSugs?Q:Q.slice(0,3);
+  fill('sugs',Q.length?`<h2>Claude suggests</h2>${few.map(x=>`<div class="sug"><p>${esc(x.text)}</p>${x.steps?`<button type="button" data-add="${esc(x.id)}">Add ${x.steps.length===1?'subtask':x.steps.length+' subtasks'}</button>`:x.tasks?.[0]?`<button type="button" data-go="${esc(x.tasks[0])}">Open</button>`:''}<button type="button" class="x" data-nah="${esc(x.id)}" aria-label="Dismiss this suggestion">×</button></div>`).join('')}${Q.length>few.length?`<button type="button" class="more" data-more="1">${Q.length-few.length} more</button>`:''}`:'');
+  fill('asks',asks.map(q=>`<div class="askrow"><p>${esc(q.text)}<small>${q.reply?'Claude: '+esc(q.reply):'Saved. Claude hasn’t read this yet.'}</small></p><button type="button" class="x" data-unask="${esc(q.id)}" aria-label="Remove">×</button></div>`).join(''));
+  const at=ai.readAt?new Date(ai.readAt):null, fresh=at?list.filter(t=>(t.order||0)>at.getTime()).length:0;
+  $('readat').textContent=at?'Claude last read this board '+at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(fresh?`. ${fresh} ${fresh===1?'task is':'tasks are'} new since then.`:'.'):'';
+}
+/* where the tasks sit: a ring that keeps tied ones close, unless you moved them yourself */
+let S={}, links=[], W=0, H=0, justMoved=null;
+const wide=()=>W<620?'narrow':'wide';
+function spread(list,L){
+  links=L;W=$('map').clientWidth;if(!W)return;
+  const narrow=W<620, n=list.length, els=[...$('nodes').querySelectorAll('.spot')], key=JSON.stringify([W,innerHeight,list.map(t=>[t.id,t.name,t.size,t.info]),L.map(l=>l.k),layout[wide()]]);
+  if(key!==spots){
+    spots=key;const D=els.map(e=>({w:e.offsetWidth,h:e.offsetHeight,bw:e.firstChild.offsetWidth,bh:e.firstChild.offsetHeight}));
+    const tall=Math.max(0,...D.map(d=>d.h));
+    H=narrow?Math.ceil(n/2)*Math.max(96,tall+30)+30:Math.max(400,Math.min(660,innerHeight-300),tall*3+60);$('map').style.height=H+'px';
+    const slot=i=>{
+      if(narrow){const rows=Math.ceil(n/2), right=i<rows, k=right?i:n-1-i, gap=(H-30)/rows;return[W*(right?.74:.26),gap*(k+.5)+(right?0:16)]}
+      const a=-Math.PI/2+(i+.5)*2*Math.PI/n;return[W/2+Math.cos(a)*(W/2-140),H/2+Math.sin(a)*(H/2-tall/2-8)];
+    };
+    const P=list.map((_,i)=>slot(i)), at=list.map((_,i)=>i), idx=Object.fromEntries(list.map((t,i)=>[t.id,i])), E=L.map(l=>[idx[l.a],idx[l.b]]);
+    const cost=()=>E.reduce((c,[a,b])=>c+Math.hypot(P[at[a]][0]-P[at[b]][0],P[at[a]][1]-P[at[b]][1]),0);
+    let best=cost();
+    for(let g=0,more=E.length>0;more&&g<20;g++){more=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){[at[i],at[j]]=[at[j],at[i]];const c=cost();if(c<best-.01){best=c;more=true}else[at[i],at[j]]=[at[j],at[i]]}}
+    const kept=layout[wide()]||{}, B=D.map((d,i)=>{const k=kept[list[i].id];return{...d,own:list[i].id===justMoved,x:k?k[0]*W:P[at[i]][0],y:k?k[1]*H:P[at[i]][1]}});
+    for(let k=0;k<80;k++){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],b=B[j];if(a.own&&b.own)continue;const ox=(a.w+b.w)/2+18-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+18-Math.abs(a.y-b.y);if(ox>0&&oy>0){const X=ox<oy,d=(X?ox:oy)/(a.own||b.own?1:2),v=X?'x':'y',g=a[v]<b[v]?-1:1;if(!a.own)a[v]+=g*d;if(!b.own)b[v]-=g*d}}
+      for(const b of B)inside(b)}
+    S={};B.forEach((b,i)=>{S[list[i].id]=b;b.el=els[i];sit(b)});
+  }
+  weave();
+}
+const inside=b=>{b.x=Math.max(b.w/2,Math.min(W-b.w/2,b.x));b.y=Math.max(b.h/2,Math.min(H-b.h/2,b.y))};
+const sit=b=>{b.el.style.transform=`translate(${(b.x-b.w/2).toFixed(1)}px,${(b.y-b.h/2).toFixed(1)}px)`};
+
+/* strings: each is a chain of points that falls, swings, and pulls straight when its ends are far apart */
+const N=18, calm=matchMedia('(prefers-reduced-motion: reduce)');
+let ropes={}, frame=0, still=0, hand=null;
+const len=()=>Math.max(170,Math.min(430,W*.36));
+function ends(l){
+  const a=S[l.a], ay=a.y-a.h/2+a.bh/2;
+  if(l.k==='~')return[a.x+Math.sign(hand.x-a.x||1)*a.bw/2,ay,hand.x,hand.y];
+  const b=S[l.b], by=b.y-b.h/2+b.bh/2, d=b.x-a.x, stacked=Math.abs(d)<(a.bw+b.bw)/2, q=stacked?(a.x>W/2?-1:1):Math.sign(d);
+  return[a.x+q*a.bw/2,ay,b.x+(stacked?q:-q)*b.bw/2,by];
+}
+function weave(){
+  const all=hand?[...links,{a:hand.id,k:'~'}]:links, old=ropes;ropes={};
+  for(const l of all){
+    if(!S[l.a]||(l.k!=='~'&&!S[l.b]))continue;
+    const[x1,y1,x2,y2]=ends(l);
+    ropes[l.k]=old[l.k]||{p:Array.from({length:N+1},(_,i)=>{const x=x1+(x2-x1)*i/N,y=y1+(y2-y1)*i/N;return{x,y,u:x,v:y}})};ropes[l.k].l=l;
+  }
+  const keys=Object.keys(ropes);
+  if($('lines').dataset.k!==keys.join()){$('lines').dataset.k=keys.join();$('lines').innerHTML=keys.map(k=>`<path class="ln${ropes[k].l.sure===false?' maybe':''}"></path><circle class="knot" r="3.5"></circle><circle class="knot" r="3.5"></circle>${k==='~'?'':`<path class="hit" data-string="${esc(k)}"></path>`}`).join('')}
+  let q=$('lines').firstElementChild;for(const k of keys){const o=ropes[k];o.ln=q;o.a=q=q.nextElementSibling;o.b=q=q.nextElementSibling;if(k!=='~')o.hit=q=q.nextElementSibling;q=q.nextElementSibling}
+  wake();
+}
+function step(){
+  let move=0;
+  for(const o of Object.values(ropes)){
+    const p=o.p,[x1,y1,x2,y2]=ends(o.l), far=Math.hypot(x2-x1,y2-y1), rest=Math.max(far,Math.min(len(),far+95))/N; /* slack when near, taut past its length */
+    for(const c of p){const vx=(c.x-c.u)*.975,vy=(c.y-c.v)*.975;c.u=c.x;c.v=c.y;c.x+=vx;c.y+=vy+.5}
+    for(let k=0;k<24;k++){
+      p[0].x=x1;p[0].y=y1;p[N].x=x2;p[N].y=y2;
+      for(let i=0;i<N;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-rest)/d/2,ia=i===0?0:i===N-1?2:1,ib=i===N-1?0:i===0?2:1;a.x+=dx*f*ia;a.y+=dy*f*ia;b.x-=dx*f*ib;b.y-=dy*f*ib}
+    }
+    p[0].x=x1;p[0].y=y1;p[N].x=x2;p[N].y=y2;
+    for(const c of p)move=Math.max(move,Math.abs(c.x-c.u)+Math.abs(c.y-c.v));
+  }
+  return move;
+}
+function ink(){
+  for(const[k,o]of Object.entries(ropes)){
+    const p=o.p;let d=`M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+    for(let i=1;i<N;i++)d+=`Q${p[i].x.toFixed(1)} ${p[i].y.toFixed(1)} ${((p[i].x+p[i+1].x)/2).toFixed(1)} ${((p[i].y+p[i+1].y)/2).toFixed(1)}`;
+    d+=`L${p[N].x.toFixed(1)} ${p[N].y.toFixed(1)}`;
+    o.ln.setAttribute('d',d);o.hit?.setAttribute('d',d);o.ln.classList.toggle('on',k===chosen);
+    for(const[c,e]of[[o.a,p[0]],[o.b,p[N]]]){c.setAttribute('cx',e.x.toFixed(1));c.setAttribute('cy',e.y.toFixed(1))}
+  }
+}
+function wake(){
+  still=0;
+  if(calm.matches){for(let i=0;i<400;i++)step();return ink()}
+  frame||=requestAnimationFrame(tick);
+}
+function tick(){
+  frame=0;if(!atHome||locked)return;
+  const m=step();ink();still=m<.06?still+1:0;
+  if(still<25&&Object.keys(ropes).length)frame=requestAnimationFrame(tick);
+}
+/* the line of text under the map: what a chosen string joins, or what to do next */
+function say(){
+  const l=links.find(x=>x.k===chosen);if(!l)chosen=null;
+  $('why').innerHTML=tying?`Pick the task to tie ${esc(tasks[tying].name)} to.<button type="button" data-stop="1">Cancel</button>`:l?`<b>${esc(tasks[l.a].name)} and ${esc(tasks[l.b].name)}.</b> ${esc(l.why||'')}<button type="button" data-cut="${esc(l.k)}">Cut the string</button>`:'';
+  $('nodes').querySelectorAll('.spot').forEach(e=>e.classList.toggle('from',e.dataset.id===tying));
+}
+function tieUp(a,b){
+  tying=null;if(!b||a===b||links.some(l=>l.k===pair(a,b)))return drawHome();
+  const k=pair(a,b);if(hand&&ropes['~'])ropes[k]=ropes['~'];hand=null;
+  cutOff=cutOff.filter(x=>x!==k);if(!(ai.links||[]).some(l=>pair(l.a,l.b)===k))mine=[...mine,{a,b}];
+  chosen=null;saveAi('strings',{mine,cut:cutOff});pinAll();drawHome();
+}
+function snip(k){
+  const was=[mine,cutOff];mine=mine.filter(l=>pair(l.a,l.b)!==k);if((ai.links||[]).some(l=>pair(l.a,l.b)===k))cutOff=[...cutOff,k];
+  chosen=null;drawHome();saveAi('strings',{mine,cut:cutOff});
+  toast('String cut.','Undo',()=>{[mine,cutOff]=was;drawHome();saveAi('strings',{mine,cut:cutOff})});
+}
+/* once you touch the layout it stays where it is */
+function pinAll(){layout={...layout,[wide()]:Object.fromEntries(Object.entries(S).map(([id,b])=>[id,[+(b.x/W).toFixed(4),+(b.y/H).toFixed(4)]]))};saveAi('layout',layout)}
+{
+  const M=$('map'), at=e=>{const r=M.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  let drag=null, moved=false, lx=0, ly=0, soon=0;
+  const under=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('.spot')).find(Boolean)?.dataset.id;
+  M.addEventListener('pointerdown',e=>{
+    moved=false;const sp=e.target.closest('.spot');if(!sp||e.button)return;
+    const id=sp.dataset.id,[x,y]=at(e), pull=!!e.target.closest('.pull');
+    if(!pull&&e.pointerType==='touch')return;
+    drag={id,pull,x,y,ox:S[id].x-x,oy:S[id].y-y,p:e.pointerId};
+  });
+  M.addEventListener('pointermove',e=>{
+    const[x,y]=at(e);
+    if(!drag){ /* brushing past a string makes it swing */
+      const vx=x-lx,vy=y-ly;lx=x;ly=y;let hit=false;if(calm.matches||Math.hypot(vx,vy)>120)return;
+      for(const o of Object.values(ropes))for(const c of o.p){const d=Math.hypot(c.x-x,c.y-y);if(d<20){c.x+=vx*.35;c.y+=vy*.35;hit=true}}
+      if(hit)wake();return;
+    }
+    if(!moved){if(Math.hypot(x-drag.x,y-drag.y)<5)return;moved=true;M.setPointerCapture(drag.p);S[drag.id].el.classList.add('held');S[drag.id].el.style.zIndex=2}
+    if(drag.pull){const fresh=!hand;hand={id:drag.id,x,y};if(fresh)weave();else wake();const u=under(e);$('nodes').querySelectorAll('.spot').forEach(q=>q.classList.toggle('aim',q.dataset.id===u&&u!==drag.id))}
+    else{const b=S[drag.id];b.x=x+drag.ox;b.y=y+drag.oy;inside(b);sit(b);wake()}
+  });
+  const drop=e=>{
+    if(!drag)return;const d=drag;drag=null;if(!moved)return;
+    S[d.id].el.classList.remove('held');S[d.id].el.style.zIndex='';$('nodes').querySelectorAll('.aim').forEach(q=>q.classList.remove('aim'));
+    if(d.pull){const u=e.type==='pointerup'?under(e):null;if(u&&u!==d.id)tieUp(d.id,u);hand=null;weave()}
+    else{pinAll();justMoved=d.id;spots='';drawHome();justMoved=null;pinAll()}
+  };
+  M.addEventListener('pointerup',drop);M.addEventListener('pointercancel',drop);
+  M.addEventListener('click',e=>{
+    if(moved){moved=false;return}
+    const s=e.target.closest('[data-string]'), sp=e.target.closest('.spot');
+    if(s){chosen=chosen===s.dataset.string?null:s.dataset.string;say();return ink()}
+    if(!sp){if(chosen||tying){chosen=tying=null;say();ink()}return}
+    const id=sp.dataset.id;
+    if(e.target.closest('.pull')){tying=tying===id?null:id;chosen=null;say();return ink()}
+    if(tying)return tieUp(tying,id);
+    clearTimeout(soon);
+    if(e.detail>=3)return pop(id);
+    const go=()=>{atHome=false;pick(id)};
+    if(e.detail===0)go();else soon=setTimeout(go,360); /* wait to see if it becomes a triple click */
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&tying){tying=null;say()}});
+  $('why').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.cut)snip(b.dataset.cut);else if(b){tying=null;say()}});
+}
+new ResizeObserver(()=>{if(atHome&&!locked&&ready)drawHome()}).observe($('map'));
+$('b-home').onclick=()=>{atHome=true;draw();scrollTo(0,0)};
+$('b-list').onclick=()=>{atHome=false;draw()};
+const saveGone=()=>saveAi('gone',{ids:gone});
+$('sugs').addEventListener('click',e=>{
+  const b=e.target.closest('button'), d=b?.dataset;if(!b)return;
+  if(d.more){allSugs=true;return drawHome()}
+  const x=ai.suggestions.find(q=>q.id===(d.add||d.nah));if(!x)return;
+  const id=x.stepsFor||x.tasks[0], old=tasks[id]?.steps||[];gone=[...gone,x.id];
+  if(d.add)put(id,{steps:[...old,...x.steps.map(name=>({id:uid(),name,done:false}))]});else drawHome();
+  saveGone();
+  toast(d.add?'Added to '+tasks[id].name+'.':'Dismissed.','Undo',()=>{gone=gone.filter(g=>g!==x.id);saveGone();if(d.add)put(id,{steps:old});else drawHome()});
+});
+$('askform').addEventListener('submit',e=>{
+  e.preventDefault();e.stopPropagation();const v=$('ask').value.trim();if(!v||!ready||!store)return;
+  const id=uid(), q={text:v,at:Date.now(),reply:''};$('ask').value='';asks=[{id,...q},...asks];drawHome();
+  store.collection('asks').doc(id).set(q).catch(()=>{asks=asks.filter(a=>a.id!==id);$('ask').value=v;drawHome();toast('That didn’t save.','OK',()=>{})});
+});
+$('asks').addEventListener('click',e=>{const id=e.target.closest('[data-unask]')?.dataset.unask;if(!id)return;asks=asks.filter(a=>a.id!==id);drawHome();store.collection('asks').doc(id).delete().catch(()=>{})});
+
+/* ---------- small column: top half or bottom half ---------- */
+function place(low){$('small').classList.toggle('low',low);$('b-low').textContent=low?'Move up':'Move down'}
+try{place(localStorage.getItem('low')==='1')}catch{}
+$('b-low').onclick=()=>{const low=!$('small').classList.contains('low');place(low);try{localStorage.setItem('low',low?'1':'0')}catch{}};
+
+/* ---------- pop-out windows ---------- */
+function remember(){try{localStorage.setItem('wins',JSON.stringify(Object.entries(wins).map(([id,w])=>[id,w.offsetLeft,w.offsetTop,w.offsetWidth,w.offsetHeight])))}catch{}}
+function reopen(){
+  let l=[];try{l=JSON.parse(localStorage.getItem('wins')||'[]')}catch{}
+  const f=document.activeElement;
+  for(const [id,x,y,wd,ht] of l)if(tasks[id]&&!tasks[id].done){pop(id);const c=wins[id].style;c.width=wd+'px';c.height=ht+'px';c.left=Math.max(0,Math.min(innerWidth-120,x))+'px';c.top=Math.max(0,Math.min(innerHeight-60,y))+'px'}
+  if(l.length){document.activeElement.blur();if(f&&f!==document.body)f.focus();remember()}
+}
+function pop(id){
+  let w=wins[id];
+  if(!w){
+    const n=Object.keys(wins).length%6;
+    w=wins[id]=document.createElement('section');w.className='win';w.setAttribute('role','dialog');w.setAttribute('aria-label','Notepad window');
+    w.innerHTML='<header><b></b><button type="button" aria-label="Close window">×</button></header><textarea aria-label="Notes" placeholder="Write anything here"></textarea>';
+    w.style.left=Math.max(8,Math.min(innerWidth-376,innerWidth*.42+n*34))+'px';w.style.top=Math.max(8,Math.min(innerHeight-356,130+n*34))+'px';
+    const close=()=>{if(wait[id])write(id);w.remove();delete wins[id];remember()};
+    w.querySelector('button').onclick=close;w.shut=close;
+    w.onkeydown=e=>{if(e.key==='Escape')close()};
+    w.addEventListener('pointerdown',()=>{w.style.zIndex=++top});
+    w.querySelector('textarea').oninput=e=>put(id,{info:e.target.value},true);
+    w.addEventListener('pointerup',()=>setTimeout(remember));
+    const h=w.querySelector('header');let g=null;
+    h.onmousedown=e=>e.preventDefault(); /* keeps the cursor in the notes */
+    h.onpointerdown=e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();g=[e.clientX-r.left,e.clientY-r.top];h.setPointerCapture(e.pointerId)};
+    h.onpointermove=e=>{if(!g)return;w.style.left=Math.max(60-w.offsetWidth,Math.min(innerWidth-60,e.clientX-g[0]))+'px';w.style.top=Math.max(0,Math.min(innerHeight-44,e.clientY-g[1]))+'px'};
+    h.onpointerup=h.onpointercancel=()=>{g=null};
+    $('wins').append(w);remember();
+  }
+  w.style.zIndex=++top>8?(Object.values(wins).forEach(x=>{x.style.zIndex=5}),top=6):top;
+  draw();getSelection()?.removeAllRanges();w.querySelector('textarea').focus();
+}
+
+/* ---------- start ---------- */
+function take(s){
+  const next={};
+  s.docs.forEach(x=>{next[x.id]={...x.data(),id:x.id}});
+  for(const id in hold)if(!busy(id)&&(canon(next[id])===hold[id].v||Date.now()>hold[id].until))delete hold[id];
+  for(const id of new Set([...Object.keys(pend),...Object.keys(wait),...Object.keys(hold)]))if(busy(id)||hold[id]){if(tasks[id])next[id]=tasks[id];else delete next[id]}
+  tasks=next;ready=true;draw();
+}
+/* ---------- locked box: the GitHub token and the offline copy are encrypted with the password ---------- */
+const b64=u=>{let t='';for(const c of u)t+=String.fromCharCode(c);return btoa(t)}, un64=t=>Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const utf=new TextEncoder(), txt=new TextDecoder();
+async function makeKey(pw,salt,n){
+  const k=await crypto.subtle.importKey('raw',utf.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(salt),iterations:n},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(key,o){const i=crypto.getRandomValues(new Uint8Array(12));return{i:b64(i),d:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:i},key,utf.encode(JSON.stringify(o)))))}}
+async function openSeal(key,o){return JSON.parse(txt.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(o.i)},key,un64(o.d))))}
+
+/* ---------- GitHub as the store: one tasks.json in a private repo ---------- */
+function github({repo,token}){
+  const FILE='tasks.json', url=`https://api.github.com/repos/${repo}/contents/${FILE}`;
+  let mem={}, sha=null, etag=null, dirty=false, edits=0, cbs={}, timer=0, first=0, running=null, key=null, caching=Promise.resolve();
+  const me={state:'Syncing',setKey(k){key=k;return cache()}};
+  const say=t=>{me.state=t;status()};
+  const call=(u,o={})=>fetch(u,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...o.headers}});
+  const docs=c=>({docs:Object.entries(mem).filter(([k,e])=>e.t&&k.startsWith(c+'/')).map(([k,e])=>({id:k.slice(c.length+1),data:()=>e.t}))});
+  const snap=c=>{for(const k in cbs)if(!c||c===k)cbs[k](docs(k))};
+  const cache=()=>caching=caching.then(async()=>{if(key)localStorage.setItem('cache',JSON.stringify(await seal(key,{repo,mem,dirty})))}).catch(()=>{});
+  const fault=c=>c===401?'GitHub token expired or wrong':c===403||c===429?'GitHub is busy, will retry':c===404?'Can’t find the data repo':'Not synced, will retry';
+  /* newest edit of each task wins, whichever device made it */
+  function merge(far){
+    let mine=false, theirs=false;
+    for(const id of new Set([...Object.keys(mem),...Object.keys(far)])){
+      const a=mem[id], b=far[id];
+      if(!a||(b&&b.at>a.at)){mem[id]=b;theirs=true}else if(!b||a.at>b.at)mine=true;
+    }
+    if(mine)dirty=true;
+    return theirs;
+  }
+  async function pull(){
+    const q=await call(url,{headers:etag?{'If-None-Match':etag}:{}});
+    if(q.status===304)return;
+    if(q.status===404){const c=await call(`https://api.github.com/repos/${repo}`);if(!c.ok)throw c.status;sha=null;if(Object.keys(mem).length)dirty=true;return}
+    if(!q.ok)throw q.status;
+    const j=await q.json();
+    if(!j.content&&j.size)throw 'big';
+    const theirs=merge(j.content?JSON.parse(txt.decode(un64(j.content))).items||{}:{});
+    sha=j.sha;etag=q.headers.get('etag');
+    if(theirs){cache();snap()}
+  }
+  async function push(){
+    for(let n=0;dirty&&n<4;n++){
+      const mark=edits, old=Date.now()-90*864e5;
+      for(const id in mem)if(!mem[id].t&&mem[id].at<old)delete mem[id];
+      const body=JSON.stringify({message:'Update tasks',content:b64(utf.encode(JSON.stringify({items:mem},null,1))),...(sha?{sha}:{})});
+      const q=await call(url,{method:'PUT',body,keepalive:document.hidden&&body.length<6e4});
+      if(q.ok){sha=(await q.json()).content.sha;etag=null;if(mark===edits)dirty=false}
+      else if(q.status===409||q.status===422){etag=null;await pull()}
+      else throw q.status;
+    }
+    cache();
+  }
+  me.sync=()=>{
+    clearTimeout(timer);timer=0;first=0;
+    return running||=(async()=>{
+      try{if(dirty)say('Syncing');await pull();if(dirty)await push();say(dirty?'Not synced, will retry':'Synced');return true}
+      catch(e){say(typeof e==='number'?fault(e):e==='big'?'Notes file is too big for GitHub':navigator.onLine===false?'Offline, saved on this device':'Not synced, will retry');return false}
+      finally{running=null;if(dirty&&!timer)timer=setTimeout(me.sync,me.state==='Synced'?500:15000)}
+    })();
+  };
+  function change(c,key,t){
+    const id=c+'/'+key;mem[id]={at:Math.max(Date.now(),(mem[id]?.at||0)+1),t};dirty=true;edits++;first||=Date.now();
+    clearTimeout(timer);timer=setTimeout(me.sync,Date.now()-first>12000?0:2500);
+    say('Syncing');snap(c);return cache();
+  }
+  /* throws a readable reason if the token or repo is not right */
+  me.check=async()=>{
+    let q;try{q=await call(`https://api.github.com/repos/${repo}`)}catch{throw 'Couldn’t reach GitHub. Check your internet.'}
+    if(q.status===401)throw 'GitHub didn’t accept that token.';
+    if(!q.ok)throw 'That token can’t see '+repo+'.';
+    const j=await q.json();
+    if(!j.private)throw repo+' is public. Make it private first, or everyone can read your notes.';
+    if(j.permissions&&!j.permissions.push)throw 'That token can read but not save. Give it Contents: Read and write.';
+  };
+  me.load=async k=>{
+    key=k;
+    try{const c=await openSeal(k,JSON.parse(localStorage.getItem('cache')));if(c.repo===repo){mem=c.mem;dirty=c.dirty}}catch{}
+  };
+  me.collection=c=>({
+    onSnapshot(f){
+      cbs[c]=f;if(c!=='tasks')return f(docs(c));
+      const had=Object.keys(mem).length>0;if(had)snap();
+      me.sync().then(ok=>{if(ok&&!had)snap();else if(!ok&&!had){note=me.state;draw();const t=setInterval(()=>me.sync().then(ok=>{if(ok){clearInterval(t);snap()}}),8000)}});
+      setInterval(()=>{if(!document.hidden)me.sync()},15000);
+      document.addEventListener('visibilitychange',()=>me.sync());
+      addEventListener('focus',()=>me.sync());addEventListener('online',()=>me.sync());
+    },
+    doc:id=>({set:t=>change(c,id,JSON.parse(JSON.stringify(t))),delete:()=>change(c,id,null)})
+  });
+  return me;
+}
+
+/* ---------- password screen ---------- */
+let box=null, store=null, mode='', tries=0, pwKey=null, cred=null;
+const ITER=600000, owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+function gate(m,msg=''){
+  mode=m;locked=m!=='change';const first=m==='setup', make=first||m==='change';
+  document.body.classList.toggle('locked',locked);$('app').inert=true;$('gate').hidden=false;
+  $('g-title').textContent=first?'Connect this board':make?'Change password':'Password';
+  $('g-help').textContent=msg||(first?'Only needed once. The token should reach your private data repo and nothing else.':make?'Changes it on this device. Use Add device again for the others.':'');
+  $('g-err').textContent='';$('g-repo').hidden=$('g-token').hidden=!first;$('g-again').hidden=!make;$('g-cancel').hidden=m!=='change';
+  $('g-token').value=$('g-pass').value=$('g-again').value='';$('g-pass').placeholder=make?'New password':'';
+  if(first&&!$('g-repo').value&&owner)$('g-repo').value=owner+'/objective-board-data';
+  $('g-go').textContent=first?'Connect':make?'Save password':'Unlock';$('g-pass').disabled=$('g-go').disabled=false;
+  draw();(first?($('g-repo').value?$('g-token'):$('g-repo')):$('g-pass')).focus();
+}
+function unlock(){locked=false;mode='';$('gate').hidden=true;$('app').inert=false;document.body.classList.remove('locked');$('g-token').value=$('g-pass').value=$('g-again').value='';draw();if(!col)load()}
+async function lockWith(pw){
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16))), key=await makeKey(pw,salt,ITER);
+  box={salt,n:ITER,cred:await seal(key,cred)};pwKey=key;localStorage.setItem('box',JSON.stringify(box));return key;
+}
+$('gateform').addEventListener('submit',async e=>{
+  e.preventDefault();e.stopPropagation();
+  const pw=$('g-pass').value, bad=(t,f='g-pass')=>{$('g-err').textContent=t;$('g-go').disabled=false;$(f).focus();$(f).select()};
+  if(!mode||$('g-go').disabled)return;
+  $('g-go').disabled=true;$('g-err').textContent='';
+  try{
+    if(mode==='enter'){
+      if(!pw)return bad('Type your password.');
+      let key;
+      try{key=await makeKey(pw,box.salt,box.n);cred=await openSeal(key,box.cred)}
+      catch{if(++tries>4)await new Promise(r=>setTimeout(r,3000));return bad('Wrong password.')}
+      tries=0;pwKey=key;localStorage.setItem('box',JSON.stringify(box));
+      if(!store){store=github(cred);await store.load(key)}
+      return unlock();
+    }
+    const repo=$('g-repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''), token=$('g-token').value.trim();
+    if(mode==='setup'&&!/^[\w.-]+\/[\w.-]+$/.test(repo))return bad('Write the repo as name/repo.','g-repo');
+    if(mode==='setup'&&!token)return bad('Paste the token from GitHub.','g-token');
+    if(pw.length<8)return bad('Use at least 8 characters.');
+    if(pw!==$('g-again').value)return bad('The two passwords don’t match.','g-again');
+    if(mode==='setup'){const s=github({repo,token});try{await s.check()}catch(t){return bad(String(t),'g-token')}cred={repo,token};store=s;await s.load(await lockWith(pw))}
+    else await store.setKey(await lockWith(pw));
+    unlock();
+  }catch{bad('That didn’t work. Reload the page and try again.')}
+});
+$('g-cancel').onclick=()=>unlock();
+$('b-lock').onclick=()=>{flush();store?.sync();$('toast').hidden=true;gate('enter')};
+$('b-pass').onclick=()=>gate('change');
+$('b-link').onclick=async()=>{
+  const link=location.origin+location.pathname+'#device='+encodeURIComponent(btoa(JSON.stringify(box)));
+  try{await navigator.clipboard.writeText(link);toast('Link copied. Open it once on the other device, then type your password.','OK',()=>{})}
+  catch{toast('Your browser blocked copying.','OK',()=>{})}
+};
+
+/* ---------- start ---------- */
+function load(){
+  col=store.collection('tasks');
+    store.collection('ai').onSnapshot(s=>{
+      const d={};s.docs.forEach(x=>{d[x.id]=x.data()});const mineNow=id=>Date.now()-(touched[id]||0)<3000;
+      ai={links:[],suggestions:[],...d.map};
+      if(!mineNow('gone'))gone=[...(d.gone?.ids||[])];
+      if(!mineNow('strings')){mine=[...(d.strings?.mine||[])];cutOff=[...(d.strings?.cut||[])]}
+      if(!mineNow('layout'))layout={...d.layout};
+      draw();
+    },()=>{});
+    store.collection('asks').onSnapshot(s=>{asks=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.at-a.at);draw()},()=>{});
+  col.onSnapshot(s=>{const first=!ready;last=s;take(s);if(first)reopen()});
+}
+try{box=JSON.parse(localStorage.getItem('box'))}catch{}
+if(location.hash.startsWith('#device=')){
+  try{const b=JSON.parse(atob(decodeURIComponent(location.hash.slice(8))));if(b.salt&&b.cred&&b.n>=100000&&b.n<=5000000)box=b}catch{}
+  history.replaceState(null,'',location.pathname);
+}
+gate(box?'enter':'setup');
+}
+</script>
+</body>
+</html>

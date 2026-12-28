@@ -53,7 +53,7 @@ details button{min-height:38px;padding:0 8px;font-size:14px}details button:hover
 <section aria-labelledby="h-l"><h2 id="h-l">Large</h2><div id="list-l"></div><form data-size="l"><input id="add-l" placeholder="+ Add large" aria-label="Add a large task" autocomplete="off" enterkeyhint="done"></form></section>
 <section aria-labelledby="h-m"><h2 id="h-m">Medium</h2><div id="list-m"></div><form data-size="m"><input id="add-m" placeholder="+ Add medium" aria-label="Add a medium task" autocomplete="off" enterkeyhint="done"></form></section>
 <div id="old" style="margin-top:auto"></div>
-<div class="lockrow"><button type="button" class="meb" data-me title="Switch account"></button><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button></div>
+<div class="lockrow"><button type="button" class="meb" data-me title="Switch account"></button><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button><button type="button" id="b-move">Move to the new site</button></div>
 </nav>
 <style>
 .home{display:none;min-height:100%;padding:16px max(20px,2vw) 56px}
@@ -1334,6 +1334,13 @@ function readyGate(){
 const idb=(m,v,name='device')=>new Promise((ok,no)=>{const q=indexedDB.open('board',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('k',m).objectStore('k'), r=v?t.put(v,name):v===null?t.delete(name):t.get(name);r.onsuccess=()=>{q.result.close();ok(r.result)};r.onerror=()=>no(r.error)}});
 async function remember2(c){try{let k=await idb('readonly');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb('readwrite',k)}localStorage.setItem('device',JSON.stringify(await seal(k,c)))}catch{}}
 async function recall(){try{const d=JSON.parse(localStorage.getItem('device'));if(d){const c=await openSeal(await idb('readonly'),d);if(!cred||(c.t||0)>(cred.t||0))cred=c}}catch{}}
+/* carries this account's tasks to the new site in the link itself, so nobody else sees them */
+$('b-move').onclick=async()=>{
+  const m={};for(const t of Object.values(tasks))m['tasks/'+t.id]=t;for(const q of asks)m['asks/'+q.id]=q;
+  m['ai/layout']=layout;m['ai/strings']={mine,cut:cutOff};m['ai/map']=ai;m['ai/gone']={ids:gone};
+  const s=new Blob([JSON.stringify(m)]).stream().pipeThrough(new CompressionStream('deflate-raw')), u=new Uint8Array(await new Response(s).arrayBuffer());
+  location.href='https://objective-board.chahbazadam.workers.dev/#move='+b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+};
 const seaOk=()=>!!cred;
 const putSea=async o=>{try{localStorage.setItem('sea',JSON.stringify(o))}catch{}await warm();store?.collection('lock').doc('landing').set(o)};
 async function warm(){await recalled;if(!store&&cred){hook(cred);await store.sync()}}

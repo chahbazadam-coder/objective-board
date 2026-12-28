@@ -1278,7 +1278,7 @@ addEventListener('beforeunload',e=>{if(store.busy())e.preventDefault()});
 /* tasks brought over from the old board, carried in the link so they never pass through anyone else */
 let moving=null;
 async function unpack(t){const s=new Blob([un64(t.replace(/-/g,'+').replace(/_/g,'/'))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
-function moveIn(){if(!moving||pid!=='main')return;const m=moving;moving=null;try{sessionStorage.removeItem('move')}catch{}if(!store.empty())return;for(const k in m)if(/^(tasks|ai|asks)\/[\w.-]+$/.test(k))store.put(k,m[k]);toast('Your tasks are here.','OK',()=>{})}
+function moveIn(){if(!moving)return;const m=moving;moving=null;try{sessionStorage.removeItem('move')}catch{}if(!store.empty())return;for(const k in m)if(/^(tasks|ai|asks)\/[\w.-]+$/.test(k))store.put(k,m[k]);toast('Your tasks are here.','OK',()=>{})}
 
 /* ---------- each account's own AI ---------- */
 let cable=null;

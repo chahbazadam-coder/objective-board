@@ -105,7 +105,7 @@ export class Board extends DurableObject {
     for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.at === to) try { w.send(m); heard++; } catch {}
     return { heard };
   }
-  /* ---- music: anyone signed in can add songs, browsers that have signed in before can play them. Songs are kept in 1 MB parts */
+  /* ---- music: one fixed brown noise recording (kind loop, put in by the owner) and songs. Anyone signed in can add songs, browsers that have signed in before can play them. Songs are kept in 1 MB parts */
   songs() { return { songs: this.q("SELECT id,name,kind,type,parts FROM song WHERE at>0 ORDER BY at") }; }
   async api_songs(b) { await this.who(b.device, true); return this.songs(); }
   async api_songpart(b) { await this.who(b.device, true); const r = this.one("SELECT v FROM songpart WHERE id=? AND n=?", str(b.id, 24), b.n | 0); if (!r) throw new Bad("That song is gone.", 404); return r; }
@@ -114,15 +114,14 @@ export class Board extends DurableObject {
     if (!/^\w{6,24}$/.test(id) || parts < 1 || parts > 30 || n < 0 || n >= parts || !str(b.v, 15e5)) throw new Bad("Songs can be up to 30 MB.", 413);
     const had = this.one("SELECT at FROM song WHERE id=?", id);
     if (!had) { for (const o of this.q("SELECT id FROM song WHERE at<0 AND at>?", 60 * MIN - Date.now())) this.unsong(o.id); /* uploads that never finished */
-      if (this.one("SELECT COUNT(*) c FROM song").c >= 80) throw new Bad("That’s the most songs it can hold."); this.q("INSERT INTO song VALUES(?,?,?,?,?,?)", id, str(b.name, 120) || "Song", b.kind === "loop" ? "loop" : "mix", /^audio\/[\w.+-]+$/.test(b.type) ? b.type : "audio/mpeg", parts, -Date.now()); }
+      if (this.one("SELECT COUNT(*) c FROM song").c >= 80) throw new Bad("That’s the most songs it can hold."); this.q("INSERT INTO song VALUES(?,?,?,?,?,?)", id, str(b.name, 120) || "Song", "mix", /^audio\/[\w.+-]+$/.test(b.type) ? b.type : "audio/mpeg", parts, -Date.now()); }
     else if (had.at > 0) throw new Bad("Already there.");
     this.q("INSERT OR REPLACE INTO songpart VALUES(?,?,?)", id, n, str(b.v, 15e5));
     if (this.one("SELECT COUNT(*) c FROM songpart WHERE id=?", id).c < parts) return;
     this.q("UPDATE song SET at=? WHERE id=?", Date.now(), id);
-    if (b.kind === "loop") for (const o of this.q("SELECT id FROM song WHERE kind='loop' AND at>0 AND id<>?", id)) this.unsong(o.id);
     this.tellSongs(); return this.songs();
   }
-  async api_songdrop(b) { await this.who(b.token); this.unsong(str(b.id, 24)); this.tellSongs(); return this.songs(); }
+  async api_songdrop(b) { await this.who(b.token); const id = str(b.id, 24); if (this.one("SELECT kind FROM song WHERE id=?", id)?.kind === "loop") throw new Bad("The brown noise stays."); this.unsong(id); this.tellSongs(); return this.songs(); }
   unsong(id) { this.q("DELETE FROM songpart WHERE id=?", id); this.q("DELETE FROM song WHERE id=?", id); }
   tellSongs() { this.tellHere({ op: "songs", ...this.songs() }); }
 

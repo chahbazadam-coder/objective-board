@@ -276,7 +276,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools"><button type="button" class="round" id="t-mute" hidden></button><button type="button" class="meb" data-me title="Back to the droplets"></button></div>
 <button type="button" class="round" id="sound" aria-haspopup="dialog" aria-expanded="false" title="Music"></button>
-<div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" hidden></div>
+<div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" multiple hidden></div>
 <div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="poked" role="status" hidden></div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
@@ -1623,7 +1623,7 @@ function poked(m){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=title0});
 
-/* ---------- music: brown noise, and a shuffle of songs. Each has its own switch and they can play together. Songs live on the board's server, kept in this browser once heard ---------- */
+/* ---------- music: brown noise (one fixed recording on the server), and a shuffle of songs. Each has its own switch and they can play together. Songs live on the board's server, kept in this browser once heard ---------- */
 let mus={brown:false,mix:false,vol:.5}, bag=[], led=null, adding='', held=null;try{mus={...mus,...JSON.parse(localStorage.getItem('music'))}}catch{}
 const musKeep=()=>{try{localStorage.setItem('music',JSON.stringify(mus))}catch{}};
 const ofKind=k=>songs.filter(s=>s.kind===k), level=()=>Math.min(1,mus.vol**1.6)*(myPeer?.3:1); /* quieter while you talk in the jar */
@@ -1633,27 +1633,34 @@ async function songBlob(s){
   const b=new Blob(got,{type:s.type});box_?.put(key,new Response(b)).catch(()=>{});return b;
 }
 /* a player for one uploaded song at a time */
-function Deck(loop,next){
-  const a=new Audio();a.loop=loop;let turn=0;const me={id:null,blocked:false,get on(){return!!me.id&&!a.paused},vol(){a.volume=level()},
+function Deck(next){
+  const a=new Audio();let turn=0;const me={id:null,blocked:false,get on(){return!!me.id&&!a.paused},vol(){a.volume=level()},
     stop(){turn++;a.pause();me.id=null;me.blocked=false;musicDraw()},wake(){if(me.blocked){me.blocked=false;a.play().catch(()=>{me.blocked=true})}},
     async go(id){const s=songs.find(x=>x.id===id);if(!s)return me.stop();const t=++turn;me.id=id;musicDraw();
       try{const b=await songBlob(s);if(t!==turn)return;const was=a.src;a.src=URL.createObjectURL(b);if(was)URL.revokeObjectURL(was);me.vol();me.blocked=false;await a.play()}
       catch(e){if(t!==turn)return;if(e?.name==='NotAllowedError')me.blocked=true;else if(e?.name!=='AbortError')me.id=null}musicDraw()}};
   a.onended=()=>next?.();a.onplay=a.onpause=()=>musicDraw();return me;
 }
-const humDeck=Deck(true), mixDeck=Deck(false,()=>nextSong());
-/* brown noise made here: a random walk with a slow pull back to the middle, its end faded into its start so the loop has no seam */
-let hum=null;
-function humOn(){
-  if(hum)return;const c=dropCtx??=new AudioContext(), R=c.sampleRate, n=R*14, x=R*2, buf=c.createBuffer(2,n,R);
-  for(let ch=0;ch<2;ch++){const o=new Float32Array(n+x), d=buf.getChannelData(ch);let v=0,p=0;for(let i=0;i<n+x;i++){v=(v+.02*(Math.random()*2-1))/1.02;o[i]=v*3.2}for(let i=0;i<n;i++)d[i]=i<x?o[i]*Math.sqrt(i/x)+o[n+i]*Math.sqrt(1-i/x):o[i]}
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;s.connect(g).connect(c.destination);s.start();hum={s,g,c};c.resume().catch(()=>{});g.gain.setTargetAtTime(level(),c.currentTime,.5);
-}
-function humOff(){if(!hum)return;const{s,g,c}=hum;hum=null;g.gain.setTargetAtTime(0,c.currentTime,.12);setTimeout(()=>{s.stop();g.disconnect()},700)}
+const mixDeck=Deck(()=>nextSong());
+/* brown noise: two copies of the recording take turns, each fading in over the end of the other, so the loop has no gap */
+const humDeck=(()=>{
+  const F=6;let el=null,g=null,master=null,c=null,now=0,turn=0;const me={id:null,blocked:false,loading:false,
+    get on(){return!!me.id&&!!el&&!el[now].paused&&c.state==='running'},
+    vol(){master?.gain.setTargetAtTime(me.id?level():0,c.currentTime,.12)},
+    stop(){turn++;const was=me.id;me.id=null;me.blocked=me.loading=false;if(was&&el){me.vol();const t=turn;setTimeout(()=>{if(t===turn)el.forEach(a=>a.pause())},600)}musicDraw()},
+    wake(){if(c&&c.state!=='running')c.resume().then(musicDraw).catch(()=>{});if(me.blocked){me.blocked=false;begin(now,1.2).catch(()=>{me.blocked=true})}},
+    async go(id){const s=songs.find(x=>x.id===id);if(!s)return me.stop();const t=++turn;me.id=id;me.loading=true;musicDraw();
+      try{const b=await songBlob(s);if(t!==turn)return;setup();const u=URL.createObjectURL(b),old=el[0].src;el.forEach(a=>a.src=u);if(old)URL.revokeObjectURL(old);me.loading=false;me.vol();c.resume().catch(()=>{});await begin(0,1.2)}
+      catch(e){if(t!==turn)return;me.loading=false;if(e?.name==='NotAllowedError')me.blocked=true;else if(e?.name!=='AbortError')me.id=null}musicDraw()}};
+  function setup(){if(el)return;c=dropCtx??=new AudioContext();master=me._m=c.createGain();master.gain.value=0;master.connect(c.destination);el=[0,1].map(()=>new Audio());g=el.map((a,i)=>{const k=c.createGain();c.createMediaElementSource(a).connect(k).connect(master);a.onplay=a.onpause=()=>musicDraw();a.ontimeupdate=()=>{if(i===now&&me.id&&a.duration-a.currentTime<F){fade(i,0,Math.max(.3,a.duration-a.currentTime-.1));begin(1-i,F-.5).catch(()=>{})}};a.onended=()=>{if(i===now&&me.id)begin(1-i,.5).catch(()=>{})};return k})}
+  function fade(i,to,s){const q=g[i].gain,t=c.currentTime,v=q.value;q.cancelScheduledValues(t);q.setValueCurveAtTime(Float32Array.from({length:33},(_,k)=>{const x=k/32;return to?Math.max(v,Math.sin(x*Math.PI/2)):v*Math.cos(x*Math.PI/2)}),t,s)}
+  function begin(i,s){now=i;el[i].currentTime=0;fade(i,1,s);return el[i].play()}
+  return me;
+})();
 const brownFile=()=>ofKind('loop')[0];
 /* only one tab plays at a time */
 function claim(force){if(held||!navigator.locks)return Promise.resolve(true);return new Promise(ok=>navigator.locks.request('music',force?{steal:true}:{ifAvailable:true},l=>{if(!l)return ok(false);return new Promise(r=>{held=r;ok(true)})}).catch(()=>{held=null;silence()}))}
-const silence=()=>{humOff();humDeck.stop();mixDeck.stop()};
+const silence=()=>{humDeck.stop();mixDeck.stop()};
 function nextSong(){const l=ofKind('mix').map(s=>s.id);bag=bag.filter(i=>l.includes(i));if(!bag.length){bag=l.filter(i=>i!==mixDeck.id||l.length===1);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
   if(!mixDeck.id){if(bag.length>1&&bag[0]===led)bag.push(bag.shift());led=bag[0]} /* and never the same first song twice running */
   const id=bag.shift();if(!id)return mixDeck.stop();mixDeck.go(id).then(()=>{const n=songs.find(x=>x.id===bag[0]);if(n&&mixDeck.on)songBlob(n).catch(()=>{})})}
@@ -1661,24 +1668,24 @@ function nextSong(){const l=ofKind('mix').map(s=>s.id);bag=bag.filter(i=>l.inclu
 async function musicGo(force){
   if(!mus.brown&&!mus.mix){silence();held?.();held=null;return musicDraw()}
   if(!await claim(force))return musicDraw();const f=brownFile();
-  if(mus.brown&&f){humOff();if(humDeck.id!==f.id)humDeck.go(f.id)}else{humDeck.stop();mus.brown?humOn():humOff()}
+  if(!mus.brown||!f)humDeck.stop();else if(humDeck.id!==f.id)humDeck.go(f.id);
   if(!mus.mix)mixDeck.stop();else if(!songs.some(s=>s.id===mixDeck.id&&s.kind==='mix'))nextSong();musicDraw();
 }
-const volume=()=>{humDeck.vol();mixDeck.vol();hum?.g.gain.setTargetAtTime(level(),hum.c.currentTime,.08)};setInterval(()=>{if(held)volume()},900);
+const volume=()=>{humDeck.vol();mixDeck.vol()};setInterval(()=>{if(held)volume()},900);
 /* browsers hold sound back until you touch the page */
-for(const k of['pointerdown','keydown'])addEventListener(k,()=>{humDeck.wake();mixDeck.wake();if(hum&&hum.c.state!=='running')hum.c.resume().then(musicDraw)},true);
+for(const k of['pointerdown','keydown'])addEventListener(k,()=>{humDeck.wake();mixDeck.wake()},true);
 let songsIn=false;
 function songsTake(l){
   const first=!songsIn;songsIn=true;songs=l;caches.open('music').then(async c=>{for(const r of await c.keys())if(!l.some(s=>r.url.endsWith('/'+s.id)))c.delete(r)}).catch(()=>{});
   if(!adding&&(held||first))musicGo();musicDraw();
 }
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"></path>';
-const sounding=()=>(!!hum&&hum.c.state==='running')||humDeck.on||mixDeck.on;
+const sounding=()=>humDeck.on||mixDeck.on;
 function musicDraw(){
   const on=sounding();$('sound').innerHTML=SPK+(on?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"></path></svg>':'<path d="M16 9.500l5 5M21 9.500l-5 5"></path></svg>');$('sound').setAttribute('aria-label',on?'Music, playing':'Music, not playing');
-  const M=$('music');if(M.hidden)return;const f=brownFile(), mix=ofKind('mix'), can=!!me_(), now=songs.find(s=>s.id===mixDeck.id);
+  const M=$('music');if(M.hidden)return;const mix=ofKind('mix'), can=!!me_(), now=songs.find(s=>s.id===mixDeck.id);
   const row=(k,t,sub)=>`<div class="mrow"><span>${t}<small>${sub}</small></span><button type="button" role="switch" aria-checked="${!!mus[k]}" aria-label="${t}" data-sw="${k}"><i></i></button></div>`, act=(d,t)=>`<button type="button" class="madd" ${d}>${t}</button>`;
-  const h=row('brown','Brown noise',f?esc(f.name):'On loop')+(can?act('data-up="loop"','Use my MP3')+(f?act(`data-rid="${f.id}"`,'Use the built in one'):''):'')
+  const h=row('brown','Brown noise',humDeck.loading?'Loading':'On loop')
     +row('mix','Shuffle',now?esc(now.name):mix.length?mix.length+(mix.length===1?' song':' songs'):'No songs yet')+(can?act('data-up="mix"','Add MP3s'):'')+(mus.mix&&mix.length>1?act('data-next','Next song'):'')
     +(mix.length?`<ul>${mix.map(s=>`<li class="${s===now?'now':''}"><button type="button" data-song="${s.id}">${esc(s.name)}</button>${can?`<button type="button" data-rid="${s.id}" aria-label="Remove ${esc(s.name)}">×</button>`:''}</li>`).join('')}</ul>`:'')
     +(adding?`<p>${esc(adding)}</p>`:'')+(can?'':'<p>Open your droplet to add songs.</p>');
@@ -1692,28 +1699,26 @@ $('mvol').oninput=e=>{mus.vol=+e.target.value;volume();musKeep()};
 $('music').onclick=e=>{
   const d=e.target.closest('button')?.dataset;if(!d)return;
   if(d.sw){mus[d.sw]=!mus[d.sw];musKeep();if(d.sw==='mix')bag=[]; /* a new order every time it is switched on */
-    if(d.sw==='mix'&&mus.mix&&!ofKind('mix').length&&me_()&&!adding){mus.mix=false;musKeep();return upload('mix')}musicGo(true)}
-  else if(d.up)upload(d.up);
+    if(d.sw==='mix'&&mus.mix&&!ofKind('mix').length&&me_()&&!adding){mus.mix=false;musKeep();return upload()}musicGo(true)}
+  else if(d.up)upload();
   else if('next'in d)nextSong();
   else if(d.song){mus.mix=true;musKeep();claim(true).then(()=>{mixDeck.go(d.song);musicGo(true)})}
   else if(d.rid){const m=me_();if(m)api('songdrop',{token:m.t,id:d.rid}).then(r=>songsTake(r.songs)).catch(say_)}
 };
 const say_=x=>{adding=typeof x==='string'?x:'That didn’t work.';musicDraw();setTimeout(()=>{adding='';musicDraw()},4500)};
-function upload(kind){const f=$('mfile');f.multiple=kind==='mix';f.kind=kind;f.value='';f.click()}
+function upload(){const f=$('mfile');f.value='';f.click()}
 $('mfile').onchange=async e=>{
-  const kind=e.target.kind, files=[...e.target.files].slice(0,kind==='loop'?1:60);let ok=0, wrong='';
-  for(let[i,f]of files.entries()){
-    /* an MP3 can be cut anywhere, and noise on loop needs no more than its first minutes */
-    if(kind==='loop'&&f.size>2e7&&/\.mp3$|mpeg/i.test(f.name+f.type))f=new File([f.slice(0,19999980)],f.name,{type:'audio/mpeg'});
+  const files=[...e.target.files].slice(0,60);let ok=0, wrong='';
+  for(const[i,f]of files.entries()){
     const P=999999, parts=Math.ceil(f.size/P), id=uid().slice(-20), name=f.name.replace(/\.[^.]+$/,'').slice(0,120);
     if(!f.size||parts>30){wrong=f.name+' is over 30 MB.';continue}
     try{for(let n=0;n<parts;n++){adding=`Adding ${files.length>1?`${i+1} of ${files.length}`:name}, ${Math.round(n/parts*100)}%`;musicDraw();
       const v=await new Promise((y,x)=>{const r=new FileReader();r.onload=()=>y(r.result.slice(r.result.indexOf(',')+1));r.onerror=x;r.readAsDataURL(f.slice(n*P,(n+1)*P))}), m=me_();if(!m)throw'You were signed out. Open your droplet and add it again.';
-      const o=await api('songput',{token:m.t,id,n,parts,kind,name,type:f.type,v});if(o.songs){songs=o.songs;ok++}}
+      const o=await api('songput',{token:m.t,id,n,parts,name,type:f.type,v});if(o.songs){songs=o.songs;ok++}}
       caches.open('music').then(c=>c.put('/music/'+id,new Response(f,{headers:{'content-type':f.type||'audio/mpeg'}}))).catch(()=>{});
     }catch(x){wrong=typeof x==='string'?x:'That didn’t upload.';break}
   }
-  adding='';if(ok){mus[kind==='loop'?'brown':'mix']=true;musKeep();await musicGo(true)}musicDraw();if(wrong)say_(wrong);
+  adding='';if(ok){mus.mix=true;musKeep();await musicGo(true)}musicDraw();if(wrong)say_(wrong);
 };
 musicDraw();door();
 

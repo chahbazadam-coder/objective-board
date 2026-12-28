@@ -30,4 +30,4 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 ## People and music
 
 - A droplet is in full colour while that person has the site open anywhere, gray when not. Click someone else's droplet to nudge them: their page plays a drop.
-- The speaker at the top right has two switches: brown noise (made in the browser, or your own MP3) and a shuffle of MP3s. Songs are stored on the server and only play in browsers that have signed in.
+- The speaker at the top right has two switches: brown noise (one recording kept on the server) and a shuffle of MP3s. Songs are stored on the server and only play in browsers that have signed in.

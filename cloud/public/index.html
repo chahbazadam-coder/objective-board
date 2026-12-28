@@ -195,7 +195,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:12px;pointer-events:auto}.mini button{display:grid;justify-items:center;gap:6px;width:84px;font-size:14px;font-weight:500;padding:4px 0;overflow-wrap:anywhere}.mini .ava{width:56px;height:56px}
 @media(min-width:761px){.mini:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .round{position:fixed;z-index:3;right:18px;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}.round svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}.round:hover svg{transform:scale(1.18)}
-#sea-add{bottom:max(18px,env(safe-area-inset-bottom))}#sea-note{bottom:74px}#sea-wipe{bottom:130px}#sea-pen{bottom:186px}#sea-pen[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+#sea-add{bottom:max(18px,env(safe-area-inset-bottom))}#sea-note,#sea-unpin{bottom:74px}#sea-pen,#sea-wipe{bottom:130px}#sea-pen,#sea-note{transition:right .3s cubic-bezier(.3,1.3,.5,1)}#sea-pen:has(~#sea-wipe:not([hidden])),#sea-note:has(~#sea-unpin:not([hidden])),#sea-wipe:not([hidden])~#sea-pen,#sea-unpin:not([hidden])~#sea-note{right:66px}#sea-pen[aria-pressed=true]{background:var(--ink);color:var(--flip)}
 /* the house stays put wherever you scroll */
 .tools{position:fixed;z-index:4;right:18px;bottom:max(18px,env(safe-area-inset-bottom))}.tools .round{position:static;background:none}body.locked .tools{display:none}
 @media(max-width:1060px){.athome .tools{bottom:104px;right:8px}}
@@ -258,7 +258,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}main{padding-bottom:76px}.tomap{align-self:start;display:flex;align-items:center;gap:11px;min-height:44px;margin:-14px 0 -8px;padding:0 14px 0 11px;border-radius:12px;font-size:18px;font-weight:600;letter-spacing:-.01em}.tomap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tools{display:grid;justify-items:end}.tools .meb{padding:4px 16px 4px 6px;border-radius:26px;background:var(--bg);max-width:200px}.tools .meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools .meb:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-unpin" aria-label="Clear all notes" title="Clear all notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -1154,7 +1154,7 @@ document.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>{used=Date.now(
 let lines_=[], seaPins=[], drawing=null, wipeKey='', seaSave=0;
 const unit=()=>Math.min(innerWidth/1600,innerHeight/940);
 const shape_=p=>{const u=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([innerWidth/2+p[i]*u,innerHeight/2+p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};
-function paint(){const k=JSON.stringify([innerWidth,innerHeight,lines_]);if(k!==wipeKey){wipeKey=k;$('paper').innerHTML=lines_.map(p=>`<path d="${shape_(p)}"></path>`).join('')}$('sea-wipe').hidden=!lines_.length;pinsDraw()}
+function paint(){const k=JSON.stringify([innerWidth,innerHeight,lines_]);if(k!==wipeKey){wipeKey=k;$('paper').innerHTML=lines_.map(p=>`<path d="${shape_(p)}"></path>`).join('')}$('sea-wipe').hidden=!lines_.length;$('sea-unpin').hidden=!seaPins.length;pinsDraw()}
 addEventListener('resize',paint);
 const penOn=v=>{$('gate').classList.toggle('drawing',v);$('sea-pen').setAttribute('aria-pressed',v)};
 $('sea-pen').onclick=()=>penOn(!$('gate').classList.contains('drawing'));
@@ -1162,14 +1162,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape')penOn(false)});
 /* what is stored: {pins, lines} */
 const seaNow=()=>({pins:seaPins,lines:lines_.map(p=>p.join(' '))});
 function seaTake(o){if(seaSave||drawing)return;seaPins=(o?.pins||[]).map(n=>({...n}));lines_=(o?.lines||[]).map(l=>l.split(' ').map(Number));paint()}
+/* one change at a time, so two open pages can never wipe each other's drawing: the online version sends only what changed */
+let seaOp=(op,ms)=>seaKeep(ms);
 function seaKeep(ms=0){clearTimeout(seaSave);seaSave=setTimeout(()=>{seaSave=0;putSea(seaNow())},ms)}
 {
   const S=$('sheet'), at=e=>{const u=unit();return[Math.round((e.clientX-innerWidth/2)/u),Math.round((e.clientY-innerHeight/2)/u)]};
   S.onpointerdown=e=>{if(e.button)return;e.preventDefault();S.setPointerCapture(e.pointerId);drawing={p:at(e),el:$('paper').appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'))};drawing.el.setAttribute('d',shape_(drawing.p))};
   S.onpointermove=e=>{if(!drawing)return;const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e]){const[x,y]=at(q),n=drawing.p.length;if(Math.hypot(x-drawing.p[n-2],y-drawing.p[n-1])>=4)drawing.p.push(x,y)}drawing.el.setAttribute('d',shape_(drawing.p))};
-  S.onpointerup=S.onpointercancel=()=>{if(!drawing)return;lines_=[...lines_,drawing.p];drawing=null;let n=lines_.reduce((c,p)=>c+p.length,0);while(n>40000){n-=lines_[0].length;lines_=lines_.slice(1)}$('sea-wipe').hidden=false;seaKeep(900)};
+  S.onpointerup=S.onpointercancel=()=>{if(!drawing)return;lines_=[...lines_,drawing.p];drawing=null;let n=lines_.reduce((c,p)=>c+p.length,0);while(n>120000){n-=lines_[0].length;lines_=lines_.slice(1)}$('sea-wipe').hidden=false;seaOp({line:lines_.at(-1).join(' ')})};
 }
-$('sea-wipe').onclick=()=>{lines_=[];paint();seaKeep()};
+const fadeOut=(l,then)=>{let n=l.length;if(!n)return then();for(const e of l)play(e,[{opacity:1},{opacity:0}],220,()=>{if(!--n)then()})};
+$('sea-wipe').onclick=()=>{penOn(false);lines_=[];$('sea-wipe').hidden=true;seaOp({wipe:1});fadeOut([...$('paper').children],paint)};
+$('sea-unpin').onclick=()=>{seaPins=[];$('sea-unpin').hidden=true;seaOp({unpins:1});const l=[...$('pins-sea').children];l.forEach(e=>e.going=true);fadeOut(l,()=>{l.forEach(e=>e.remove());pinsDraw()})};
 function pinsDraw(){
   const box=$('pins-sea'), W=innerWidth, H=innerHeight, have=Object.fromEntries([...box.children].map(e=>[e.dataset.pin,e]));
   for(const id in have)if(!seaPins.some(n=>n.id===id)&&!have[id].going)have[id].remove();
@@ -1181,15 +1185,15 @@ function pinsDraw(){
   }
 }
 function pinWire(e,id){
-  const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaKeep(ms)}, h=e.querySelector('header');let g=null;
+  const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaOp({pin:seaPins.find(n=>n.id===id)},ms)}, h=e.querySelector('header');let g=null;
   e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},700);if(!CSS.supports('field-sizing','content'))grow(x.target)};
   e.querySelector('textarea').onkeydown=x=>{if(x.key==='Escape'||(x.key==='Enter'&&(x.ctrlKey||x.metaKey))){x.preventDefault();x.stopPropagation();x.target.blur()}};
-  e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);seaKeep();play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
+  e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);$('sea-unpin').hidden=!seaPins.length;seaOp({unpin:id});play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
   h.onpointerdown=x=>{if(x.target.closest('button'))return;x.preventDefault();g=[x.clientX-e.offsetLeft,x.clientY-e.offsetTop];h.setPointerCapture(x.pointerId);e.classList.add('held');e.parentNode.append(e)};
   h.onpointermove=x=>{if(!g)return;e.style.left=Math.max(8,Math.min(innerWidth-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(innerHeight-60,x.clientY-g[1]))+'px'};
   h.onpointerup=h.onpointercancel=()=>{if(!g)return;g=null;e.classList.remove('held');edit({x:+((e.offsetLeft-innerWidth/2)/innerWidth).toFixed(4),y:+(e.offsetTop/innerHeight).toFixed(4)},0)};
 }
-$('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];pinsDraw();seaKeep(700)};
+$('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];seaOp({pin:{...seaPins.at(-1),fresh:undefined}});pinsDraw();$('sea-unpin').hidden=false};
 /* put one account away before opening another */
 function leave(){
   leaveJar();room_=[];roster();flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
@@ -1315,8 +1319,17 @@ function takeAccts(s){
 }
 const refresh=async()=>takeAccts(await api('state'));
 let seaDead=false;const seaOk=()=>!seaDead&&!!device();
-const putSea=o=>api('landing',{device:device(),sea:o}).catch(e=>toast('That didn’t save.','OK',()=>{}));
-const seaLook=async()=>{const d=device();if(d)try{seaTake((await api('landing',{device:d})).sea)}catch(e){if(e==='Signed out'){seaDead=true;sail()}}};
+const putSea=()=>{};
+/* drawings and notes go out one change at a time. A change that has not reached the server yet waits in this browser and is sent again */
+let seaQ=[], seaT=0, seaGo=false;try{seaQ=JSON.parse(localStorage.getItem('seaq'))||[]}catch{}
+const seaHold=()=>{try{seaQ.length?localStorage.setItem('seaq',JSON.stringify(seaQ)):localStorage.removeItem('seaq')}catch{}};if(seaQ.length)seaSave=1;
+seaOp=(op,ms=0)=>{const id=op.pin?.id;seaQ=seaQ.filter(o=>!(id&&o.pin?.id===id)&&!(op.wipe&&o.line)&&!(op.unpins&&o.pin));seaQ.push(op);seaSave=1;seaHold();clearTimeout(seaT);seaT=setTimeout(seaSend,ms)};
+async function seaSend(){
+  if(seaGo)return;seaGo=true;let last=null;
+  while(seaQ.length){const op=seaQ[0];try{last=(await api('landing',{device:device(),op})).sea;seaQ=seaQ.filter(o=>o!==op);seaHold()}catch(e){if(e==='Signed out'){seaQ=[];seaHold();seaDead=true;sail()}else{clearTimeout(seaT);seaT=setTimeout(seaSend,4000)}break}}
+  seaGo=false;if(!seaQ.length){seaSave=0;if(last)seaTake(last)}
+}
+const seaLook=async()=>{const d=device();if(d&&seaQ.length)return seaSend();if(d)try{seaTake((await api('landing',{device:d})).sea)}catch(e){if(e==='Signed out'){seaDead=true;sail()}}};
 
 /* one live line per open account */
 store=(()=>{
@@ -1587,7 +1600,7 @@ function door(){
   const w=doorWs=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live');
   w.onopen=()=>w.send(JSON.stringify({op:'here',token:h.t}));
   w.onmessage=e=>{if(w!==doorWs)return;const m=JSON.parse(e.data);
-    if(m.op==='on'){doorBack=500;onNow=new Set(m.who);shade()}else if(m.op==='songs')songsTake(m.songs);else if(m.op==='nudge')poked(m);else if(m.op==='accts'&&locked)takeAccts(m);
+    if(m.op==='on'){doorBack=500;onNow=new Set(m.who);shade()}else if(m.op==='songs')songsTake(m.songs);else if(m.op==='nudge')poked(m);else if(m.op==='sea')seaTake(m.sea);else if(m.op==='accts'&&locked)takeAccts(m);
     else if(m.op==='no'&&m.status===401)hereSet()};
   w.onclose=()=>{if(w!==doorWs)return;doorT=setTimeout(door,doorBack);doorBack=Math.min(doorBack*2,20000)};
 }

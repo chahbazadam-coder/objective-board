@@ -95,7 +95,19 @@ export class Board extends DurableObject {
     this.setMeta("admin", { salt: str(b.salt, 60), hash: await hex("admin:" + str(b.h, 100)) }); this.tellAll();
   }
   /* notes on the opening screen: only browsers that have signed in before can see or change them */
-  async api_landing(b) { await this.who(b.device, true); if (b.sea) { const sea = { pins: b.sea.pins, lines: b.sea.lines }; if (!Array.isArray(sea.pins) || !Array.isArray(sea.lines) || JSON.stringify(sea).length > 6e5) throw new Bad("Too big", 413); this.setMeta("landing", sea); } return { sea: this.meta("landing") || null }; }
+  async api_landing(b) {
+    await this.who(b.device, true); const sea = this.meta("landing") || { pins: [], lines: [] }, o = b.op;
+    if (o) {
+      if (o.line && /^[-\d. e]{1,200000}$/.test(o.line) && !sea.lines.includes(o.line)) sea.lines.push(o.line);
+      if (o.wipe) sea.lines = [];
+      if (o.pin) { const p = { id: str(o.pin.id, 40), text: str(o.pin.text, 5000), x: +o.pin.x || 0, y: +o.pin.y || 0 }, i = sea.pins.findIndex(q => q.id === p.id); if (i >= 0) sea.pins[i] = p; else if (p.id && sea.pins.length < 60) sea.pins.push(p); }
+      if (o.unpin) sea.pins = sea.pins.filter(q => q.id !== o.unpin);
+      if (o.unpins) sea.pins = [];
+      while (sea.lines.length > 1 && JSON.stringify(sea).length > 15e5) sea.lines.shift();
+      this.setMeta("landing", sea); this.tellHere({ op: "sea", sea });
+    }
+    return { sea };
+  }
 
   /* a nudge plays a droplet on every page that person has open. It works with their board locked, and only from someone signed in */
   async api_nudge(b) {

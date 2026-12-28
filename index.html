@@ -778,17 +778,21 @@ function choose(id,tile){
   face();$('g-err').textContent='';$('g-pass').value='';closePick();
   const a=$('g-who').querySelector('.ava'), q=a.getBoundingClientRect();
   if(!calm.matches){$('g-who').style.zIndex=22;$('g-who').animate([{transform:`translate(${r.left+r.width/2-q.left-q.width/2}px,${r.top+r.height/2-q.top-q.height/2}px) scale(${r.width/q.width})`},{transform:'none'}],{duration:360,easing:ease}).onfinish=()=>{$('g-who').style.zIndex=''}}
-  $('g-pass').focus({preventScroll:true});
+  $('g-pass').focus({preventScroll:true});stayIn();
 }
+/* for five minutes after you last used an account, a refresh or a click on your icon lets you straight back in */
+const STAY=3e5;let used=0;
+async function stayIn(){const id=at;if(mode==='enter'&&accts[id]?.salt&&await skip(id).catch(()=>false)&&mode==='enter'&&at===id)unlock()}
+for(const k of['pointerdown','keydown'])addEventListener(k,()=>{if(!locked&&col&&Date.now()-used>15000){used=Date.now();grant(pid)}},true);
 $('g-who').onclick=openPick;
 $('g-plus').onclick=()=>gate('add');
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.acct)choose(b.dataset.acct,b);else gate('add')};
-$('gate').addEventListener('pointerdown',e=>{if(!$('pick').hidden&&!e.target.closest('#pick'))closePick()});
+$('gate').addEventListener('pointerdown',e=>{if(!$('pick').hidden&&!e.target.closest('#pick')){closePick();stayIn()}});
 $('gate').addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('pick').hidden){closePick();$('g-who').focus()}else if(!$('g-cancel').hidden)$('g-cancel').click()}
+  if(e.key==='Escape'){if(!$('pick').hidden){closePick();$('g-who').focus();stayIn()}else if(!$('g-cancel').hidden)$('g-cancel').click()}
   if(!$('pick').hidden&&/^(Arrow|Tab)/.test(e.key)){const b=[...$('tiles').children], i=b.indexOf(document.activeElement), d=e.key==='ArrowLeft'||e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey)?-1:1;e.preventDefault();b[(i+d+b.length)%b.length].focus()}
 });
-document.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>{lockUp();requestAnimationFrame(openPick)}});
+document.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>{used=Date.now();grant(pid);lockUp();requestAnimationFrame(openPick)}});
 /* put one account away before opening another */
 function leave(){
   flush();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
@@ -799,7 +803,7 @@ function unlock(){
   if(at!==pid||!col){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
   locked=false;mode='';$('app').inert=false;$('gate').out=true;$('gate').style.pointerEvents='none';
   play(G,[{transform:'none'},{transform:'scale(1.04)'}],360,()=>{});play($('gate'),[{opacity:1},{opacity:0}],360,()=>{if($('gate').out){$('gate').hidden=true;$('gate').out=false}});document.body.classList.remove('locked');
-  $('g-old').value=$('g-pass').value=$('g-again').value='';badge();draw();if(!col)load();
+  $('g-old').value=$('g-pass').value=$('g-again').value='';badge();draw();if(!col)load();used=Date.now();grant(pid);
 }
 function lockUp(){flush();hush();at=pid;gate('enter')}
 /* the list of accounts changed, here or on another device */
@@ -846,7 +850,7 @@ G.addEventListener('submit',async e=>{
   }catch{bad('That didn’t work. Try again, or reload the page.')}
 });
 $('g-cancel').onclick=()=>{if(!locked){at=pid;unlock()}else gate('enter')};
-$('b-lock').onclick=lockUp;
+$('b-lock').onclick=()=>{revoke(pid);lockUp()};
 $('b-pass').onclick=()=>{flush();gate('edit')};
 $('b-admin').onclick=()=>{flush();gate('admin')};
 $('g-drop').onclick=async()=>{
@@ -854,7 +858,7 @@ $('g-drop').onclick=async()=>{
   if(!sure){sure=true;$('g-drop').textContent='Press again to delete it and all its tasks';return}
   const id=pid, l=[...Object.keys(tasks).map(k=>col.doc(k)),...asks.map(q=>dbc('asks').doc(q.id)),...['map','gone','strings','layout','brain'].map(k=>dbc('ai').doc(k))];
   $('g-drop').disabled=true;
-  try{for(const d of l)await d.delete();await dropAcct(id);fresh[id]=Date.now();const x={...accts};delete x[id];accts=x;tasks={};leave();pid=at=ids()[0]||'main';try{localStorage.setItem('acct',at)}catch{}gate('enter')}
+  try{for(const d of l)await d.delete();await dropAcct(id);revoke(id);fresh[id]=Date.now();const x={...accts};delete x[id];accts=x;tasks={};leave();pid=at=ids()[0]||'main';try{localStorage.setItem('acct',at)}catch{}gate('enter')}
   catch{$('g-err').textContent='That didn’t work. Try again.'}
   $('g-drop').disabled=false;
 };
@@ -893,7 +897,7 @@ async function openSeal(key,o){return JSON.parse(txt.decode(await crypto.subtle.
 function github({repo,token}){
   const FILE='tasks.json', url=`https://api.github.com/repos/${repo}/contents/${FILE}`;
   let mem={}, sha=null, etag=null, dirty=false, edits=0, cbs={}, timer=0, first=0, running=null, key=null, who='main', awake=false, caching=Promise.resolve();
-  const me={state:'Syncing',admin:()=>who==='admin',seal:o=>seal(key,o),open:o=>openSeal(key,o),has:id=>!!mem[id]?.t,gone:id=>!!mem[id]&&!mem[id].t,read:id=>mem[id]?.t};
+  const me={state:'Syncing',hold:()=>({k:who,key}),admin:()=>who==='admin',seal:o=>seal(key,o),open:o=>openSeal(key,o),has:id=>!!mem[id]?.t,gone:id=>!!mem[id]&&!mem[id].t,read:id=>mem[id]?.t};
   const say=t=>{me.state=t;status()};
   const call=(u,o={})=>fetch(u,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...o.headers}});
   const docs=c=>({docs:Object.entries(mem).filter(([k,e])=>e.t&&k.startsWith(c+'/')).map(([k,e])=>({id:k.slice(c.length+1),data:()=>e.t})).filter(x=>!x.id.includes('/'))});
@@ -986,13 +990,22 @@ function github({repo,token}){
 const ITER=600000, SETUP='Only needed once on each device. The token should reach your private data repo and nothing else.', owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
 let cred=null, pwKey=null;
 let nagged=false;const nag=()=>{if(nagged||locked)return;nagged=true;toast('Your GitHub token expired or was removed.','New token',()=>{flush();gate('setup')})};
+/* the five minute pass is the account's own unlocked key, kept where the page can use it but not read it out */
+const grant=id=>{const h=store?.hold();if(h?.key)idb('readwrite',{...h,until:Date.now()+STAY},'stay:'+id).catch(()=>{})}, revoke=id=>{idb('readwrite',null,'stay:'+id).catch(()=>{})};
+const skipOld=id=>idb('readonly',undefined,'stay:'+id).then(h=>{if(h&&h.until<Date.now())revoke(id)}).catch(()=>{});
+async function skip(id){
+  const h=await idb('readonly',undefined,'stay:'+id);if(!h)return false;
+  if(h.until<Date.now()||!accts[h.k]?.salt){revoke(id);return false}
+  await recalled;if(!store){let c;try{c=await openSeal(h.key,accts[h.k].cred)}catch{revoke(id);return false}hook(cred&&(cred.t||0)>(c.t||0)?cred:c)}
+  await store.use(h.k,h.key);return true;
+}
 const needOld=()=>!cred, keepHere=()=>localStorage.setItem('accts',JSON.stringify(accts));
 function readyGate(){
   const m=mode==='ai';$('g-llm').hidden=$('g-key').hidden=!m;$('g-key').value='';
   if(m){$('g-title').textContent='Your AI';$('g-pass').hidden=$('g-again').hidden=true;$('g-cancel').hidden=false;$('g-drop').hidden=!cable;$('g-drop').textContent='Disconnect';$('g-go').textContent='Connect';$('g-llm').value=cable?.kind||'claude';$('g-key').placeholder=cable?'New API key':'API key';$('g-help').textContent='The box on the home page will answer right away and change this account’s board. The key is locked with your password, and the AI’s maker bills you for what you use.'}
   if(mode==='setup'&&!$('g-repo').value&&owner)$('g-repo').value=owner+'/objective-board-data'}
 /* the device keeps the connection in a key the browser won't hand out, so adding an account needs only that account's password */
-const idb=(m,v)=>new Promise((ok,no)=>{const q=indexedDB.open('board',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('k',m).objectStore('k'), r=v?t.put(v,'device'):t.get('device');r.onsuccess=()=>{q.result.close();ok(r.result)};r.onerror=()=>no(r.error)}});
+const idb=(m,v,name='device')=>new Promise((ok,no)=>{const q=indexedDB.open('board',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('k',m).objectStore('k'), r=v?t.put(v,name):v===null?t.delete(name):t.get(name);r.onsuccess=()=>{q.result.close();ok(r.result)};r.onerror=()=>no(r.error)}});
 async function remember2(c){try{let k=await idb('readonly');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb('readwrite',k)}localStorage.setItem('device',JSON.stringify(await seal(k,c)))}catch{}}
 async function recall(){try{const d=JSON.parse(localStorage.getItem('device'));if(d){const c=await openSeal(await idb('readonly'),d);if(!cred||(c.t||0)>(cred.t||0))cred=c}}catch{}}
 async function warm(){await recalled;if(!store&&cred){hook(cred);await store.sync()}}
@@ -1082,7 +1095,7 @@ if(location.hash.startsWith('#device=')){
   history.replaceState(null,'',location.pathname);
 }
 const recalled=recall();
-{const l=ids();at=pid=l.includes(readAcct())?readAcct():l[0]||'main';gate(l.length?'enter':'setup','',true)}
+{const l=ids();at=pid=l.includes(readAcct())?readAcct():l[0]||'main';gate(l.length?'enter':'setup','',true);for(const id of l)skipOld(id);stayIn()}
 }
 </script>
 </body>

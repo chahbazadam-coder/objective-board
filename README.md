@@ -1,6 +1,6 @@
 # Objective board
 
-A list of large, medium and small tasks. Click one and its notepad opens, triple click and it pops out. One HTML file, no build step.
+A list of large, medium and small tasks. Click one and its notepad opens, double click and it pops out. One HTML file, no build step.
 
 No tasks are in this repo. They live in `tasks.json` in a separate **private** repo, and every device syncs through it.
 
@@ -11,12 +11,14 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 3. Go to GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens and make a token:
    - Repository access: Only select repositories, `objective-board-data`
    - Permissions: Contents, Read and write
-4. Open the site, paste the token and choose a password.
-5. For another device, press **Add device**, open the copied link there once and type the password.
+4. Open the site, paste the token, then make an account with a name, a logo and a password.
+5. In another browser or on a phone, paste the token once and pick your account.
 
 ## Good to know
 
-- The token and the offline copy are encrypted with your password in each browser. Use a long password.
-- If you forget the password, clear the site's data in your browser and connect again. The tasks stay in the data repo.
-- When the token expires, make a new one, clear the site's data and connect again.
-- If two devices edit the same task at once, the latest edit wins. Older versions are in the data repo's history.
+- Each account has its own tasks, password, logo and, if you like, its own AI key. The admin password opens every account.
+- Everyone on one board shares its data repo, so this keeps accounts apart on screen but is not a wall between people who don't trust each other. For that, connect a separate data repo.
+- The token, AI keys and offline copies are encrypted in the browser. Short passwords are allowed, but weak.
+- After you use an account, a refresh lets you back in for five minutes. **Lock** ends that at once.
+- When the token expires, the board offers to take a new one.
+- If two browsers edit the same task at once, the latest edit wins. Older versions are in the data repo's history.

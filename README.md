@@ -4,7 +4,11 @@ A list of large, medium and small tasks. Click one and its notepad opens, double
 
 No tasks are in this repo. They live in `tasks.json` in a separate **private** repo, and every device syncs through it.
 
-## Set it up
+## Cloudflare version (the main one)
+
+`cloud/worker.js` is the server: one Durable Object checks passwords, keeps each account's tasks apart, syncs open pages live, passes call setup for the voice jar, and gives each account a private link (`/mcp/...`) for its own assistant. The page in `cloud/public/index.html` is served straight from this repo, so a push updates it. A change to `cloud/worker.js` needs a new deploy (`npx wrangler deploy`).
+
+## GitHub-only version
 
 1. Make this repo public, then go to Settings > Pages, choose "Deploy from a branch", `main`, `/ (root)`.
 2. Create a private repo called `objective-board-data`.

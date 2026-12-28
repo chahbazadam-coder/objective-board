@@ -140,6 +140,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 </style>
 <div class="home" id="home">
 <header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1><button type="button" class="meb" data-me title="Switch account"></button></header>
+<div class="jarbox" id="jarbox"><button type="button" id="jar"><canvas id="jarc"></canvas></button><p id="jarhint">Drop yourself in to talk</p><ul id="talkers"></ul></div><canvas id="carry" hidden></canvas>
 <div class="map" id="map"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
 <p class="why" id="why" role="status"></p>
 <div class="below">
@@ -206,6 +207,15 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .pin header button{width:34px;font-size:19px;line-height:1;color:var(--dim)}.pin header button:hover{color:var(--ink)}
 .pin textarea{padding:10px 14px 14px;font-size:16px;line-height:1.5;min-height:96px;field-sizing:content;max-height:46vh;overflow:auto}.pin textarea:focus{outline:0}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
+#askform{width:min(740px,100%);margin:0 auto}.tools{z-index:6!important}
+.jarbox{position:fixed;z-index:5;left:22px;bottom:18px;width:186px;display:grid;justify-items:center;animation:fadein .45s .35s backwards}
+#jar{width:132px;height:138px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation}#jar canvas{display:block;width:100%;height:100%;pointer-events:none}#jar:hover{transform:translateY(-3px)}.jarbox.open #jar{transform:scale(1.06)}.jarbox.near #jar{transform:scale(1.14)}
+#jarhint{margin:4px 0 0;font-size:13px;color:var(--dim);text-align:center}
+#talkers{width:100%;margin-top:6px}#talkers li{display:flex;align-items:center;gap:8px;min-height:38px}#talkers .ava{flex:none;width:28px;height:28px}#talkers canvas{flex:none;width:68px;height:26px}#talkers li.mute canvas{opacity:.35}
+#talkers button,#talkers i{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin-left:auto}#talkers button+button{margin-left:-4px}#talkers button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}#talkers button[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+#talkers svg:not(.ava){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#carry{position:fixed;left:0;top:0;width:110px;height:110px;z-index:30;pointer-events:none}.home [data-me]{touch-action:none;cursor:grab}
+@media(max-width:1090px){.jarbox{bottom:104px;left:6px;width:172px}#jar{width:104px;height:109px}}
 .row{display:flex;gap:10px}.row [type=submit]{flex:1}
 .plus{flex:none;width:44px;height:48px;border-radius:50%;display:grid;place-items:center}.plus:hover svg{transform:rotate(90deg) scale(1.15)}.plus svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .plus svg,.addone svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -254,7 +264,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools">
-<button type="button" class="round" id="t-house" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
+<button type="button" class="round" id="t-house" aria-label="Back to the droplets" title="Back to the droplets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
 </div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
@@ -422,7 +432,7 @@ function drawHome(){
   const Q=(ai.suggestions||[]).filter(x=>!gone.includes(x.id)&&(x.tasks||[]).every(alive)), few=allSugs?Q:Q.slice(0,3);
   fill('sugs',Q.length?`<h2>Claude suggests</h2>${few.map(x=>`<div class="sug"><p>${esc(x.text)}</p>${x.steps?`<button type="button" data-add="${esc(x.id)}">Add ${x.steps.length===1?'subtask':x.steps.length+' subtasks'}</button>`:x.tasks?.[0]?`<button type="button" data-go="${esc(x.tasks[0])}">Open</button>`:''}<button type="button" class="x" data-nah="${esc(x.id)}" aria-label="Dismiss this suggestion">×</button></div>`).join('')}${Q.length>few.length?`<button type="button" class="more" data-more="1">${Q.length-few.length} more</button>`:''}`:'');
   fill('asks',asks.filter(q=>q.id!==talking).map(q=>`<div class="askrow"><p>${esc(q.text)}<small>${q.reply?esc(q.by||'Claude')+': '+esc(q.reply):q.id===asking?'Thinking':'Saved. Claude hasn’t read this yet.'}</small></p><button type="button" class="x" data-unask="${esc(q.id)}" aria-label="Remove">×</button></div>`).join(''));
-  talk();boxLabel();lift();
+  jarShow();talk();boxLabel();lift();
   const at=ai.readAt?new Date(ai.readAt):null, fresh=at?list.filter(t=>(t.order||0)>at.getTime()).length:0;
   $('readat').textContent=at?'Claude last read this board '+at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(fresh?`. ${fresh} ${fresh===1?'task is':'tasks are'} new since then.`:'.'):'';
 }
@@ -931,6 +941,11 @@ class Loop{
       const vx=(d.x-d.lx)/dt,vy=(d.y-d.ly)/dt,ax=vx-d.lvx,ay=vy-d.lvy;d.lx=d.x;d.ly=d.y;d.lvx=vx;d.lvy=vy;const v=Math.hypot(vx,vy),a2=2*Math.atan2(vy,vx),st=s.type==='fly'||s.type==='free'?clamp(v/5200,0,.2):clamp(v/11000,0,.07);
       const tx=st*Math.cos(a2),ty=st*Math.sin(a2),kk=230,cc=6.5,aa=clamp(Math.hypot(ax,ay)/900,0,.5);if(aa>.12){const q=2*Math.atan2(ay,ax);d.dq[0]-=Math.cos(q)*aa*.8;d.dq[1]-=Math.sin(q)*aa*.8}
       for(let i=0;i<2;i++){d.dq[i]+=((i?ty:tx)-d.q[i])*kk*dt-d.dq[i]*cc*dt;d.q[i]=clamp(d.q[i]+d.dq[i]*dt,-.23,.23);d.dh[i]+=-d.h[i]*420*dt-d.dh[i]*6*dt;d.h[i]=clamp(d.h[i]+d.dh[i]*dt,-.12,.12)}
+      /* where it rests it spreads flat, in the air it pulls into a tail */
+      let cx=0,cy=1,want=0,tail=0;
+      if(s.type==='path'){const[,,a,b]=this.at(s,d.s||0),g=s.side||1;cx=-b*g;cy=a*g;want=.2}else if(s.type==='wheel'||s.type==='cup'||s.type==='pad'||s.type==='screw'){want=.19}else if(s.type==='pool')want=.1;else if(s.type==='funnel')want=.12;else if(d.free==='toss'&&d.y>850-R0-1)want=.22;else tail=clamp((v-260)/1500,0,.62);
+      const G=clamp((ax*cx+ay*cy)/-1400,-.16,.22);want=want?clamp(want+G,.03,.42):0;d.sit=d.sit||0;d.vs=(d.vs||0)+((want-d.sit)*260-(d.vs||0)*9)*dt;d.sit=clamp(d.sit+d.vs*dt,-.14,.46);d.nx=(d.nx??cx)+(cx-(d.nx??cx))*Math.min(1,dt*14);d.ny=(d.ny??cy)+(cy-(d.ny??cy))*Math.min(1,dt*14);
+      d.tail=(d.tail||0)+(tail-(d.tail||0))*Math.min(1,dt*7);if(v>60)d.ta=Math.atan2(-vy,-vx);
       d.rot+=((d.tilt||0)-d.rot)*Math.min(1,dt*8);d.big+=((d.hot?1.22:1)-d.big)*Math.min(1,dt*12);
       if(s.type==='fly'&&Math.random()<dt*7)this.bits.push({x:d.x,y:d.y+d.R*.4,vx:vx*.35,vy:vy*.3,r:2+Math.random()*3,t:0,life:.6});
     }
@@ -972,12 +987,14 @@ class Loop{
   }
   drop(g,d,ink,bg){
     const k=d.a.dark!==false,fill=k?'#000':'#fff',mark=k?'#fff':'#000',R=d.R*d.big,N=52;
-    const f=a=>1+d.q[0]*Math.cos(2*a)+d.q[1]*Math.sin(2*a)+d.h[0]*Math.cos(3*a)+d.h[1]*Math.sin(3*a);
-    g.save();g.translate(d.x,d.y);g.beginPath();for(let i=0;i<=N;i++){const a=i/N*2*Math.PI,r=R*f(a);i?g.lineTo(r*Math.cos(a),r*Math.sin(a)):g.moveTo(r*Math.cos(a),r*Math.sin(a))}
+    const sit=d.sit||0,tl=d.tail||0,ta=d.ta||0,nx=d.nx||0,ny=d.ny??1,hy=Math.hypot(nx,ny)||1,ux=nx/hy,uy=ny/hy;
+    const warp=(a,m)=>{const c=Math.max(0,Math.cos(a-ta)),rr=m*(1+d.q[0]*Math.cos(2*a)+d.q[1]*Math.sin(2*a)+d.h[0]*Math.cos(3*a)+d.h[1]*Math.sin(3*a)+tl*(1.15*c**5*m-.16*(1-c)));let x=R*rr*Math.cos(a),y=R*rr*Math.sin(a);
+      const n=x*ux+y*uy,t=-x*uy+y*ux,lim=R*(1-sit)*m,w=t*(1+sit*.62*(.75+.45*n/R));let o=n*(1-sit*.32);if(o>lim)o=lim+(o-lim)*.12;return[ux*(o+R*sit)-uy*w,uy*(o+R*sit)+ux*w]};
+    g.save();g.translate(d.x,d.y);g.beginPath();for(let i=0;i<=N;i++){const p=warp(i/N*2*Math.PI,1);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
     g.fillStyle=fill;g.fill();g.lineWidth=3.5;g.strokeStyle=ink;g.stroke();
-    const S=SHAPES[d.a.shape]||SHAPES[0],z=R/50;g.beginPath();S.r.forEach((v,i)=>{const a=i*TAU/PTS,x=v*Math.cos(a)*z,y=(S.dy+v*Math.sin(a))*z,c=Math.cos(d.rot),s=Math.sin(d.rot),X=x*c-y*s,Y=x*s+y*c,t=Math.atan2(Y,X),m=f(t);i?g.lineTo(X*m,Y*m):g.moveTo(X*m,Y*m)});g.closePath();g.lineWidth=6*z;g.strokeStyle=mark;g.lineJoin='round';g.stroke();
+    const S=SHAPES[d.a.shape]||SHAPES[0],z=R/50;g.beginPath();S.r.forEach((v,i)=>{const a=i*TAU/PTS,x=v*Math.cos(a)/50,y=(S.dy+v*Math.sin(a))/50,p=warp(Math.atan2(y,x)+d.rot,Math.hypot(x,y));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.lineWidth=6*z;g.strokeStyle=mark;g.lineJoin='round';g.stroke();
     /* a wet highlight */
-    g.globalAlpha=.85;g.lineWidth=2.6;g.beginPath();g.arc(0,0,R*.84,-2.65,-2.05);g.stroke();g.restore();
+    g.globalAlpha=.85;g.lineWidth=2.6;g.beginPath();for(let i=0;i<=5;i++){const p=warp(-2.65+i*.12,.82);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke();g.restore();
   }
 }
 /* ---------- ten loops ---------- */
@@ -1079,7 +1096,8 @@ async function board(id,x,y,size){
   const q=$('g-who').getBoundingClientRect();$('g-who').animate([{transform:`translate(${x-q.left-q.width/2}px,${y-q.top-q.height/2}px) scale(${size/q.width})`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.25,1.2,.4,1)'});
 }
 /* ---------- the house, and the pen and notes on the opening screen (shared by everyone who opens it here) ---------- */
-$('t-house').onclick=()=>{if(!atHome){atHome=true;draw()}scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+/* back to the droplets; double clicking yours lets you straight back in for five minutes */
+$('t-house').onclick=()=>{flush();hush();used=Date.now();grant(pid);at=pid;gate('loop')};
 let lines_=[], seaPins=[], drawing=null, wipeKey='', seaSave=0;
 const unit=()=>Math.min(innerWidth/1600,innerHeight/940);
 const shape_=p=>{const u=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([innerWidth/2+p[i]*u,innerHeight/2+p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};
@@ -1120,7 +1138,7 @@ function pinWire(e,id){
 $('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];pinsDraw();seaKeep(700)};
 /* put one account away before opening another */
 function leave(){
-  flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
+  leaveJar();room_=[];roster();flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
   for(const w of Object.values(wins))w.remove();back=null;for(const o of[wins,hold,wait,touched])for(const k in o)delete o[k];
   brain=null;asking=talking=null;$('talk').hidden=true;tasks={};sel=null;ready=false;col=null;last=null;note='Loading your tasks';atHome=true;ai={links:[],suggestions:[]};gone=[];asks=[];mine=[];cutOff=[];layout={};allSugs=false;chosen=tying=null;$('step').value='';for(const k of SIZES)$('add-'+k).value='';clearHome();
 }
@@ -1257,7 +1275,8 @@ store=(()=>{
     w.onopen=()=>w.send(JSON.stringify({op:'hi',token}));
     w.onmessage=e=>{
       if(w!==ws)return;const m=JSON.parse(e.data);
-      if(m.op==='all'){items=m.items;back=500;off(false);for(const[,x]of wait){if(x.m.v===null)delete items[x.m.k];else items[x.m.k]=x.m.v;w.send(JSON.stringify(x.m))}got=true;me.ai=m.ai;snap();plug(m.ai);moveIn()}
+      if(m.op==='all'){items=m.items;back=500;off(false);for(const[,x]of wait){if(x.m.v===null)delete items[x.m.k];else items[x.m.k]=x.m.v;w.send(JSON.stringify(x.m))}got=true;me.ai=m.ai;snap();plug(m.ai);moveIn();if(myPeer)leaveJar(true);setRoom(m.room||[])}
+      else if(m.op==='you'){myPeer=m.peer;joining=false}else if(m.op==='room')setRoom(m.who);else if(m.op==='sig')signal(m.from,m.d);
       else if(m.op==='set'){if([...wait.values()].some(x=>x.m.k===m.k))return;if(m.v===null)delete items[m.k];else items[m.k]=m.v;snap(m.k.split('/')[0])}
       else if(m.op==='ok'){wait.get(m.n)?.ok();wait.delete(m.n)}
       else if(m.op==='no'){if(m.status===401){me.close();delete keys[pid];if(!locked){at=pid;gate('enter','You were signed out. Type your password again.')}return}wait.get(m.n)?.no();wait.delete(m.n)}
@@ -1269,7 +1288,7 @@ store=(()=>{
   me.open=t=>{me.close();token=t;items={};got=false;dial();beat=setInterval(()=>{if(ws?.readyState===1)ws.send('{"op":"ping"}')},50000)};
   me.close=()=>{token=null;clearTimeout(timer);clearInterval(beat);const w=ws;ws=null;w?.close();cbs={};wait.clear();got=false;off(false)};
   me.collection=c=>({onSnapshot(f){cbs[c]=f;if(got)f(docs(c));return()=>{if(cbs[c]===f)delete cbs[c]}},doc:id=>({set:v=>send(c+'/'+id,JSON.parse(JSON.stringify(v))),delete:()=>send(c+'/'+id,null)})});
-  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.busy=()=>wait.size>0;
+  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.raw=m=>{if(ws?.readyState===1&&got)ws.send(JSON.stringify(m))};me.busy=()=>wait.size>0;
   addEventListener('online',()=>{if(token&&ws?.readyState!==1)dial()});
   return me;
 })();
@@ -1300,6 +1319,173 @@ async function aiForm(bad){
   if(kind==='link'){const{key}=await api('agent',{token:keys[pid]});$('g-url').value=location.origin+'/mcp/'+key;$('g-url').hidden=false;$('g-url').select();$('g-go').disabled=false;$('g-go').textContent='Make a new link';let ok=false;try{await navigator.clipboard.writeText($('g-url').value);ok=true}catch{}$('g-help').textContent=(ok?'Copied. ':'Copy this link. ')+'In Claude: Settings, Connectors, Add custom connector, paste it. In Grok: grok.com/connectors, New Connector, Custom. Treat it like a password.';return}
   const key=$('g-key').value.trim();if(!key)return bad('Paste the API key.','g-key');
   await api('key',{token:keys[pid],kind,key});plug(kind);at=pid;unlock();toast(brain.name+' is connected.','OK',()=>{});
+}
+
+/* ---------- the voice jar on the home page ---------- */
+/* ---------- ten jars, drawn flat. Each is a wall (half width from top to bottom) plus its own details. The droplets inside are soft bodies: a skin that wants to be round, a fixed amount of water, and weight ---------- */
+const JW=56, JH=122, mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)), ease_=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return a+(b-a)*t*t*(3-2*t)}, foot=(w,y,r=.13)=>y>1-r?w-(1-Math.sqrt(Math.max(0,1-((y-1+r)/r)**2)))*r*1.5:w;
+const JARS=[
+  ['Mason jar',y=>foot(y<.13?.74:ease_(.74,1,(y-.13)/.13),y),(g,l)=>{l([[-.8,-.02],[.8,-.02]],5);l([[-.72,.05],[.72,.05]],2);l([[-.72,.1],[.72,.1]],2)}],
+  ['Fishbowl',y=>Math.sqrt(Math.max(.02,1-((y*1.72-.8)/.94)**2))*(y<.02?.96:1),(g,l)=>l([[-.62,-.01],[.62,-.01]],5),.42],
+  ['Lab flask',y=>foot(y<.32?.42:mix(.42,1.02,(y-.32)/.6),y,.1),(g,l)=>{l([[-.54,-.01],[-.42,.02]],5);l([[.54,-.01],[.42,.02]],5);for(const y of[.62,.72,.82])l([[-.12,y],[.14,y]],2)}],
+  ['Round flask',y=>y<.3?.42:Math.max(.42*(y<.4?1:0),Math.sqrt(Math.max(.02,1-((y-.66)/.345)**2))),(g,l)=>{l([[-.54,-.01],[-.42,.02]],5);l([[.54,-.01],[.42,.02]],5);l([[-.5,1.03],[.5,1.03]],5)}],
+  ['Beaker',y=>foot(.9,y,.1),(g,l)=>{l([[-1.04,-.04],[-.9,.03]],5);l([[.9,0],[.96,-.02]],5);for(let i=0;i<5;i++)l([[.9,.3+i*.13],[i%2?.68:.52,.3+i*.13]],2)}],
+  ['Amphora',y=>y<.2?ease_(.56,.42,y/.2):y<.5?ease_(.42,.98,(y-.2)/.3):ease_(.98,.4,(y-.5)/.5),(g,l,c)=>{c([[-.46,.08],[-1.02,.06],[-1.02,.3],[-.84,.38]]);c([[.46,.08],[1.02,.06],[1.02,.3],[.84,.38]]);l([[-.46,1.02],[.46,1.02]],5)}],
+  ['Jug',y=>foot(y<.16?ease_(.6,.54,y/.16):ease_(.54,.88,(y-.16)/.36),y),(g,l,c)=>{c([[.56,.12],[1.3,.1],[1.28,.62],[.88,.66]]);l([[-.76,-.05],[-.58,.05]],5)}],
+  ['Cookie jar',y=>foot(ease_(.8,1,y/.2),y,.18),(g,l,c,s)=>{const o=-.06-s.lid*.2, t=s.lid*.16;l([[-.86,o+t],[.86,o-t]],5);c([[-.7,o+t],[-.5,o-.17+t*.5],[.5,o-.17-t*.5],[.7,o-t]]);l([[-.08,o-.2],[.08,o-.2]],8)}],
+  ['Milk bottle',y=>foot(y<.22?.44:ease_(.44,.86,(y-.22)/.26),y,.1),(g,l)=>{l([[-.54,-.02],[.54,-.02]],6);l([[-.46,.07],[.46,.07]],2)}],
+  ['Honey jar',y=>y<.1?.72:y<.3?mix(.72,1.02,(y-.1)/.2):y<.76?1.02:mix(1.02,.74,(y-.76)/.24),(g,l)=>{l([[-.8,-.02],[.8,-.02]],5);l([[-1.02,.3],[1.02,.3]],2);l([[-1.02,.76],[1.02,.76]],2)}]
+];
+const JN=22;
+class Jar{
+  constructor(i,draw){this.i=i;this.t=0;this.in=[];this.lid=0;this.near=0;this.bits=[]}
+  wall(y){return JARS[this.i][1](Math.max(0,Math.min(1,y)))*JW}
+  add(a,key,x=0){const R=this.in.length>3?13.5:17,d={a,key,R,t:0,amp:0,p:[],rot:0,cx:x,cy:-R-26};for(let i=0;i<JN;i++){const q=i/JN*2*Math.PI,px=x+R*Math.cos(q),py=d.cy+R*Math.sin(q);d.p.push({x:px,y:py,ox:px-(Math.random()-.5)*.3,oy:py-1.2})}d.area=Math.PI*R*R*.985;d.edge=2*Math.PI*R/JN;this.in.push(d);return d}
+  drop(key){const d=this.in.find(e=>e.key===key&&!e.out);if(d){d.out=true;d.t=0}}
+  mid(d){let x=0,y=0;for(const q of d.p){x+=q.x;y+=q.y}d.cx=x/JN;d.cy=y/JN}
+  bump(d,x,y){for(const q of d.p){q.ox-=x;q.oy-=y}}
+  hold(d,q,first){ /* glass */
+    if(q.y>JH-3){if(first){const v=q.y-q.oy;if(v>3.2&&!d.hit){d.hit=true;this.spray(q.x,JH-4,v)}}q.y=JH-3;q.ox+=(q.x-q.ox)*.25}
+    if(q.y>0){const w=this.wall(q.y/JH)-3;if(q.x>w){q.x=w;q.oy+=(q.y-q.oy)*.06}else if(q.x<-w){q.x=-w;q.oy+=(q.y-q.oy)*.06}}
+  }
+  spray(x,y,v){for(let i=0;i<5;i++)this.bits.push({x,y,vx:(Math.random()-.5)*130,vy:-40-Math.random()*v*18,t:0})}
+  step(dt){
+    this.t+=dt;this.lid+=((this.near||this.in.some(d=>d.cy<16||d.out)?1:0)-this.lid)*Math.min(1,dt*9);
+    const n=4,h=dt/n;
+    for(let s=0;s<n;s++){
+      for(const d of this.in){d.t+=h;const g=d.out?-900:1500,k=Math.pow(d.out?.35:.55,h);for(const q of d.p){const vx=(q.x-q.ox)*k,vy=(q.y-q.oy)*k;q.ox=q.x;q.oy=q.y;q.x+=vx;q.y+=vy+g*h*h;if(d.out)q.x-=d.cx*h*2}}
+      for(let it=0;it<4;it++){
+        for(const d of this.in){
+          const P=d.p, grow=1+Math.min(.5,(d.puff=(d.puff||0)+((d.amp||0)-(d.puff||0))*.02)*2.6), E=d.edge*Math.sqrt(grow)*.97;
+          for(let i=0;i<JN;i++){const a=P[i],b=P[(i+1)%JN],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,f=(l-E)/l*(l>E?.15:.05);a.x+=dx*f/2;a.y+=dy*f/2;b.x-=dx*f/2;b.y-=dy*f/2}
+          let A=0;for(let i=0;i<JN;i++){const a=P[i],b=P[(i+1)%JN];A+=a.x*b.y-b.x*a.y}A/=2;const push=(d.area*grow-A)/(E*JN)*.55;
+          for(let i=0;i<JN;i++){const a=P[(i+JN-1)%JN],b=P[(i+1)%JN],l=Math.hypot(b.x-a.x,b.y-a.y)||1;P[i].x+=(b.y-a.y)/l*push;P[i].y-=(b.x-a.x)/l*push}
+          /* surface tension smooths any kink */
+          for(let i=0;i<JN;i++){const a=P[(i+JN-1)%JN],b=P[(i+1)%JN],q=P[i];q.x+=((a.x+b.x)/2-q.x)*.02;q.y+=((a.y+b.y)/2-q.y)*.02}
+          this.mid(d);
+        }
+        for(let i=0;i<this.in.length;i++)for(let j=0;j<this.in.length;j++)if(i!==j)this.part(this.in[i],this.in[j]);
+        for(const d of this.in)for(const q of d.p)this.hold(d,q,it===0);
+      }
+    }
+    for(const d of this.in){this.mid(d);let c=0,s=0;d.p.forEach((q,i)=>{const a=Math.atan2(q.y-d.cy,q.x-d.cx)-i/JN*2*Math.PI;c+=Math.cos(a);s+=Math.sin(a)});d.rot=Math.atan2(s,c)}
+    this.in=this.in.filter(d=>!(d.out&&(d.cy<-40||d.t>2.2)));
+    for(const b of this.bits){b.t+=dt;b.vy+=620*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const w=this.wall(b.y/JH)-5;b.x=Math.max(-w,Math.min(w,b.x))}this.bits=this.bits.filter(b=>b.t<.55&&b.y<JH-2);
+  }
+  /* skin points of a that are inside b slide out through the nearest bit of b's skin, both giving way */
+  part(a,b){
+    const m=a.R+b.R+8;if(Math.abs(a.cx-b.cx)>m*1.5||Math.abs(a.cy-b.cy)>m*1.5)return;
+    for(const q of a.p){
+      let inside=false,best=1e9,bi=0,bt=0;
+      for(let i=0,j=JN-1;i<JN;j=i++){const u=b.p[j],v=b.p[i];if((u.y>q.y)!==(v.y>q.y)&&q.x<(v.x-u.x)*(q.y-u.y)/(v.y-u.y)+u.x)inside=!inside;const dx=v.x-u.x,dy=v.y-u.y,t=Math.max(0,Math.min(1,((q.x-u.x)*dx+(q.y-u.y)*dy)/(dx*dx+dy*dy||1))),e=(u.x+dx*t-q.x)**2+(u.y+dy*t-q.y)**2;if(e<best){best=e;bi=i;bt=t}}
+      if(!inside)continue;const u=b.p[(bi+JN-1)%JN],v=b.p[bi],x=u.x+(v.x-u.x)*bt-q.x,y=u.y+(v.y-u.y)*bt-q.y;q.x+=x*.5;q.y+=y*.5;u.x-=x*.5*(1-bt);u.y-=y*.5*(1-bt);v.x-=x*.5*bt;v.y-=y*.5*bt;
+    }
+  }
+  /* drawn round 0,0 = the middle of the opening */
+  paint(g,ink,bg){
+    const L=(P,w)=>{g.lineWidth=w;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0]*JW,p[1]*JH):g.moveTo(p[0]*JW,p[1]*JH));g.stroke()}, C=P=>{g.lineWidth=5;g.beginPath();g.moveTo(P[0][0]*JW,P[0][1]*JH);g.bezierCurveTo(P[1][0]*JW,P[1][1]*JH,P[2][0]*JW,P[2][1]*JH,P[3][0]*JW,P[3][1]*JH);g.stroke()};
+    g.lineCap=g.lineJoin='round';g.fillStyle=ink;
+    for(const b of this.bits){g.globalAlpha=Math.min(1,(.55-b.t)*5);g.beginPath();g.arc(b.x,b.y,1.8,0,7);g.fill()}g.globalAlpha=1;
+    for(const d of this.in)this.blob(g,d,ink);
+    g.strokeStyle=g.fillStyle=ink;g.lineWidth=5;g.beginPath();const S=[];for(let i=0;i<=60;i++)S.push([this.wall(i/60),i/60*JH]);S.forEach(([p,y],i)=>i?g.lineTo(-p,y):g.moveTo(-p,y));S.reverse().forEach(([p,y])=>g.lineTo(p,y));g.stroke();
+    JARS[this.i][2](g,L,C,this);
+    g.globalAlpha=.3;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=10;i++){const y=.56+i*.024,x=-this.wall(y)+10;i?g.lineTo(x,y*JH):g.moveTo(x,y*JH)}g.stroke();g.globalAlpha=1;
+  }
+  blob(g,d,ink){
+    const k=d.a.dark!==false,P=d.p;g.beginPath();P.forEach((q,i)=>{const b=P[(i+1)%JN],x=(q.x+b.x)/2,y=(q.y+b.y)/2;i?g.quadraticCurveTo(q.x,q.y,x,y):g.moveTo(x,y)});g.quadraticCurveTo(P[0].x,P[0].y,(P[0].x+P[1].x)/2,(P[0].y+P[1].y)/2);g.closePath();
+    g.fillStyle=k?'#000':'#fff';g.fill();g.lineWidth=2.4;g.strokeStyle=ink;g.stroke();
+    const W=P.map(q=>[Math.atan2(q.y-d.cy,q.x-d.cx),Math.hypot(q.x-d.cx,q.y-d.cy)]).sort((a,b)=>a[0]-b[0]), far=a=>{let i=W.findIndex(w=>w[0]>a);if(i<0)i=0;const u=W[(i+JN-1)%JN],v=W[i];let s=v[0]-u[0],f=a-u[0];if(s<=0)s+=2*Math.PI;if(f<0)f+=2*Math.PI;return u[1]+(v[1]-u[1])*Math.min(1,f/s)};
+    const S=SHAPES[d.a.shape]||SHAPES[0];g.beginPath();S.r.forEach((v,i)=>{if(i%2)return;const a=i*TAU/PTS,x=v*Math.cos(a),y=S.dy+v*Math.sin(a),t=wrap(Math.atan2(y,x)+d.rot),m=Math.hypot(x,y)/50*far(t);i?g.lineTo(d.cx+m*Math.cos(t),d.cy+m*Math.sin(t)):g.moveTo(d.cx+m*Math.cos(t),d.cy+m*Math.sin(t))});g.closePath();g.lineWidth=d.R*.12;g.strokeStyle=k?'#fff':'#000';g.stroke();
+    g.globalAlpha=.85;g.lineWidth=1.6;g.beginPath();for(let i=0;i<=5;i++){const a=-2.6+i*.11,m=far(a)*.8;i?g.lineTo(d.cx+m*Math.cos(a),d.cy+m*Math.sin(a)):g.moveTo(d.cx+m*Math.cos(a),d.cy+m*Math.sin(a))}g.stroke();g.globalAlpha=1;
+  }
+}
+
+let jar=null, jarAt=0, jarRun=0, room_=[], myPeer=null, mic=null, muted=false, ears=null, joining=false;const calls={};
+const jarTurn=()=>(turn()*3+Math.floor(Date.now()/72e5)%2*5+1)%10; /* its own order, changing with the loops every two hours */
+const face_=id=>{const a=accts[id]||{};return{shape:shapeOf(a),dark:a.dark!==false}};
+function jarShow(){if(!jar||jar.i!==jarTurn()){const was=jar?.in||[];jar=new Jar(jarTurn(),Loop.prototype.drop);for(const d of was)jar.add(d.a,d.key)}if(!jarRun&&atHome&&!locked)jarRun=requestAnimationFrame(jarTick)}
+function jarTick(t){
+  jarRun=0;if(!atHome||locked||!jar)return;const dt=Math.min(.05,(t-jarAt)/1000);jarAt=t;
+  for(const d of jar.in)d.amp=levelOf(d.key);
+  jar.owe=(jar.owe||0)+dt;let n=0;while(jar.owe>=1/60&&n++<4){jar.step(1/60);jar.owe-=1/60}if(jar.owe>.1)jar.owe=0;
+  const c=$('jarc'),k=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(w){if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),z=w/160,s=getComputedStyle(document.body);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(z,0,0,z,w/2,h-z*132);jar.paint(g,s.color,s.backgroundColor)}
+  for(const li of $('talkers').children)bars(li);
+  jarRun=requestAnimationFrame(jarTick);
+}
+/* how loud someone is right now, 0 to about 0.3 */
+function listen(stream){ears??=new AudioContext();ears.resume();const s=ears.createMediaStreamSource(stream),a=ears.createAnalyser();a.fftSize=512;s.connect(a);return{a,s,b:new Float32Array(512)}}
+function levelOf(peer){const e=peer===myPeer?mic?.ear:calls[peer]?.ear;if(!e||(peer===myPeer&&muted))return 0;e.a.getFloatTimeDomainData(e.b);let q=0;for(const v of e.b)q+=v*v;return Math.sqrt(q/e.b.length)}
+function bars(li){
+  const c=li.querySelector('canvas');if(!c)return;const o=li.wave??=Array(17).fill(0), now=performance.now();if(now-(li.at||0)>70){li.at=now;o.push(Math.min(1,levelOf(li.dataset.peer)*7));o.shift()}
+  const k=Math.min(2,devicePixelRatio||1),W=68,H=26;if(c.width!==W*k){c.width=W*k;c.height=H*k}const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);g.strokeStyle=getComputedStyle(document.body).color;g.lineWidth=2.4;g.lineCap='round';o.forEach((v,i)=>{const h=1+v*10;g.beginPath();g.moveTo(2+i*4,H/2-h);g.lineTo(2+i*4,H/2+h);g.stroke()});
+}
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.500a6 6 0 0 0 12 0M12 17.500V21"></path>', OFF=MIC+'<path d="M4 4l16 16"></path></svg>', ON=MIC+'</svg>', BYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+function roster(){
+  $('talkers').querySelectorAll('li').forEach(e=>{if(!room_.some(p=>p.peer===e.dataset.peer)){e.dataset.peer='';play(e,[{opacity:1},{opacity:0}],180,()=>e.remove())}});
+  for(const p of[...room_].sort((a,b)=>(b.peer===myPeer)-(a.peer===myPeer))){
+    let e=$('talkers').querySelector(`[data-peer="${CSS.escape(p.peer)}"]`);const me=p.peer===myPeer;
+    if(!e){e=document.createElement('li');e.dataset.peer=p.peer;e.innerHTML=`${logo(accts[p.acct])}<canvas></canvas>${me?'<button type="button" data-mute></button><button type="button" data-bye aria-label="Leave the call" title="Leave">'+BYE+'</button>':'<i></i>'}`;$('talkers').append(e);play(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],280)}
+    e.title=nameOf(p.acct);e.classList.toggle('mute',!!p.mute);
+    if(me){const b=e.querySelector('[data-mute]');b.innerHTML=muted?OFF:ON;b.setAttribute('aria-label',muted?'Unmute':'Mute');b.title=muted?'Unmute':'Mute';b.setAttribute('aria-pressed',muted)}else e.querySelector('i').innerHTML=p.mute?OFF:'';
+    if(!jar?.in.some(d=>d.key===p.peer&&!d.out)){jarShow();jar.add(face_(p.acct),p.peer,p.peer===myPeer?jar.from||0:0);jar.from=0}
+  }
+  if(jar)for(const d of jar.in)if(!room_.some(p=>p.peer===d.key))jar.drop(d.key);
+  $('jar').setAttribute('aria-label',myPeer?'You are in the voice jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');$('jarhint').hidden=room_.length>0;
+}
+async function joinJar(){
+  if(myPeer||joining||locked)return;joining=true;
+  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;mic={stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}}
+  catch(e){joining=false;mic=null;return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
+  if(locked){joining=false;return leaveJar()}
+  mic.ear=listen(mic.stream);muted=false;store.raw({op:'room',on:true,mute:false});
+}
+function leaveJar(quiet){
+  joining=false;if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
+  for(const k in calls)hang(k);mic?.stream.getTracks().forEach(t=>t.stop());mic?.ear?.s.disconnect();mic=null;roster();
+}
+function hang(k){const c=calls[k];if(!c)return;delete calls[k];c.pc.close();c.ear?.s.disconnect();c.out?.remove()}
+/* one direct line to each other person. The one with the larger id starts it. */
+function call(k){
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}]}), c=calls[k]={pc,held:[]};
+  for(const t of mic.stream.getTracks())pc.addTrack(t,mic.stream);
+  pc.onicecandidate=e=>{if(e.candidate)store.raw({op:'sig',to:k,d:{ice:e.candidate.toJSON()}})};
+  pc.ontrack=e=>{const s=e.streams[0]||new MediaStream([e.track]);c.out?.remove();c.out=new Audio();c.out.autoplay=true;c.out.srcObject=s;c.out.hidden=true;document.body.append(c.out);c.out.play().catch(()=>{});c.ear=listen(s)};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;toast('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks direct calls.','OK',()=>{})}}};
+  return c;
+}
+async function signal(k,d){
+  if(!myPeer||!mic||!d)return;const c=calls[k]||call(k), pc=c.pc;
+  try{
+    if(d.sdp){await pc.setRemoteDescription(d.sdp);for(const i of c.held.splice(0))await pc.addIceCandidate(i);if(d.sdp.type==='offer'){await pc.setLocalDescription();store.raw({op:'sig',to:k,d:{sdp:pc.localDescription}})}}
+    else if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.held.push(d.ice)}
+  }catch(e){console.warn(e)}
+}
+function setRoom(who){
+  room_=who;if(myPeer&&!who.some(p=>p.peer===myPeer))return leaveJar(true);
+  if(myPeer){for(const k in calls)if(!who.some(p=>p.peer===k))hang(k);for(const p of who)if(p.peer!==myPeer&&!calls[p.peer]&&myPeer>p.peer){const c=call(p.peer);c.pc.setLocalDescription().then(()=>store.raw({op:'sig',to:p.peer,d:{sdp:c.pc.localDescription}}))}}
+  roster();
+}
+$('jar').onclick=joinJar;$('b-lock').addEventListener('click',()=>leaveJar());
+$('talkers').onclick=e=>{if(e.target.closest('[data-bye]'))leaveJar();else if(e.target.closest('[data-mute]')){muted=!muted;mic?.stream.getTracks().forEach(t=>{t.enabled=!muted});store.raw({op:'room',on:true,mute:muted})}};
+addEventListener('pagehide',()=>{if(myPeer)leaveJar()});
+/* your droplet: pick it up from the top corner and drop it in the jar */
+{
+  const M=document.querySelector('.home [data-me]'), D=$('carry');let g=null, d=null, raf=0, last=0, tx=0, ty=0, home=null;
+  const go=t=>{const dt=Math.min(.03,(t-last)/1000||.016);last=t;d.vx+=((tx-d.x)*300-d.vx*24)*dt;d.vy+=((ty-d.y)*300-d.vy*24)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+    const v=Math.hypot(d.vx,d.vy),a=2*Math.atan2(d.vy,d.vx),s=Math.min(.24,v/3600);for(let i=0;i<2;i++){d.dq[i]+=((i?Math.sin(a):Math.cos(a))*s-d.q[i])*240*dt-d.dq[i]*7*dt;d.q[i]+=d.dq[i]*dt}d.rot=Math.max(-.4,Math.min(.4,d.vx/1500));
+    const c=D.getContext('2d'),k=Math.min(2,devicePixelRatio||1);if(D.width!==110*k){D.width=D.height=110*k}const st=getComputedStyle(document.body);c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,110,110);c.setTransform(k,0,0,k,55*k,55*k);D.style.transform=`translate(${d.x-55}px,${d.y-55}px)`;Loop.prototype.drop.call(null,c,{...d,x:0,y:0},st.color,st.backgroundColor);
+    if(home&&Math.hypot(d.x-tx,d.y-ty)<6){D.hidden=true;M.style.visibility='';home=null;d=null;raf=0;return}raf=requestAnimationFrame(go)};
+  const over=e=>{const r=$('jar').getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-40&&e.clientY<r.bottom+10};
+  M.addEventListener('dragstart',e=>e.preventDefault());
+  M.addEventListener('pointerdown',e=>{if(!e.button)g={x:e.clientX,y:e.clientY,p:e.pointerId}});
+  addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.p)return;
+    if(!d){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;const r=M.querySelector('.ava').getBoundingClientRect();d={a:face_(pid),x:r.left+16,y:r.top+16,vx:0,vy:0,q:[0,0],dq:[0,0],h:[0,0],rot:0,R:30,big:1};home=null;D.hidden=false;M.style.visibility='hidden';last=performance.now();if(!raf)raf=requestAnimationFrame(go)}
+    tx=e.clientX;ty=e.clientY;if(jar)jar.near=over(e)?1:0;$('jarbox').classList.add('open');$('jarbox').classList.toggle('near',over(e))});
+  const end=e=>{const was=g;g=null;if(!d||!was)return;M.moved=performance.now();$('jarbox').classList.remove('open','near');if(jar)jar.near=0;
+    if(e.type==='pointerup'&&over(e)&&!myPeer){const r=$('jar').getBoundingClientRect();if(jar)jar.from=Math.max(-14,Math.min(14,e.clientX-r.left-r.width/2));cancelAnimationFrame(raf);raf=0;D.hidden=true;d=null;M.style.visibility='';joinJar()}
+    else{const r=M.getBoundingClientRect();home=true;tx=r.left+16;ty=r.top+r.height/2}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  const was=M.onclick;M.onclick=e=>{if(performance.now()-(M.moved||0)<120)return;was(e)};
 }
 
 /* ---------- start ---------- */

@@ -49,11 +49,11 @@ details button{min-height:38px;padding:0 8px;font-size:14px}details button:hover
 </style>
 <div class="app" id="app" inert>
 <nav aria-label="Tasks" id="nav">
-<button type="button" class="menu" id="b-home" aria-label="Home" title="Home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button>
+<button type="button" class="meb" data-me title="Back to the droplets"></button>
 <section aria-labelledby="h-l"><h2 id="h-l">Large</h2><div id="list-l"></div><form data-size="l"><input id="add-l" placeholder="+ Add large" aria-label="Add a large task" autocomplete="off" enterkeyhint="done"></form></section>
 <section aria-labelledby="h-m"><h2 id="h-m">Medium</h2><div id="list-m"></div><form data-size="m"><input id="add-m" placeholder="+ Add medium" aria-label="Add a medium task" autocomplete="off" enterkeyhint="done"></form></section>
 <div id="old" style="margin-top:auto"></div>
-<div class="lockrow"><button type="button" class="meb" data-me title="Back to the droplets"></button><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button></div>
+<div class="lockrow"><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button></div>
 </nav>
 <style>
 .home{display:none;min-height:100%;padding:16px max(20px,2vw) 56px}
@@ -210,7 +210,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .jarbox{position:fixed;z-index:3;left:22px;bottom:14px;width:186px;display:grid;justify-items:center;transition:opacity .25s}.gate:not(.shut) .jarbox{display:none}.gate:not(.loop) .jarbox{opacity:0;pointer-events:none;visibility:hidden}.gate.drawing .jarbox{pointer-events:none}
 .tools{display:grid;gap:4px}.tools #t-mute[aria-pressed=true]{background:var(--ink);color:var(--flip)}
 #jar{width:132px;height:138px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation}#jar canvas{display:block;width:100%;height:100%;pointer-events:none}#jar:hover{transform:translateY(-3px)}.jarbox.near #jar{transform:scale(1.12)}#jar:focus-visible{outline-offset:-4px;border-radius:16px}
-#jarhint{margin:4px 0 0;font-size:13px;color:var(--dim);text-align:center}
+
 #talkers{width:100%;margin-top:6px}#talkers li{display:flex;align-items:center;gap:8px;min-height:38px}#talkers .ava{flex:none;width:28px;height:28px}#talkers canvas{flex:none;width:68px;height:26px}#talkers li.mute canvas{opacity:.35}
 #talkers button,#talkers i{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin-left:auto}#talkers button+button{margin-left:-4px}#talkers button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}#talkers button[aria-pressed=true]{background:var(--ink);color:var(--flip)}
 #talkers svg:not(.ava){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -243,9 +243,9 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .tile .ava{width:68px;height:68px}.tile[aria-current=true]{font-weight:600}.tile[aria-current=true] .ava{outline:2px solid var(--ink);outline-offset:4px;border-radius:50%}
 .addone span{width:68px;height:68px;border-radius:50%;border:1.5px dashed var(--dim);display:grid;place-items:center}.addone:hover span{border:1.5px solid var(--ink)}
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
-.home header .meb{margin-left:auto}
+.home header .meb{margin-left:auto}#nav>.meb{align-self:start;margin:-6px 0 -8px;padding:0 12px;border-radius:12px}#nav>.meb:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><p id="jarhint">Drop yourself in to talk</p><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -581,7 +581,11 @@ function pinAll(){layout={...layout,[wide()]:Object.fromEntries(Object.entries(S
   $('why').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.cut)snip(b.dataset.cut);else if(b){tying=null;say()}});
 }
 new ResizeObserver(()=>{if(atHome&&!locked&&ready)drawHome()}).observe($('map'));
-$('b-home').onclick=()=>{atHome=true;draw();scrollTo(0,0)};
+addEventListener('keydown',e=>{
+  if(e.defaultPrevented||locked||!$('gate').hidden||e.target.closest?.('input,textarea,select,[contenteditable],.win'))return;
+  if(atHome&&chosen&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();snip(chosen)}
+  else if(!atHome&&e.key==='Escape'){atHome=true;draw();scrollTo(0,0)}
+});
 $('b-list').onclick=()=>{atHome=false;draw()};
 const saveGone=()=>saveAi('gone',{ids:gone});
 $('sugs').addEventListener('click',e=>{
@@ -1459,7 +1463,7 @@ function roster(){
   if(jar)for(const d of jar.in)if(d.key!=='wait'&&!d.out&&!room_.some(p=>p.peer===d.key)){const id=d.id;jar.drop(d.key);if(!room_.some(p=>p.acct===id))setTimeout(()=>{if(!JAR.has(id))outOf(id)},420)}
   if(sea)for(const d of[...sea.drops])if(room_.some(p=>p.acct===d.a.id)){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}
   $('t-mute').hidden=!myPeer;$('t-mute').innerHTML=muted?OFF:ON;$('t-mute').setAttribute('aria-pressed',muted);$('t-mute').title=muted?'Unmute':'Mute';$('t-mute').setAttribute('aria-label',muted?'Unmute':'Mute');
-  $('jar').setAttribute('aria-label',myPeer?'You are in the voice jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');$('jarhint').hidden=room_.length>0;
+  $('jar').setAttribute('aria-label',myPeer?'You are in the voice jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');
 }
 async function joinJar(){
   if(myPeer||joining)return;joining=true;const me=pid;

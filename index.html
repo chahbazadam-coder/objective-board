@@ -205,6 +205,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .pin header{display:flex;justify-content:flex-end;height:30px;cursor:grab;touch-action:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}.pin.held{box-shadow:0 18px 44px rgb(0 0 0/.24)}.pin.held header{cursor:grabbing}
 .pin header button{width:34px;font-size:19px;line-height:1;color:var(--dim)}.pin header button:hover{color:var(--ink)}
 .pin textarea{padding:10px 14px 14px;font-size:16px;line-height:1.5;min-height:96px;field-sizing:content;max-height:46vh;overflow:auto}.pin textarea:focus{outline:0}
+.pin{transition:border-color .45s,box-shadow .45s}.pin textarea,.pin header{transition:color .45s,opacity .45s}.pin:not(:focus-within):not(.held){border-color:var(--line);box-shadow:0 3px 12px rgb(0 0 0/.06)}.pin:not(:focus-within):not(.held) textarea{color:color-mix(in srgb,var(--ink) 48%,var(--bg))}.pin:not(:focus-within):not(:hover):not(.held) header{opacity:.45}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
 .row{display:flex;gap:10px}.row [type=submit]{flex:1}
 .plus{flex:none;width:44px;height:48px;border-radius:50%;display:grid;place-items:center}.plus:hover svg{transform:rotate(90deg) scale(1.15)}.plus svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
@@ -236,7 +237,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div><p>Double click your droplet</p></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -1050,20 +1051,23 @@ const LOOPS=[
 ];
 
 return{Loop,LOOPS,R0}})();
+/* the voice jar plugs in here where there is a server for it */
+let JAR=null, lift_=0;
 let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
 /* the same shuffled order everywhere: all ten show before any comes back */
 function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
 function sail(){
   if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
   const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), k=turn()+JSON.stringify(l);
-  if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');$('shore').querySelector('p').hidden=!l.length;const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
+  if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l.filter(a=>!JAR?.has(a.id)));wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
   if(!sailing){seaAt=performance.now();sailing=requestAnimationFrame(row_)}
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{seaKey='';sail()});
-const seaFit=()=>{const c=$('sea'),k=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const z=Math.min(w/1600,h/940);return{k,w,h,z,dx:(w-1600*z)/2,dy:innerWidth<761?h*.16:(h-900*z)/2}};
+const seaFit=()=>{const c=$('sea'),k=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const b=innerWidth<761?0:lift_*k,z=Math.min(w/1600,(h-b)/(b?874:940));return{k,w,h,z,dx:(w-1600*z)/2,dy:innerWidth<761?h*.16:b?Math.max(0,(h-b-874*z)/2):(h-900*z)/2}};
 function row_(t){
   sailing=0;if($('gate').hidden||(!locked&&!$('gate').out)||!sea)return;
   const dt=Math.min(.05,(t-seaAt)/1000);seaAt=t;if(!calm.matches){sea.owe=(sea.owe||0)+dt;let n=0;while(sea.owe>=1/60&&n++<4){sea.step(1/60);sea.owe-=1/60}if(sea.owe>.1)sea.owe=0}
+  if(JAR){const to=JAR.room();lift_+=(to-lift_)*(lift_?Math.min(1,dt*6):1);JAR.tick(dt)}
   const f=seaFit(), g=$('sea').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,f.w,f.h);g.setTransform(f.z,0,0,f.z,f.dx,f.dy);sea.draw(g,wetInk,paper);
   const T=$('tag');if(wet&&mode==='loop'){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+wet.x*f.z)/f.k}px,${(f.dy+(wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
   sailing=requestAnimationFrame(row_);
@@ -1073,8 +1077,8 @@ function dropAt(e){if(!sea)return null;const f=seaFit(),x=(e.clientX*f.k-f.dx)/f
 let carry=null;
 const seaAtXY=e=>{const f=seaFit();return[(e.clientX*f.k-f.dx)/f.z,(e.clientY*f.k-f.dy)/f.z]};
 $('sea').onpointerdown=e=>{if(mode!=='loop'||e.button)return;const d=dropAt(e);if(d){const[x,y]=seaAtXY(e);carry={d,x0:x,y0:y,on:false};$('sea').setPointerCapture(e.pointerId)}};
-$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
-$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
+$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){if(!(e.type==='pointerup'&&JAR?.take(c.d,e)))sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
+$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y;JAR?.near(e)}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
 $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 /* the droplet is moving, so a double click is two clicks on the same droplet */
 $('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
@@ -1121,6 +1125,7 @@ function pinsDraw(){
 function pinWire(e,id){
   const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaKeep(ms)}, h=e.querySelector('header');let g=null;
   e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},700);if(!CSS.supports('field-sizing','content'))grow(x.target)};
+  e.querySelector('textarea').onkeydown=x=>{if(x.key==='Escape'||(x.key==='Enter'&&(x.ctrlKey||x.metaKey))){x.preventDefault();x.stopPropagation();x.target.blur()}};
   e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);seaKeep();play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
   h.onpointerdown=x=>{if(x.target.closest('button'))return;x.preventDefault();g=[x.clientX-e.offsetLeft,x.clientY-e.offsetTop];h.setPointerCapture(x.pointerId);e.classList.add('held');e.parentNode.append(e)};
   h.onpointermove=x=>{if(!g)return;e.style.left=Math.max(8,Math.min(innerWidth-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(innerHeight-60,x.clientY-g[1]))+'px'};

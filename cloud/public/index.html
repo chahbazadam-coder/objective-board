@@ -140,7 +140,6 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 </style>
 <div class="home" id="home">
 <header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1><button type="button" class="meb" data-me title="Switch account"></button></header>
-<div class="jarbox" id="jarbox"><button type="button" id="jar"><canvas id="jarc"></canvas></button><p id="jarhint">Drop yourself in to talk</p><ul id="talkers"></ul></div><canvas id="carry" hidden></canvas>
 <div class="map" id="map"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
 <p class="why" id="why" role="status"></p>
 <div class="below">
@@ -206,16 +205,16 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .pin header{display:flex;justify-content:flex-end;height:30px;cursor:grab;touch-action:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}.pin.held{box-shadow:0 18px 44px rgb(0 0 0/.24)}.pin.held header{cursor:grabbing}
 .pin header button{width:34px;font-size:19px;line-height:1;color:var(--dim)}.pin header button:hover{color:var(--ink)}
 .pin textarea{padding:10px 14px 14px;font-size:16px;line-height:1.5;min-height:96px;field-sizing:content;max-height:46vh;overflow:auto}.pin textarea:focus{outline:0}
+.pin{transition:border-color .45s,box-shadow .45s}.pin textarea,.pin header{transition:color .45s,opacity .45s}.pin:not(:focus-within):not(.held){border-color:var(--line);box-shadow:0 3px 12px rgb(0 0 0/.06)}.pin:not(:focus-within):not(.held) textarea{color:color-mix(in srgb,var(--ink) 48%,var(--bg))}.pin:not(:focus-within):not(:hover):not(.held) header{opacity:.45}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
-#askform{width:min(740px,100%);margin:0 auto}.tools{z-index:6!important}
-.jarbox{position:fixed;z-index:5;left:22px;bottom:18px;width:186px;display:grid;justify-items:center;animation:fadein .45s .35s backwards}
-#jar{width:132px;height:138px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation}#jar canvas{display:block;width:100%;height:100%;pointer-events:none}#jar:hover{transform:translateY(-3px)}.jarbox.open #jar{transform:scale(1.06)}.jarbox.near #jar{transform:scale(1.14)}
+.jarbox{position:fixed;z-index:3;left:22px;bottom:14px;width:186px;display:grid;justify-items:center;transition:opacity .25s}.gate:not(.shut) .jarbox{display:none}.gate:not(.loop) .jarbox{opacity:0;pointer-events:none;visibility:hidden}.gate.drawing .jarbox{pointer-events:none}
+.tools{display:grid;gap:4px}.tools #t-mute[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+#jar{width:132px;height:138px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation}#jar canvas{display:block;width:100%;height:100%;pointer-events:none}#jar:hover{transform:translateY(-3px)}.jarbox.near #jar{transform:scale(1.12)}#jar:focus-visible{outline-offset:-4px;border-radius:16px}
 #jarhint{margin:4px 0 0;font-size:13px;color:var(--dim);text-align:center}
 #talkers{width:100%;margin-top:6px}#talkers li{display:flex;align-items:center;gap:8px;min-height:38px}#talkers .ava{flex:none;width:28px;height:28px}#talkers canvas{flex:none;width:68px;height:26px}#talkers li.mute canvas{opacity:.35}
 #talkers button,#talkers i{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin-left:auto}#talkers button+button{margin-left:-4px}#talkers button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}#talkers button[aria-pressed=true]{background:var(--ink);color:var(--flip)}
 #talkers svg:not(.ava){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#carry{position:fixed;left:0;top:0;width:110px;height:110px;z-index:30;pointer-events:none}.home [data-me]{touch-action:none;cursor:grab}
-@media(max-width:1090px){.jarbox{bottom:104px;left:6px;width:172px}#jar{width:104px;height:109px}}
+@media(max-width:760px){.jarbox{left:50%;bottom:auto;top:46vh;transform:translateX(-50%)}}
 .row{display:flex;gap:10px}.row [type=submit]{flex:1}
 .plus{flex:none;width:44px;height:48px;border-radius:50%;display:grid;place-items:center}.plus:hover svg{transform:rotate(90deg) scale(1.15)}.plus svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .plus svg,.addone svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -246,7 +245,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div><p>Double click your droplet</p></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><p id="jarhint">Drop yourself in to talk</p><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -263,7 +262,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-cancel" hidden>Cancel</button>
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
-<div class="tools" id="tools">
+<div class="tools" id="tools"><button type="button" class="round" id="t-mute" hidden></button>
 <button type="button" class="round" id="t-house" aria-label="Back to the droplets" title="Back to the droplets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
 </div>
 <div id="wins"></div>
@@ -432,7 +431,7 @@ function drawHome(){
   const Q=(ai.suggestions||[]).filter(x=>!gone.includes(x.id)&&(x.tasks||[]).every(alive)), few=allSugs?Q:Q.slice(0,3);
   fill('sugs',Q.length?`<h2>Claude suggests</h2>${few.map(x=>`<div class="sug"><p>${esc(x.text)}</p>${x.steps?`<button type="button" data-add="${esc(x.id)}">Add ${x.steps.length===1?'subtask':x.steps.length+' subtasks'}</button>`:x.tasks?.[0]?`<button type="button" data-go="${esc(x.tasks[0])}">Open</button>`:''}<button type="button" class="x" data-nah="${esc(x.id)}" aria-label="Dismiss this suggestion">×</button></div>`).join('')}${Q.length>few.length?`<button type="button" class="more" data-more="1">${Q.length-few.length} more</button>`:''}`:'');
   fill('asks',asks.filter(q=>q.id!==talking).map(q=>`<div class="askrow"><p>${esc(q.text)}<small>${q.reply?esc(q.by||'Claude')+': '+esc(q.reply):q.id===asking?'Thinking':'Saved. Claude hasn’t read this yet.'}</small></p><button type="button" class="x" data-unask="${esc(q.id)}" aria-label="Remove">×</button></div>`).join(''));
-  jarShow();talk();boxLabel();lift();
+  talk();boxLabel();lift();
   const at=ai.readAt?new Date(ai.readAt):null, fresh=at?list.filter(t=>(t.order||0)>at.getTime()).length:0;
   $('readat').textContent=at?'Claude last read this board '+at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(fresh?`. ${fresh} ${fresh===1?'task is':'tasks are'} new since then.`:'.'):'';
 }
@@ -762,6 +761,7 @@ function face(){
 function gate(m,msg='',quiet){
   const h0=!quiet&&!$('gate').hidden&&!$('gate').out&&G.offsetHeight;
   if(m==='enter'&&quiet)m='loop';
+  if(m==='loop'&&wanted){const id=wanted;wanted=null;noJar(id)}
   mode=m;sure=false;closePick(true);locked=!['edit','admin','ai'].includes(m);const form=m==='add'||m==='edit'||m==='first', setup=m==='setup', enter=m==='enter';
   document.body.classList.toggle('locked',locked);$('app').inert=true;
   if($('gate').hidden||$('gate').out){$('gate').hidden=false;$('gate').out=false;$('gate').style.pointerEvents='';if(!quiet){play($('gate'),[{opacity:0},{opacity:1}],300);play(G,[{transform:'translateY(18px) scale(.96)'},{transform:'none'}],420)}}G.classList.toggle('enter',enter||m==='wait');$('gate').classList.toggle('shut',locked);$('gate').classList.toggle('loop',m==='loop');sail();
@@ -1059,20 +1059,23 @@ const LOOPS=[
 ];
 
 return{Loop,LOOPS,R0}})();
+/* the voice jar plugs in here where there is a server for it */
+let JAR=null, lift_=0;
 let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
 /* the same shuffled order everywhere: all ten show before any comes back */
 function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
 function sail(){
   if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
   const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), k=turn()+JSON.stringify(l);
-  if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');$('shore').querySelector('p').hidden=!l.length;const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
+  if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l.filter(a=>!JAR?.has(a.id)));wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
   if(!sailing){seaAt=performance.now();sailing=requestAnimationFrame(row_)}
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{seaKey='';sail()});
-const seaFit=()=>{const c=$('sea'),k=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const z=Math.min(w/1600,h/940);return{k,w,h,z,dx:(w-1600*z)/2,dy:innerWidth<761?h*.16:(h-900*z)/2}};
+const seaFit=()=>{const c=$('sea'),k=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const b=innerWidth<761?0:lift_*k,z=Math.min(w/1600,(h-b)/(b?874:940));return{k,w,h,z,dx:(w-1600*z)/2,dy:innerWidth<761?h*.16:b?Math.max(0,(h-b-874*z)/2):(h-900*z)/2}};
 function row_(t){
   sailing=0;if($('gate').hidden||(!locked&&!$('gate').out)||!sea)return;
   const dt=Math.min(.05,(t-seaAt)/1000);seaAt=t;if(!calm.matches){sea.owe=(sea.owe||0)+dt;let n=0;while(sea.owe>=1/60&&n++<4){sea.step(1/60);sea.owe-=1/60}if(sea.owe>.1)sea.owe=0}
+  if(JAR){const to=JAR.room();lift_+=(to-lift_)*(lift_?Math.min(1,dt*6):1);JAR.tick(dt)}
   const f=seaFit(), g=$('sea').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,f.w,f.h);g.setTransform(f.z,0,0,f.z,f.dx,f.dy);sea.draw(g,wetInk,paper);
   const T=$('tag');if(wet&&mode==='loop'){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+wet.x*f.z)/f.k}px,${(f.dy+(wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
   sailing=requestAnimationFrame(row_);
@@ -1082,8 +1085,8 @@ function dropAt(e){if(!sea)return null;const f=seaFit(),x=(e.clientX*f.k-f.dx)/f
 let carry=null;
 const seaAtXY=e=>{const f=seaFit();return[(e.clientX*f.k-f.dx)/f.z,(e.clientY*f.k-f.dy)/f.z]};
 $('sea').onpointerdown=e=>{if(mode!=='loop'||e.button)return;const d=dropAt(e);if(d){const[x,y]=seaAtXY(e);carry={d,x0:x,y0:y,on:false};$('sea').setPointerCapture(e.pointerId)}};
-$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
-$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
+$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){if(!(e.type==='pointerup'&&JAR?.take(c.d,e)))sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
+$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y;JAR?.near(e)}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
 $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 /* the droplet is moving, so a double click is two clicks on the same droplet */
 $('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
@@ -1130,6 +1133,7 @@ function pinsDraw(){
 function pinWire(e,id){
   const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaKeep(ms)}, h=e.querySelector('header');let g=null;
   e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},700);if(!CSS.supports('field-sizing','content'))grow(x.target)};
+  e.querySelector('textarea').onkeydown=x=>{if(x.key==='Escape'||(x.key==='Enter'&&(x.ctrlKey||x.metaKey))){x.preventDefault();x.stopPropagation();x.target.blur()}};
   e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);seaKeep();play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
   h.onpointerdown=x=>{if(x.target.closest('button'))return;x.preventDefault();g=[x.clientX-e.offsetLeft,x.clientY-e.offsetTop];h.setPointerCapture(x.pointerId);e.classList.add('held');e.parentNode.append(e)};
   h.onpointermove=x=>{if(!g)return;e.style.left=Math.max(8,Math.min(innerWidth-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(innerHeight-60,x.clientY-g[1]))+'px'};
@@ -1143,7 +1147,8 @@ function leave(){
   brain=null;asking=talking=null;$('talk').hidden=true;tasks={};sel=null;ready=false;col=null;last=null;note='Loading your tasks';atHome=true;ai={links:[],suggestions:[]};gone=[];asks=[];mine=[];cutOff=[];layout={};allSugs=false;chosen=tying=null;$('step').value='';for(const k of SIZES)$('add-'+k).value='';clearHome();
 }
 function unlock(){
-  if(at!==pid||!col){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
+  if(wanted&&wanted===at){const id=wanted;wanted=null;$('g-pass').value='';gate('loop');seat_(id);return}
+  wanted=null;if(at!==pid||!col){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
   locked=false;mode='';$('app').inert=false;$('gate').out=true;$('gate').style.pointerEvents='none';
   play(G,[{transform:'none'},{transform:'scale(1.04)'}],360,()=>{});play($('gate'),[{opacity:1},{opacity:0}],360,()=>{if($('gate').out){$('gate').hidden=true;$('gate').out=false}});document.body.classList.remove('locked');
   $('g-old').value=$('g-pass').value=$('g-again').value='';badge();draw();if(!col)load();used=Date.now();grant(pid);
@@ -1288,7 +1293,7 @@ store=(()=>{
   me.open=t=>{me.close();token=t;items={};got=false;dial();beat=setInterval(()=>{if(ws?.readyState===1)ws.send('{"op":"ping"}')},50000)};
   me.close=()=>{token=null;clearTimeout(timer);clearInterval(beat);const w=ws;ws=null;w?.close();cbs={};wait.clear();got=false;off(false)};
   me.collection=c=>({onSnapshot(f){cbs[c]=f;if(got)f(docs(c));return()=>{if(cbs[c]===f)delete cbs[c]}},doc:id=>({set:v=>send(c+'/'+id,JSON.parse(JSON.stringify(v))),delete:()=>send(c+'/'+id,null)})});
-  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.raw=m=>{if(ws?.readyState===1&&got)ws.send(JSON.stringify(m))};me.busy=()=>wait.size>0;
+  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.live=()=>got&&ws?.readyState===1;me.raw=m=>{if(ws?.readyState===1&&got)ws.send(JSON.stringify(m))};me.busy=()=>wait.size>0;
   addEventListener('online',()=>{if(token&&ws?.readyState!==1)dial()});
   return me;
 })();
@@ -1321,7 +1326,7 @@ async function aiForm(bad){
   await api('key',{token:keys[pid],kind,key});plug(kind);at=pid;unlock();toast(brain.name+' is connected.','OK',()=>{});
 }
 
-/* ---------- the voice jar on the home page ---------- */
+/* ---------- the voice jar on the opening screen, bottom left under the machine ---------- */
 /* ---------- ten jars, drawn flat. Each is a wall (half width from top to bottom) plus its own details. The droplets inside are soft bodies: a skin that wants to be round, a fixed amount of water, and weight ---------- */
 const JW=56, JH=122, mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)), ease_=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return a+(b-a)*t*t*(3-2*t)}, foot=(w,y,r=.13)=>y>1-r?w-(1-Math.sqrt(Math.max(0,1-((y-1+r)/r)**2)))*r*1.5:w;
 const JARS=[
@@ -1340,7 +1345,7 @@ const JN=22;
 class Jar{
   constructor(i,draw){this.i=i;this.t=0;this.in=[];this.lid=0;this.near=0;this.bits=[]}
   wall(y){return JARS[this.i][1](Math.max(0,Math.min(1,y)))*JW}
-  add(a,key,x=0){const R=this.in.length>3?13.5:17,d={a,key,R,t:0,amp:0,p:[],rot:0,cx:x,cy:-R-26};for(let i=0;i<JN;i++){const q=i/JN*2*Math.PI,px=x+R*Math.cos(q),py=d.cy+R*Math.sin(q);d.p.push({x:px,y:py,ox:px-(Math.random()-.5)*.3,oy:py-1.2})}d.area=Math.PI*R*R*.985;d.edge=2*Math.PI*R/JN;this.in.push(d);return d}
+  add(a,key,x=0){const R=this.in.length>3?14.5:19.5,d={a,key,R,t:0,amp:0,p:[],rot:0,cx:x,cy:-R-26};for(let i=0;i<JN;i++){const q=i/JN*2*Math.PI,px=x+R*Math.cos(q),py=d.cy+R*Math.sin(q);d.p.push({x:px,y:py,ox:px-(Math.random()-.5)*.3,oy:py-1.2})}d.area=Math.PI*R*R*.985;d.edge=2*Math.PI*R/JN;this.in.push(d);return d}
   drop(key){const d=this.in.find(e=>e.key===key&&!e.out);if(d){d.out=true;d.t=0}}
   mid(d){let x=0,y=0;for(const q of d.p){x+=q.x;y+=q.y}d.cx=x/JN;d.cy=y/JN}
   bump(d,x,y){for(const q of d.p){q.ox-=x;q.oy-=y}}
@@ -1400,17 +1405,40 @@ class Jar{
   }
 }
 
-let jar=null, jarAt=0, jarRun=0, room_=[], myPeer=null, mic=null, muted=false, ears=null, joining=false;const calls={};
+let jar=null, wanted=null, room_=[], myPeer=null, mic=null, muted=false, ears=null, joining=false;const calls={};
 const jarTurn=()=>(turn()*3+Math.floor(Date.now()/72e5)%2*5+1)%10; /* its own order, changing with the loops every two hours */
 const face_=id=>{const a=accts[id]||{};return{shape:shapeOf(a),dark:a.dark!==false}};
-function jarShow(){if(!jar||jar.i!==jarTurn()){const was=jar?.in||[];jar=new Jar(jarTurn(),Loop.prototype.drop);for(const d of was)jar.add(d.a,d.key)}if(!jarRun&&atHome&&!locked)jarRun=requestAnimationFrame(jarTick)}
-function jarTick(t){
-  jarRun=0;if(!atHome||locked||!jar)return;const dt=Math.min(.05,(t-jarAt)/1000);jarAt=t;
-  for(const d of jar.in)d.amp=levelOf(d.key);
-  jar.owe=(jar.owe||0)+dt;let n=0;while(jar.owe>=1/60&&n++<4){jar.step(1/60);jar.owe-=1/60}if(jar.owe>.1)jar.owe=0;
-  const c=$('jarc'),k=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(w){if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),z=w/160,s=getComputedStyle(document.body);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(z,0,0,z,w/2,h-z*132);jar.paint(g,s.color,s.backgroundColor)}
-  for(const li of $('talkers').children)bars(li);
-  jarRun=requestAnimationFrame(jarTick);
+function jarShow(){if(!jar||jar.i!==jarTurn()){const was=jar?.in||[];jar=new Jar(jarTurn());for(const d of was)if(!d.out)jar.add(d.a,d.key)}}
+JAR={
+  has:id=>room_.some(p=>p.acct===id)||jar?.in.some(d=>d.id===id&&!d.out),
+  room:()=>$('jarbox').offsetHeight+22,
+  tick(dt){
+    jarShow();for(const d of jar.in)d.amp=levelOf(d.key);if(!calm.matches||jar.in.some(d=>d.t<3))jar.step(Math.min(dt,.034)||.016);
+    const c=$('jarc'),k=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(w){if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),z=w/160;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(z,0,0,z,w/2,h-z*132);jar.paint(g,wetInk,paper)}
+    for(const li of $('talkers').children)bars(li);
+  },
+  over(e){const q=$('jar').getBoundingClientRect();return e.clientX>q.left-34&&e.clientX<q.right+34&&e.clientY>q.top-44&&e.clientY<q.bottom+16},
+  near(e){const v=e&&this.over(e);if(jar)jar.near=v?1:0;$('jarbox').classList.toggle('near',!!v)},
+  /* a droplet let go over the jar: it falls in, and that person joins */
+  take(d,e){const v=this.over(e);this.near(null);if(!v)return false;const q=$('jar').getBoundingClientRect();sea.drops=sea.drops.filter(x=>x!==d);if(wet===d)wet=null;jarShow();const n=jar.add(face_(d.a.id),'wait',Math.max(-14,Math.min(14,e.clientX-q.left-q.width/2)));n.id=d.a.id;goIn(d.a.id);return true}
+};
+/* back out of the jar and onto the loop */
+function outOf(id){
+  if(!sea||!accts[id]?.salt||sea.drops.some(d=>d.a.id===id))return;const f=seaFit(),q=$('jar').getBoundingClientRect(),d=sea.add({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false});
+  d.k=null;d.b=-1;d.free='toss';d.rest=0;d.x=((q.left+q.width/2)*f.k-f.dx)/f.z;d.y=(q.top*f.k-f.dy)/f.z-20;d.vx=420;d.vy=-1000;d.ox=d.oy=0;d.lx=d.x;d.ly=d.y;
+}
+function noJar(id){const d=jar?.in.find(x=>x.key==='wait');if(d){d.out=true;d.t=0}outOf(id)}
+/* joining needs that account to be signed in here. Within its five minutes nothing is asked, otherwise its password is. */
+async function goIn(id){
+  if(myPeer&&pid===id)return;
+  if(!(await skip(id).catch(()=>false))){at=id;gate('enter','Type your password to join the call.');wanted=id;return}
+  await seat_(id);
+}
+async function seat_(id){
+  at=id;if(id!==pid||!col){if(col)leave();pid=id;try{localStorage.setItem('acct',id)}catch{}load()}
+  used=Date.now();grant(id);for(let i=0;i<60&&!store.live();i++)await new Promise(r=>setTimeout(r,100));
+  if(!store.live()){noJar(id);return toast('Can’t reach the call right now.','OK',()=>{})}
+  await joinJar();
 }
 /* how loud someone is right now, 0 to about 0.3 */
 function listen(stream){ears??=new AudioContext();ears.resume();const s=ears.createMediaStreamSource(stream),a=ears.createAnalyser();a.fftSize=512;s.connect(a);return{a,s,b:new Float32Array(512)}}
@@ -1427,16 +1455,18 @@ function roster(){
     if(!e){e=document.createElement('li');e.dataset.peer=p.peer;e.innerHTML=`${logo(accts[p.acct])}<canvas></canvas>${me?'<button type="button" data-mute></button><button type="button" data-bye aria-label="Leave the call" title="Leave">'+BYE+'</button>':'<i></i>'}`;$('talkers').append(e);play(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],280)}
     e.title=nameOf(p.acct);e.classList.toggle('mute',!!p.mute);
     if(me){const b=e.querySelector('[data-mute]');b.innerHTML=muted?OFF:ON;b.setAttribute('aria-label',muted?'Unmute':'Mute');b.title=muted?'Unmute':'Mute';b.setAttribute('aria-pressed',muted)}else e.querySelector('i').innerHTML=p.mute?OFF:'';
-    if(!jar?.in.some(d=>d.key===p.peer&&!d.out)){jarShow();jar.add(face_(p.acct),p.peer,p.peer===myPeer?jar.from||0:0);jar.from=0}
+    if(!jar?.in.some(d=>d.key===p.peer&&!d.out)){jarShow();const w=me&&jar.in.find(d=>d.key==='wait'&&d.id===p.acct&&!d.out);if(w)w.key=p.peer;else jar.add(face_(p.acct),p.peer).id=p.acct}
   }
-  if(jar)for(const d of jar.in)if(!room_.some(p=>p.peer===d.key))jar.drop(d.key);
+  if(jar)for(const d of jar.in)if(d.key!=='wait'&&!d.out&&!room_.some(p=>p.peer===d.key)){const id=d.id;jar.drop(d.key);if(!room_.some(p=>p.acct===id))setTimeout(()=>{if(!JAR.has(id))outOf(id)},420)}
+  if(sea)for(const d of[...sea.drops])if(room_.some(p=>p.acct===d.a.id)){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}
+  $('t-mute').hidden=!myPeer;$('t-mute').innerHTML=muted?OFF:ON;$('t-mute').setAttribute('aria-pressed',muted);$('t-mute').title=muted?'Unmute':'Mute';$('t-mute').setAttribute('aria-label',muted?'Unmute':'Mute');
   $('jar').setAttribute('aria-label',myPeer?'You are in the voice jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');$('jarhint').hidden=room_.length>0;
 }
 async function joinJar(){
-  if(myPeer||joining||locked)return;joining=true;
+  if(myPeer||joining)return;joining=true;const me=pid;
   try{if(!navigator.mediaDevices?.getUserMedia)throw 0;mic={stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}}
-  catch(e){joining=false;mic=null;return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
-  if(locked){joining=false;return leaveJar()}
+  catch(e){joining=false;mic=null;noJar(me);return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
+  if(pid!==me){joining=false;mic.stream.getTracks().forEach(t=>t.stop());mic=null;return}
   mic.ear=listen(mic.stream);muted=false;store.raw({op:'room',on:true,mute:false});
 }
 function leaveJar(quiet){
@@ -1465,28 +1495,10 @@ function setRoom(who){
   if(myPeer){for(const k in calls)if(!who.some(p=>p.peer===k))hang(k);for(const p of who)if(p.peer!==myPeer&&!calls[p.peer]&&myPeer>p.peer){const c=call(p.peer);c.pc.setLocalDescription().then(()=>store.raw({op:'sig',to:p.peer,d:{sdp:c.pc.localDescription}}))}}
   roster();
 }
-$('jar').onclick=joinJar;$('b-lock').addEventListener('click',()=>leaveJar());
+$('jar').onclick=()=>{if(myPeer||joining||!accts[at]?.salt)return;const d=sea?.drops.find(x=>x.a.id===at);if(d){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}jarShow();jar.add(face_(at),'wait').id=at;goIn(at)};
+$('t-mute').onclick=()=>$('talkers').querySelector('[data-mute]')?.click();$('b-lock').addEventListener('click',()=>leaveJar());
 $('talkers').onclick=e=>{if(e.target.closest('[data-bye]'))leaveJar();else if(e.target.closest('[data-mute]')){muted=!muted;mic?.stream.getTracks().forEach(t=>{t.enabled=!muted});store.raw({op:'room',on:true,mute:muted})}};
 addEventListener('pagehide',()=>{if(myPeer)leaveJar()});
-/* your droplet: pick it up from the top corner and drop it in the jar */
-{
-  const M=document.querySelector('.home [data-me]'), D=$('carry');let g=null, d=null, raf=0, last=0, tx=0, ty=0, home=null;
-  const go=t=>{const dt=Math.min(.03,(t-last)/1000||.016);last=t;d.vx+=((tx-d.x)*300-d.vx*24)*dt;d.vy+=((ty-d.y)*300-d.vy*24)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
-    const v=Math.hypot(d.vx,d.vy),a=2*Math.atan2(d.vy,d.vx),s=Math.min(.24,v/3600);for(let i=0;i<2;i++){d.dq[i]+=((i?Math.sin(a):Math.cos(a))*s-d.q[i])*240*dt-d.dq[i]*7*dt;d.q[i]+=d.dq[i]*dt}d.rot=Math.max(-.4,Math.min(.4,d.vx/1500));
-    const c=D.getContext('2d'),k=Math.min(2,devicePixelRatio||1);if(D.width!==110*k){D.width=D.height=110*k}const st=getComputedStyle(document.body);c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,110,110);c.setTransform(k,0,0,k,55*k,55*k);D.style.transform=`translate(${d.x-55}px,${d.y-55}px)`;Loop.prototype.drop.call(null,c,{...d,x:0,y:0},st.color,st.backgroundColor);
-    if(home&&Math.hypot(d.x-tx,d.y-ty)<6){D.hidden=true;M.style.visibility='';home=null;d=null;raf=0;return}raf=requestAnimationFrame(go)};
-  const over=e=>{const r=$('jar').getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-40&&e.clientY<r.bottom+10};
-  M.addEventListener('dragstart',e=>e.preventDefault());
-  M.addEventListener('pointerdown',e=>{if(!e.button)g={x:e.clientX,y:e.clientY,p:e.pointerId}});
-  addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.p)return;
-    if(!d){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;const r=M.querySelector('.ava').getBoundingClientRect();d={a:face_(pid),x:r.left+16,y:r.top+16,vx:0,vy:0,q:[0,0],dq:[0,0],h:[0,0],rot:0,R:30,big:1};home=null;D.hidden=false;M.style.visibility='hidden';last=performance.now();if(!raf)raf=requestAnimationFrame(go)}
-    tx=e.clientX;ty=e.clientY;if(jar)jar.near=over(e)?1:0;$('jarbox').classList.add('open');$('jarbox').classList.toggle('near',over(e))});
-  const end=e=>{const was=g;g=null;if(!d||!was)return;M.moved=performance.now();$('jarbox').classList.remove('open','near');if(jar)jar.near=0;
-    if(e.type==='pointerup'&&over(e)&&!myPeer){const r=$('jar').getBoundingClientRect();if(jar)jar.from=Math.max(-14,Math.min(14,e.clientX-r.left-r.width/2));cancelAnimationFrame(raf);raf=0;D.hidden=true;d=null;M.style.visibility='';joinJar()}
-    else{const r=M.getBoundingClientRect();home=true;tx=r.left+16;ty=r.top+r.height/2}};
-  addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  const was=M.onclick;M.onclick=e=>{if(performance.now()-(M.moved||0)<120)return;was(e)};
-}
 
 /* ---------- start ---------- */
 (async()=>{

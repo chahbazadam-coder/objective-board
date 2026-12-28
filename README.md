@@ -31,3 +31,5 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 
 - A droplet is in full colour while that person has the site open anywhere, gray when not. Click someone else's droplet to nudge them: their page plays a drop.
 - The speaker at the top right has two switches: brown noise (one recording kept on the server) and a shuffle of MP3s. Songs are stored on the server and only play in browsers that have signed in.
+- While you are in the voice jar, a baby of your droplet keeps your place on the loop and a small jar sits beside your name. Click the big jar for games between two people in the call: Ping pong, Bowling, Jar toss and Puddle. Alone, they are practice.
+- The timer beside the speaker runs for 60, 90 or 120 minutes and ends with puddle sounds.

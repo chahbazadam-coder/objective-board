@@ -1010,7 +1010,7 @@ class Loop{
     const sit=d.sit||0,tl=d.tail||0,ta=d.ta||0,nx=d.nx||0,ny=d.ny??1,hy=Math.hypot(nx,ny)||1,ux=nx/hy,uy=ny/hy;
     const warp=(a,m)=>{const c=Math.max(0,Math.cos(a-ta)),rr=m*(1+d.q[0]*Math.cos(2*a)+d.q[1]*Math.sin(2*a)+d.h[0]*Math.cos(3*a)+d.h[1]*Math.sin(3*a)+tl*(1.15*c**5*m-.16*(1-c)));let x=R*rr*Math.cos(a),y=R*rr*Math.sin(a);
       const n=x*ux+y*uy,t=-x*uy+y*ux,lim=R*(1-sit)*m,w=t*(1+sit*.62*(.75+.45*n/R));let o=n*(1-sit*.32);if(o>lim)o=lim+(o-lim)*(1-.88*clamp(sit/.1,0,1));return[ux*(o+R*sit)-uy*w,uy*(o+R*sit)+ux*w]};
-    g.save();g.translate(d.x,d.y);g.beginPath();for(let i=0;i<=N;i++){const p=warp(i/N*2*Math.PI,1);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
+    const low=d.a.baby?(R0-d.R)*.96:0;g.save();g.translate(d.x+ux*low,d.y+uy*low);g.beginPath();for(let i=0;i<=N;i++){const p=warp(i/N*2*Math.PI,1);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
     g.fillStyle=fill;g.fill();g.lineWidth=3.5;g.strokeStyle=ink;g.stroke();
     const S=SHAPES[d.a.shape]||SHAPES[0],z=R/50;g.beginPath();S.r.forEach((v,i)=>{const a=i*TAU/PTS,x=v*Math.cos(a)/50,y=(S.dy+v*Math.sin(a))/50,p=warp(Math.atan2(y,x)+d.rot,Math.hypot(x,y));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.lineWidth=6*z;g.strokeStyle=mark;g.lineJoin='round';g.stroke();
     /* a wet highlight */

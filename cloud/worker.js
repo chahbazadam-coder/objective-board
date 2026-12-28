@@ -135,14 +135,20 @@ export class Board extends DurableObject {
       const me = ws.deserializeAttachment();
       if (m.op === "hi") {
         const s = await this.who(m.token); ws.serializeAttachment({ acct: s.acct, h: s.h });
-        const a = this.one("SELECT ai,agent FROM acct WHERE id=?", s.acct); return ws.send(JSON.stringify({ op: "all", items: this.items(s.acct), ai: a.ai, agent: !!a.agent }));
+        const a = this.one("SELECT ai,agent FROM acct WHERE id=?", s.acct); return ws.send(JSON.stringify({ op: "all", items: this.items(s.acct), ai: a.ai, agent: !!a.agent, room: this.room() }));
       }
       if (!me || !this.one("SELECT id FROM acct WHERE id=?", me.acct)) throw new Bad("Signed out", 401);
       if (m.op === "ping") { this.q("UPDATE sess SET until=? WHERE h=?", Date.now() + STAY, me.h); return ws.send('{"op":"pong"}'); }
+      /* the voice jar: who is in it, and passing the browsers' call setup between them. The sound itself goes straight from person to person. */
+      if (m.op === "room") { ws.serializeAttachment({ acct: me.acct, h: me.h, ...(m.on ? { peer: me.peer || rand().slice(0, 12), mute: !!m.mute } : {}) }); if (m.on && !me.peer) ws.send(JSON.stringify({ op: "you", peer: ws.deserializeAttachment().peer })); return this.tellRoom(); }
+      if (m.op === "sig") { if (!me.peer || JSON.stringify(m.d || null).length > 30000) return; for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.peer === m.to) w.send(JSON.stringify({ op: "sig", from: me.peer, d: m.d })); return; }
       if (m.op === "set") { this.store(me.acct, m.k, m.v, ws); ws.send(JSON.stringify({ op: "ok", n: m.n })); }
     } catch (e) { ws.send(JSON.stringify({ op: "no", n: m.n, status: e.status || 500 })); }
   }
-  webSocketClose(ws) { try { ws.close(); } catch {} }
+  room(not) { return this.ctx.getWebSockets().filter(w => w !== not).map(w => w.deserializeAttachment()).filter(a => a?.peer).map(a => ({ peer: a.peer, acct: a.acct, mute: a.mute })); }
+  tellRoom(not) { const s = JSON.stringify({ op: "room", who: this.room(not) }); for (const w of this.ctx.getWebSockets()) if (w !== not && w.deserializeAttachment()?.acct) try { w.send(s); } catch {} }
+  webSocketClose(ws) { const was = ws.deserializeAttachment()?.peer; try { ws.close(); } catch {} if (was) this.tellRoom(ws); }
+  webSocketError(ws) { if (ws.deserializeAttachment()?.peer) this.tellRoom(ws); }
 
   /* ---- the account's own Claude, Grok or other assistant, through its private link */
   async mcp(req, key) {
@@ -199,6 +205,11 @@ export default {
   async fetch(req, env) {
     const p = new URL(req.url).pathname;
     if (p.startsWith("/api/") || p.startsWith("/mcp/")) return env.BOARD.get(env.BOARD.idFromName("board")).fetch(req);
-    return env.ASSETS.fetch(req);
+    if (env.ASSETS) return env.ASSETS.fetch(req);
+    /* deployed without bundled files: serve the page straight from this repo, so a push updates the site */
+    if (p !== "/") return new Response("Not found", { status: 404 });
+    const r = await fetch("https://raw.githubusercontent.com/chahbazadam-coder/objective-board/main/cloud/public/index.html", { cf: { cacheTtl: 60, cacheEverything: true } });
+    if (!r.ok) return new Response("The page is taking a moment. Refresh in a minute.", { status: 503 });
+    return new Response(r.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-frame-options": "DENY", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" } });
   },
 };

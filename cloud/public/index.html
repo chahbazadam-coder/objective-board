@@ -5,7 +5,7 @@
 <title>Objective board</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -208,6 +208,18 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .pin{transition:border-color .45s,box-shadow .45s}.pin textarea,.pin header{transition:color .45s,opacity .45s}.pin:not(:focus-within):not(.held){border-color:var(--line);box-shadow:0 3px 12px rgb(0 0 0/.06)}.pin:not(:focus-within):not(.held) textarea{color:color-mix(in srgb,var(--ink) 48%,var(--bg))}.pin:not(:focus-within):not(:hover):not(.held) header{opacity:.45}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
 .jarbox{position:fixed;z-index:3;left:22px;bottom:14px;width:186px;display:grid;justify-items:center;transition:opacity .25s}.gate:not(.shut) .jarbox{display:none}.gate:not(.loop) .jarbox{opacity:0;pointer-events:none;visibility:hidden}.gate.drawing .jarbox{pointer-events:none}
+#sound{top:10px;right:14px;width:44px;height:44px;z-index:24;background:none}
+#music,#nudge{position:fixed;z-index:25;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16)}#music[hidden],#nudge[hidden],#poked[hidden]{display:none}
+#music{top:58px;right:14px;width:min(310px,calc(100vw - 28px));padding:10px 18px 16px;transform-origin:calc(100% - 22px) 0;max-height:calc(100vh - 80px);overflow:auto}
+.mrow{display:flex;align-items:center;gap:14px;min-height:58px}.mrow span{flex:1;font-weight:600;line-height:1.35}.mrow small{display:block;font-size:14px;font-weight:400;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow [role=switch]{flex:none;width:48px;height:28px;border:1.5px solid var(--ink);border-radius:14px;padding:3px;transition:background-color .25s}.mrow [role=switch] i{display:block;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:transform .28s cubic-bezier(.3,1.3,.5,1),background-color .25s}.mrow [role=switch][aria-checked=true]{background:var(--ink)}.mrow [role=switch][aria-checked=true] i{transform:translateX(20px);background:var(--bg)}
+.madd{min-height:32px;margin:-6px 16px 6px 0;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}.madd:hover{color:var(--ink)}
+#music ul{max-height:188px;overflow:auto;margin:2px -8px 6px}#music li{display:flex;align-items:center;border-radius:9px;color:var(--dim);font-size:15px}#music li:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}#music li.now{color:var(--ink);font-weight:600}#music li button:first-child{flex:1;min-height:34px;padding:0 8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#music li button+button{width:34px;height:34px}
+#music p{margin:4px 0 6px;font-size:14px;line-height:1.45;color:var(--dim)}#music label{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--dim);padding-top:12px;border-top:1px solid var(--line)}
+#mvol{flex:1;appearance:none;height:24px;cursor:pointer;background:linear-gradient(var(--ink),var(--ink)) center/100% 1.5px no-repeat}#mvol::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink)}#mvol::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
+#nudge{padding:14px;min-width:206px}#nudge>div:first-child{display:flex;align-items:center;gap:12px;margin-bottom:12px}#nudge .ava{flex:none;width:36px;height:36px}#nudge p{margin:0;line-height:1.3}#nudge b{font-weight:600}#nudge small{display:block;font-size:14px;color:var(--dim)}#nudge>div:last-child{display:flex;gap:8px}#nudge button{flex:1;height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--ink);font-weight:500}#nudge [data-n]{background:var(--ink);color:var(--flip)}#nudge button:disabled{opacity:.35;cursor:default}
+#poked{position:fixed;z-index:30;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:9px 18px 9px 10px;border-radius:30px;background:var(--ink);color:var(--flip);font-weight:500}#poked .ava{flex:none;width:34px;height:34px;border:1.5px solid var(--flip);border-radius:50%}#poked button{min-height:34px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.mini button{transition:opacity .4s}.mini button.off{opacity:.38}
 .tools{display:grid;gap:4px}.tools #t-mute[aria-pressed=true]{background:var(--ink);color:var(--flip)}
 #jar{width:132px;height:138px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation}#jar canvas{display:block;width:100%;height:100%;pointer-events:none}#jar:hover{transform:translateY(-3px)}.jarbox.near #jar{transform:scale(1.12)}#jar:focus-visible{outline-offset:-4px;border-radius:16px}
 
@@ -263,6 +275,9 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools"><button type="button" class="round" id="t-mute" hidden></button><button type="button" class="meb" data-me title="Back to the droplets"></button></div>
+<button type="button" class="round" id="sound" aria-haspopup="dialog" aria-expanded="false" title="Music"></button>
+<div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" hidden></div>
+<div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="poked" role="status" hidden></div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
 <script>
@@ -1010,7 +1025,10 @@ class Loop{
     for(const d of this.drops)this.drop(g,d,ink,bg);
   }
   drop(g,d,ink,bg){
-    const k=d.a.dark!==false,fill=k?'#000':'#fff',mark=k?'#fff':'#000',R=d.R*d.big,N=52;
+    d.dim=d.dim==null?(d.away?1:0):d.dim+((d.away?1:0)-d.dim)*.05;
+    /* away: the parts that stand out from the page fade to gray, the rest stays solid so nothing shows through */
+    const night=/^rgb\(0,|^#000/.test(bg), page=night?0:255, tone=v=>{const c=Math.round(v===page?v:v+(page-v)*.66*d.dim);return`rgb(${c},${c},${c})`};
+    const k=d.a.dark!==false,fill=tone(k?0:255),mark=tone(k?255:0),R=d.R*d.big,N=52;ink=tone(night?255:0);
     const sit=d.sit||0,tl=d.tail||0,ta=d.ta||0,nx=d.nx||0,ny=d.ny??1,hy=Math.hypot(nx,ny)||1,ux=nx/hy,uy=ny/hy;
     const warp=(a,m)=>{const c=Math.max(0,Math.cos(a-ta)),rr=m*(1+d.q[0]*Math.cos(2*a)+d.q[1]*Math.sin(2*a)+d.h[0]*Math.cos(3*a)+d.h[1]*Math.sin(3*a)+tl*(1.15*c**5*m-.16*(1-c)));let x=R*rr*Math.cos(a),y=R*rr*Math.sin(a);
       const n=x*ux+y*uy,t=-x*uy+y*ux,lim=R*(1-sit)*m,w=t*(1+sit*.62*(.75+.45*n/R));let o=n*(1-sit*.32);if(o>lim)o=lim+(o-lim)*(1-.88*clamp(sit/.1,0,1));return[ux*(o+R*sit)-uy*w,uy*(o+R*sit)+ux*w]};
@@ -1085,6 +1103,7 @@ const LOOPS=[
 return{Loop,LOOPS,R0}})();
 /* the voice jar plugs in here where there is a server for it */
 let JAR=null, lift_=0;
+let isHere=()=>true, nudgeSoon=()=>{}, nudgeNow=()=>false; /* the online version fills these in */
 let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
 /* the same shuffled order everywhere: all ten show before any comes back */
 function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
@@ -1102,6 +1121,7 @@ function row_(t){
   sailing=0;if($('gate').hidden||(!locked&&!$('gate').out)||!sea)return;
   const dt=Math.min(.05,(t-seaAt)/1000);seaAt=t;if(!calm.matches){sea.owe=(sea.owe||0)+dt;let n=0;while(sea.owe>=1/60&&n++<4){sea.step(1/60);sea.owe-=1/60}if(sea.owe>.1)sea.owe=0}
   if(JAR){const to=JAR.room();lift_+=(to-lift_)*(lift_?Math.min(1,dt*6):1);JAR.tick(dt)}
+  for(const d of sea.drops)d.away=!isHere(d.a.id);
   const f=seaFit(), g=$('sea').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,f.w,f.h);g.setTransform(f.z,0,0,f.z,f.dx,f.dy);sea.draw(g,wetInk,paper);
   const T=$('tag');if(wet&&mode==='loop'){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+wet.x*f.z)/f.k}px,${(f.dy+(wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
   sailing=requestAnimationFrame(row_);
@@ -1115,8 +1135,8 @@ $('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry
 $('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y;JAR?.near(e)}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
 $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 /* the droplet is moving, so a double click is two clicks on the same droplet */
-$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
-$('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
+$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;nudgeSoon();const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else{tapped=[d,now];nudgeSoon(d.a.id,e.clientX,e.clientY)}};
+$('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();if(nudgeNow(b.dataset.drop,q.left+q.width/2,q.top+q.height/2))return;board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
 $('sea-add').onclick=()=>gate('add');
 async function board(id,x,y,size){
   at=id;try{localStorage.setItem('acct',id)}catch{}
@@ -1268,10 +1288,10 @@ const box=()=>{try{return JSON.parse(localStorage.getItem('stay'))||{}}catch{ret
 const device=t=>{try{if(t){localStorage.setItem('dev',t);seaDead=false}return localStorage.getItem('dev')}catch{return null}};
 const grant=id=>{if(keys[id])putBox({...box(),[id]:{t:keys[id],until:Date.now()+STAY}})};
 const revoke=id=>{const o=box(), t=keys[id]||o[id]?.t;delete o[id];delete keys[id];putBox(o);if(t)api('out',{token:t}).catch(()=>{})};
-async function skip(id){const o=box()[id];if(!o)return false;if(o.until<Date.now()){revoke(id);return false}try{await api('check',{token:o.t})}catch{return false}keys[id]=o.t;return true}
+async function skip(id){const o=box()[id];if(!o)return false;if(o.until<Date.now()){revoke(id);return false}const want=hereGet()?.id!==id;try{const r=await api('check',{token:o.t,here:want});if(want)hereSet(id,r.here)}catch{return false}keys[id]=o.t;return true}
 async function tryOpen(id,pw){
   const[h,ha]=await Promise.all([slow(pw,accts[id].salt),accts.admin?slow(pw,accts.admin.salt):null]);
-  try{const r=await api('in',{id,h,ha});keys[id]=r.token;device(r.device);return true}catch(e){if(e==='wrong')return false;throw e}
+  try{const r=await api('in',{id,h,ha});keys[id]=r.token;device(r.device);hereSet(id,r.here);return true}catch(e){if(e==='wrong')return false;throw e}
 }
 const fits=async(id,pw)=>{oldAdmin=await slow(pw,accts.admin.salt);return true}; /* the server is the one that decides */
 const lockFor=async pw=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return{salt,h:await slow(pw,salt)}};
@@ -1280,10 +1300,10 @@ async function keepAcct(id,a){
   try{
     if(id==='admin')await api('admin',{token:keys[pid],old:oldAdmin,salt:a.salt,h});
     else if(keys[id])await api('edit',{token:keys[id],name:a.name,shape:a.shape,dark:a.dark,...(h?{salt:a.salt,h}:{})});
-    else{const r=await api('new',{id,name:a.name,shape:a.shape,dark:a.dark,salt:a.salt,h});keys[id]=r.token;device(r.device)}
+    else{const r=await api('new',{id,name:a.name,shape:a.shape,dark:a.dark,salt:a.salt,h});keys[id]=r.token;device(r.device);hereSet(id,r.here)}
   }catch(e){delete fresh[id];await refresh().catch(()=>{});throw e}
 }
-const dropAcct=id=>api('drop',{token:keys[id]});
+const dropAcct=id=>api('drop',{token:keys[id]}).then(()=>{if(hereGet()?.id===id)hereSet()});
 function takeAccts(s){
   const next={};for(const a of s.accts)next[a.id]={...a,dark:!!a.dark};if(s.admin)next.admin=s.admin;
   for(const id in fresh)if(Date.now()-fresh[id]<4000){if(accts[id])next[id]=accts[id];else delete next[id]}
@@ -1525,6 +1545,177 @@ $('jar').onclick=()=>{if(myPeer||joining||!accts[at]?.salt)return;const d=sea?.d
 $('t-mute').onclick=()=>$('talkers').querySelector('[data-mute]')?.click();$('b-lock').addEventListener('click',()=>leaveJar());
 $('talkers').onclick=e=>{if(e.target.closest('[data-bye]'))leaveJar();else if(e.target.closest('[data-mute]')){muted=!muted;mic?.stream.getTracks().forEach(t=>{t.enabled=!muted});store.raw({op:'room',on:true,mute:muted})}};
 addEventListener('pagehide',()=>{if(myPeer)leaveJar()});
+
+/* ---------- who has the site open, and nudges ---------- */
+/* ---------- droplet sounds, made from scratch: a bubble closing under water is a sine that slides up as it fades ---------- */
+const DROPS=(()=>{
+  const bub=(c,o,t,f0,f1,len,g,wave='sine')=>{const s=c.createOscillator(),a=c.createGain();s.type=wave;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(f1,t+len*.55);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.004);a.gain.exponentialRampToValueAtTime(.0004,t+len);s.connect(a).connect(o);s.start(t);s.stop(t+len+.02)};
+  const hiss=(c,o,t,f,len,g,q=1.2)=>{const n=Math.ceil(c.sampleRate*len),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),l=c.createBiquadFilter(),a=c.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0004,t+len);s.connect(l).connect(a).connect(o);s.start(t)};
+  const ring=(c,o,t,f,len,g)=>{const s=c.createOscillator(),a=c.createGain();s.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.003);a.gain.exponentialRampToValueAtTime(.0003,t+len);s.connect(a).connect(o);s.start(t);s.stop(t+len+.02)};
+  const echo=(c,o,time,back,tone)=>{const i=c.createGain(),d=c.createDelay(1),f=c.createGain(),l=c.createBiquadFilter();d.delayTime.value=time;f.gain.value=back;l.type='lowpass';l.frequency.value=tone;i.connect(o);i.connect(d);d.connect(l).connect(f).connect(d);f.connect(o);return i};
+  return[
+    ['Drip','One clean drop from a tap.',(c,o,t)=>{hiss(c,o,t,3200,.012,.25);bub(c,o,t+.004,560,1500,.16,.8)}],
+    ['Plop','A heavy one, into deep water.',(c,o,t)=>{hiss(c,o,t,900,.05,.35);bub(c,o,t+.012,190,520,.26,.95);bub(c,o,t+.07,420,980,.12,.28)}],
+    ['Two drops','A small one, then its answer.',(c,o,t)=>{bub(c,o,t,520,1250,.15,.75);bub(c,o,t+.15,780,1850,.14,.6)}],
+    ['Cave','One drop with the whole cave around it.',(c,o,t)=>{const e=echo(c,o,.19,.52,2400);hiss(c,e,t,2600,.01,.2);bub(c,e,t+.003,430,1150,.19,.75)}],
+    ['Plink','Tiny and high, on a full glass.',(c,o,t)=>{bub(c,o,t,1300,2700,.09,.6);ring(c,o,t+.02,2720,.34,.16)}],
+    ['Bubbles','Five of them racing up.',(c,o,t)=>{[0,.07,.125,.17,.21].forEach((d,i)=>bub(c,o,t+d,380+i*150,900+i*330,.11,.62-i*.05))}],
+    ['Knock','The same drop three times, like a door.',(c,o,t)=>{[0,.13,.26].forEach(d=>{hiss(c,o,t+d,1500,.014,.25);bub(c,o,t+d+.003,330,860,.13,.85)})}],
+    ['Jar','A drop landing inside the voice jar.',(c,o,t)=>{bub(c,o,t,480,1300,.14,.7);[1180,1890,3010].forEach((f,i)=>ring(c,o,t+.03,f,.75-i*.18,.13/(i+1)))}],
+    ['Drizzle','A quick scatter of light drops.',(c,o,t)=>{[0,.05,.13,.17,.27,.31,.42].forEach((d,i)=>{const f=[900,1300,760,1600,1050,1900,1200][i];bub(c,o,t+d,f,f*2.1,.07,.42)})}],
+    ['Sink','It lands, and goes under.',(c,o,t)=>{hiss(c,o,t,1800,.02,.25);bub(c,o,t+.004,700,1500,.12,.55);bub(c,o,t+.12,620,210,.42,.6)}]];
+})();
+let dropCtx=null;
+const dropPlay=async(i,vol=.7)=>{
+  const c=dropCtx||(dropCtx=new(window.AudioContext||window.webkitAudioContext)()), go=()=>{const g=c.createGain();g.gain.value=vol;g.connect(c.destination);DROPS[i][2](c,g,c.currentTime+.03);setTimeout(()=>g.disconnect(),4000)};
+  if(c.state==='running')return go();const t=Date.now();c.resume().then(()=>{if(Date.now()-t<600)go()}).catch(()=>{}); /* never late: a page nobody has touched stays quiet */
+};
+
+const nudgeSound=()=>Math.random()<.5?3:7; /* Cave or Jar */
+let onNow=null, songs=[];
+const hereGet=()=>{try{return JSON.parse(localStorage.getItem('here'))}catch{return null}};
+function hereSet(id,t){try{t?localStorage.setItem('here',JSON.stringify({id,t})):localStorage.removeItem('here')}catch{}door()}
+/* the account this browser is signed in to right now */
+const me_=()=>{const h=hereGet(),b=h&&box()[h.id];return b&&b.until>Date.now()&&accts[h.id]?{id:h.id,t:keys[h.id]||b.t}:null};
+let doorWs=null, doorT=0, doorBack=500;
+function door(){
+  clearTimeout(doorT);const old=doorWs, h=hereGet();doorWs=null;old?.close();if(!h){onNow=null;shade();return}
+  const w=doorWs=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live');
+  w.onopen=()=>w.send(JSON.stringify({op:'here',token:h.t}));
+  w.onmessage=e=>{if(w!==doorWs)return;const m=JSON.parse(e.data);
+    if(m.op==='on'){doorBack=500;onNow=new Set(m.who);shade()}else if(m.op==='songs')songsTake(m.songs);else if(m.op==='nudge')poked(m);else if(m.op==='accts'&&locked)takeAccts(m);
+    else if(m.op==='no'&&m.status===401)hereSet()};
+  w.onclose=()=>{if(w!==doorWs)return;doorT=setTimeout(door,doorBack);doorBack=Math.min(doorBack*2,20000)};
+}
+setInterval(()=>{if(doorWs?.readyState===1)doorWs.send('{"op":"ping"}')},50000);addEventListener('online',()=>{if(doorWs?.readyState!==1)door()});
+isHere=id=>!onNow||onNow.has(id);
+function shade(){for(const b of $('mini').children)b.classList.toggle('off',!isHere(b.dataset.drop));if(!$('nudge').hidden)nudgeDraw()}
+/* sound needs one click on the page first; after that a nudge can always be heard */
+addEventListener('pointerdown',()=>{dropCtx??=new AudioContext();dropCtx.resume()},{once:true,capture:true});
+let nudgeT=0, nudgeWho=null;
+const canNudge=id=>{const m=me_();return m&&m.id!==id};
+nudgeSoon=(id,x,y)=>{clearTimeout(nudgeT);if(id&&canNudge(id))nudgeT=setTimeout(()=>nudgeOpen(id,x,y),340)};
+nudgeNow=(id,x,y)=>canNudge(id)&&(nudgeOpen(id,x,y),true);
+function nudgeOpen(id,x,y){
+  if(mode!=='loop'||!accts[id])return;nudgeWho=id;const N=$('nudge');N.hidden=false;nudgeDraw();const w=N.offsetWidth,h=N.offsetHeight,up=y>h+60;
+  N.style.left=Math.max(12,Math.min(innerWidth-w-12,x-w/2))+'px';N.style.top=Math.max(12,Math.min(innerHeight-h-12,up?y-h-34:y+34))+'px';N.style.transformOrigin=up?'50% 100%':'50% 0';
+  play(N,[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'none'}],240);N.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+}
+function nudgeDraw(){const on=isHere(nudgeWho);$('nudge').innerHTML=`<div>${logo(accts[nudgeWho])}<p><b>${esc(nameOf(nudgeWho))}</b><small>${on?'Here now':'Not here right now'}</small></p></div><div><button type="button" data-n ${on?'':'disabled'}>Nudge</button><button type="button" data-o>Open</button></div>`}
+function nudgeClose(){clearTimeout(nudgeT);const N=$('nudge');if(N.hidden||!nudgeWho)return;nudgeWho=null;play(N,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92)'}],160,()=>{if(!nudgeWho)N.hidden=true})}
+async function nudge(id){const m=me_();if(!m)throw'Open your own droplet first.';const{heard}=await api('nudge',{token:m.t,to:id});if(!heard)throw nameOf(id)+' just left.';dropPlay(nudgeSound(),.25)}
+$('nudge').onclick=async e=>{
+  const b=e.target.closest('button'), id=nudgeWho;if(!b)return;
+  if('o'in b.dataset){const q=$('nudge').querySelector('.ava').getBoundingClientRect();nudgeClose();return board(id,q.left+q.width/2,q.top+q.height/2,q.width)}
+  b.disabled=true;let t;try{await nudge(id);t='Nudged'}catch(x){t=String(x)}
+  if(nudgeWho!==id)return;if(t==='Nudged')b.textContent=t;else $('nudge').querySelector('small').textContent=t;const d=sea?.drops.find(d=>d.a.id===id);if(d&&t==='Nudged')sea.poke(d,4,-2);setTimeout(()=>{if(nudgeWho===id)nudgeClose()},t==='Nudged'?900:2600);
+};
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#nudge'))nudgeClose();if(!e.target.closest?.('#music,#sound'))musicClose()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(nudgeWho||!$('music').hidden)){e.stopPropagation();e.preventDefault();nudgeClose();musicClose()}},true);
+let pokeT=0, title0=document.title;
+function poked(m){
+  if(!accts[m.from])return;try{if(localStorage.getItem('nid')===m.id)return;localStorage.setItem('nid',m.id)}catch{} /* two tabs, one sound */
+  dropPlay(nudgeSound());const P=$('poked'), d=sea?.drops.find(d=>d.a.id===m.from);if(d)sea.poke(d,4,-2);
+  P.innerHTML=`${logo(accts[m.from])}<span>${esc(nameOf(m.from))} nudged you</span>${me_()?`<button type="button">Nudge back</button>`:''}`;P.hidden=false;play(P,[{opacity:0,transform:'translate(-50%,-26px) scale(.9)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],420);
+  const b=P.querySelector('button');if(b)b.onclick=async()=>{b.disabled=true;try{await nudge(m.from);b.textContent='Nudged'}catch(x){b.textContent=String(x)}};
+  if(document.hidden)document.title='● '+nameOf(m.from)+' nudged you';
+  clearTimeout(pokeT);const gone=()=>{if(document.hidden){pokeT=setTimeout(gone,2000);return}play(P,[{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-20px)'}],260,()=>P.hidden=true)};pokeT=setTimeout(gone,7000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=title0});
+
+/* ---------- music: brown noise, and a shuffle of songs. Each has its own switch and they can play together. Songs live on the board's server, kept in this browser once heard ---------- */
+let mus={brown:false,mix:false,vol:.5}, bag=[], led=null, adding='', held=null;try{mus={...mus,...JSON.parse(localStorage.getItem('music'))}}catch{}
+const musKeep=()=>{try{localStorage.setItem('music',JSON.stringify(mus))}catch{}};
+const ofKind=k=>songs.filter(s=>s.kind===k), level=()=>Math.min(1,mus.vol**1.6)*(myPeer?.3:1); /* quieter while you talk in the jar */
+async function songBlob(s){
+  const key='/music/'+s.id, box_=await caches.open('music').catch(()=>null), had=await box_?.match(key).catch(()=>null);if(had)return had.blob();
+  const dev=device(), got=Array(s.parts);let n=0;await Promise.all([0,1,2].map(async()=>{while(n<s.parts){const i=n++;got[i]=un64((await api('songpart',{device:dev,id:s.id,n:i})).v)}}));
+  const b=new Blob(got,{type:s.type});box_?.put(key,new Response(b)).catch(()=>{});return b;
+}
+/* a player for one uploaded song at a time */
+function Deck(loop,next){
+  const a=new Audio();a.loop=loop;let turn=0;const me={id:null,blocked:false,get on(){return!!me.id&&!a.paused},vol(){a.volume=level()},
+    stop(){turn++;a.pause();me.id=null;me.blocked=false;musicDraw()},wake(){if(me.blocked){me.blocked=false;a.play().catch(()=>{me.blocked=true})}},
+    async go(id){const s=songs.find(x=>x.id===id);if(!s)return me.stop();const t=++turn;me.id=id;musicDraw();
+      try{const b=await songBlob(s);if(t!==turn)return;const was=a.src;a.src=URL.createObjectURL(b);if(was)URL.revokeObjectURL(was);me.vol();me.blocked=false;await a.play()}
+      catch(e){if(t!==turn)return;if(e?.name==='NotAllowedError')me.blocked=true;else if(e?.name!=='AbortError')me.id=null}musicDraw()}};
+  a.onended=()=>next?.();a.onplay=a.onpause=()=>musicDraw();return me;
+}
+const humDeck=Deck(true), mixDeck=Deck(false,()=>nextSong());
+/* brown noise made here: a random walk with a slow pull back to the middle, its end faded into its start so the loop has no seam */
+let hum=null;
+function humOn(){
+  if(hum)return;const c=dropCtx??=new AudioContext(), R=c.sampleRate, n=R*14, x=R*2, buf=c.createBuffer(2,n,R);
+  for(let ch=0;ch<2;ch++){const o=new Float32Array(n+x), d=buf.getChannelData(ch);let v=0,p=0;for(let i=0;i<n+x;i++){v=(v+.02*(Math.random()*2-1))/1.02;o[i]=v*3.2}for(let i=0;i<n;i++)d[i]=i<x?o[i]*Math.sqrt(i/x)+o[n+i]*Math.sqrt(1-i/x):o[i]}
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;s.connect(g).connect(c.destination);s.start();hum={s,g,c};c.resume().catch(()=>{});g.gain.setTargetAtTime(level(),c.currentTime,.5);
+}
+function humOff(){if(!hum)return;const{s,g,c}=hum;hum=null;g.gain.setTargetAtTime(0,c.currentTime,.12);setTimeout(()=>{s.stop();g.disconnect()},700)}
+const brownFile=()=>ofKind('loop')[0];
+/* only one tab plays at a time */
+function claim(force){if(held||!navigator.locks)return Promise.resolve(true);return new Promise(ok=>navigator.locks.request('music',force?{steal:true}:{ifAvailable:true},l=>{if(!l)return ok(false);return new Promise(r=>{held=r;ok(true)})}).catch(()=>{held=null;silence()}))}
+const silence=()=>{humOff();humDeck.stop();mixDeck.stop()};
+function nextSong(){const l=ofKind('mix').map(s=>s.id);bag=bag.filter(i=>l.includes(i));if(!bag.length){bag=l.filter(i=>i!==mixDeck.id||l.length===1);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  if(!mixDeck.id){if(bag.length>1&&bag[0]===led)bag.push(bag.shift());led=bag[0]} /* and never the same first song twice running */
+  const id=bag.shift();if(!id)return mixDeck.stop();mixDeck.go(id).then(()=>{const n=songs.find(x=>x.id===bag[0]);if(n&&mixDeck.on)songBlob(n).catch(()=>{})})}
+/* make what is playing match the switches */
+async function musicGo(force){
+  if(!mus.brown&&!mus.mix){silence();held?.();held=null;return musicDraw()}
+  if(!await claim(force))return musicDraw();const f=brownFile();
+  if(mus.brown&&f){humOff();if(humDeck.id!==f.id)humDeck.go(f.id)}else{humDeck.stop();mus.brown?humOn():humOff()}
+  if(!mus.mix)mixDeck.stop();else if(!songs.some(s=>s.id===mixDeck.id&&s.kind==='mix'))nextSong();musicDraw();
+}
+const volume=()=>{humDeck.vol();mixDeck.vol();hum?.g.gain.setTargetAtTime(level(),hum.c.currentTime,.08)};setInterval(()=>{if(held)volume()},900);
+/* browsers hold sound back until you touch the page */
+for(const k of['pointerdown','keydown'])addEventListener(k,()=>{humDeck.wake();mixDeck.wake();if(hum&&hum.c.state!=='running')hum.c.resume().then(musicDraw)},true);
+let songsIn=false;
+function songsTake(l){
+  const first=!songsIn;songsIn=true;songs=l;caches.open('music').then(async c=>{for(const r of await c.keys())if(!l.some(s=>r.url.endsWith('/'+s.id)))c.delete(r)}).catch(()=>{});
+  if(!adding&&(held||first))musicGo();musicDraw();
+}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"></path>';
+const sounding=()=>(!!hum&&hum.c.state==='running')||humDeck.on||mixDeck.on;
+function musicDraw(){
+  const on=sounding();$('sound').innerHTML=SPK+(on?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"></path></svg>':'<path d="M16 9.500l5 5M21 9.500l-5 5"></path></svg>');$('sound').setAttribute('aria-label',on?'Music, playing':'Music, not playing');
+  const M=$('music');if(M.hidden)return;const f=brownFile(), mix=ofKind('mix'), can=!!me_(), now=songs.find(s=>s.id===mixDeck.id);
+  const row=(k,t,sub)=>`<div class="mrow"><span>${t}<small>${sub}</small></span><button type="button" role="switch" aria-checked="${!!mus[k]}" aria-label="${t}" data-sw="${k}"><i></i></button></div>`, act=(d,t)=>`<button type="button" class="madd" ${d}>${t}</button>`;
+  const h=row('brown','Brown noise',f?esc(f.name):'On loop')+(can?act('data-up="loop"','Use my MP3')+(f?act(`data-rid="${f.id}"`,'Use the built in one'):''):'')
+    +row('mix','Shuffle',now?esc(now.name):mix.length?mix.length+(mix.length===1?' song':' songs'):'No songs yet')+(can?act('data-up="mix"','Add MP3s'):'')+(mus.mix&&mix.length>1?act('data-next','Next song'):'')
+    +(mix.length?`<ul>${mix.map(s=>`<li class="${s===now?'now':''}"><button type="button" data-song="${s.id}">${esc(s.name)}</button>${can?`<button type="button" data-rid="${s.id}" aria-label="Remove ${esc(s.name)}">×</button>`:''}</li>`).join('')}</ul>`:'')
+    +(adding?`<p>${esc(adding)}</p>`:'')+(can?'':'<p>Open your droplet to add songs.</p>');
+  if(M.was!==h){M.was=h;const top=M.querySelector('ul')?.scrollTop||0,k=document.activeElement?.dataset?.sw;for(const w of $('mbody').querySelectorAll('[data-sw]'))M['w'+w.dataset.sw]=w.getAttribute('aria-checked');$('mbody').innerHTML=h;const n=M.querySelector('ul');if(n)n.scrollTop=top;
+    for(const w of $('mbody').querySelectorAll('[data-sw]')){const v=w.getAttribute('aria-checked'),o=M['w'+w.dataset.sw];if(o&&o!==v){w.setAttribute('aria-checked',o);w.offsetWidth;w.setAttribute('aria-checked',v)}if(w.dataset.sw===k)w.focus({preventScroll:true})}}
+  if(document.activeElement!==$('mvol'))$('mvol').value=mus.vol;
+}
+function musicClose(){const M=$('music');if(M.hidden||M.going)return;M.going=true;$('sound').setAttribute('aria-expanded',false);play(M,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94)'}],160,()=>{M.hidden=true;M.going=false})}
+$('sound').onclick=()=>{const M=$('music');if(!M.hidden)return musicClose();M.hidden=false;M.was='';$('sound').setAttribute('aria-expanded',true);musicDraw();play(M,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],240)};
+$('mvol').oninput=e=>{mus.vol=+e.target.value;volume();musKeep()};
+$('music').onclick=e=>{
+  const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.sw){mus[d.sw]=!mus[d.sw];musKeep();if(d.sw==='mix')bag=[]; /* a new order every time it is switched on */
+    if(d.sw==='mix'&&mus.mix&&!ofKind('mix').length&&me_()&&!adding){mus.mix=false;musKeep();return upload('mix')}musicGo(true)}
+  else if(d.up)upload(d.up);
+  else if('next'in d)nextSong();
+  else if(d.song){mus.mix=true;musKeep();claim(true).then(()=>{mixDeck.go(d.song);musicGo(true)})}
+  else if(d.rid){const m=me_();if(m)api('songdrop',{token:m.t,id:d.rid}).then(r=>songsTake(r.songs)).catch(say_)}
+};
+const say_=x=>{adding=typeof x==='string'?x:'That didn’t work.';musicDraw();setTimeout(()=>{adding='';musicDraw()},4500)};
+function upload(kind){const f=$('mfile');f.multiple=kind==='mix';f.kind=kind;f.value='';f.click()}
+$('mfile').onchange=async e=>{
+  const kind=e.target.kind, files=[...e.target.files].slice(0,kind==='loop'?1:60);let ok=0, wrong='';
+  for(let[i,f]of files.entries()){
+    /* an MP3 can be cut anywhere, and noise on loop needs no more than its first minutes */
+    if(kind==='loop'&&f.size>2e7&&/\.mp3$|mpeg/i.test(f.name+f.type))f=new File([f.slice(0,19999980)],f.name,{type:'audio/mpeg'});
+    const P=999999, parts=Math.ceil(f.size/P), id=uid().slice(-20), name=f.name.replace(/\.[^.]+$/,'').slice(0,120);
+    if(!f.size||parts>30){wrong=f.name+' is over 30 MB.';continue}
+    try{for(let n=0;n<parts;n++){adding=`Adding ${files.length>1?`${i+1} of ${files.length}`:name}, ${Math.round(n/parts*100)}%`;musicDraw();
+      const v=await new Promise((y,x)=>{const r=new FileReader();r.onload=()=>y(r.result.slice(r.result.indexOf(',')+1));r.onerror=x;r.readAsDataURL(f.slice(n*P,(n+1)*P))}), m=me_();if(!m)throw'You were signed out. Open your droplet and add it again.';
+      const o=await api('songput',{token:m.t,id,n,parts,kind,name,type:f.type,v});if(o.songs){songs=o.songs;ok++}}
+      caches.open('music').then(c=>c.put('/music/'+id,new Response(f,{headers:{'content-type':f.type||'audio/mpeg'}}))).catch(()=>{});
+    }catch(x){wrong=typeof x==='string'?x:'That didn’t upload.';break}
+  }
+  adding='';if(ok){mus[kind==='loop'?'brown':'mix']=true;musKeep();await musicGo(true)}musicDraw();if(wrong)say_(wrong);
+};
+musicDraw();door();
 
 /* ---------- start ---------- */
 (async()=>{

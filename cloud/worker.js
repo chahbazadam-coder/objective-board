@@ -18,6 +18,8 @@ export class Board extends DurableObject {
     this.q(`CREATE TABLE IF NOT EXISTS sess(h TEXT PRIMARY KEY,acct TEXT,until INT)`);
     this.q(`CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT)`);
     this.q(`CREATE TABLE IF NOT EXISTS fail(k TEXT PRIMARY KEY,n INT,until INT)`);
+    this.q(`CREATE TABLE IF NOT EXISTS song(id TEXT PRIMARY KEY,name TEXT,kind TEXT,type TEXT,parts INT,at INT)`);
+    this.q(`CREATE TABLE IF NOT EXISTS songpart(id TEXT,n INT,v TEXT,PRIMARY KEY(id,n))`);
   }
   one(s, ...a) { return this.q(s, ...a)[0]; }
   meta(k) { const r = this.one("SELECT v FROM meta WHERE k=?", k); return r && JSON.parse(r.v); }
@@ -32,7 +34,7 @@ export class Board extends DurableObject {
   async session(acct, ms) { const t = rand(); this.q("DELETE FROM sess WHERE until<?", Date.now()); this.q("INSERT INTO sess VALUES(?,?,?)", await hex(t), acct, Date.now() + ms); return t; }
   async who(token, dev) {
     const r = typeof token === "string" && token && this.one("SELECT * FROM sess WHERE h=? AND until>?", await hex(token), Date.now());
-    if (!r || (r.acct === "@device") !== !!dev) throw new Bad("Signed out", 401);
+    if (!r || (r.acct[0] === "@") !== !!dev) throw new Bad("Signed out", 401);
     return r;
   }
 
@@ -62,7 +64,7 @@ export class Board extends DurableObject {
     const hash = await hex(id + ":" + b.h);
     this.q("INSERT INTO acct(id,name,shape,dark,made,salt,hash) VALUES(?,?,?,?,?,?,?)", id, name, shape, dark, Date.now(), str(b.salt, 60), hash);
     this.gateMiss("new:" + ip, 60 * MIN); this.tellAll();
-    return { id, token: await this.session(id, STAY), device: await this.session("@device", 90 * 864e5) };
+    return { id, token: await this.session(id, STAY), device: await this.session("@device", 90 * 864e5), here: await this.session("@at:" + id, 90 * 864e5) };
   }
   async api_in(b, ip) {
     const id = str(b.id, 24), a = this.one("SELECT * FROM acct WHERE id=?", id); if (!a) throw new Bad("That account is gone.", 404);
@@ -71,9 +73,9 @@ export class Board extends DurableObject {
     const ok = (await hex(id + ":" + str(b.h, 100))) === a.hash || (admin && b.ha && (await hex("admin:" + str(b.ha, 100))) === admin.hash);
     if (!ok) { this.gateMiss("in:" + ip, MIN); this.gateMiss("to:" + id, 60 * MIN); throw new Bad("wrong", 403); }
     this.q("DELETE FROM fail WHERE k=?", "in:" + ip);
-    return { token: await this.session(id, STAY), device: await this.session("@device", 90 * 864e5) };
+    return { token: await this.session(id, STAY), device: await this.session("@device", 90 * 864e5), here: await this.session("@at:" + id, 90 * 864e5) };
   }
-  async api_check(b) { const s = await this.who(b.token); this.q("UPDATE sess SET until=? WHERE h=?", Date.now() + STAY, s.h); }
+  async api_check(b) { const s = await this.who(b.token); this.q("UPDATE sess SET until=? WHERE h=?", Date.now() + STAY, s.h); if (b.here) return { here: await this.session("@at:" + s.acct, 90 * 864e5) }; }
   async api_out(b) { const s = await this.who(b.token); this.q("DELETE FROM sess WHERE h=?", s.h); }
   async api_edit(b) {
     const { acct } = await this.who(b.token), [name, shape, dark] = this.look(b); this.nameFree(name, acct);
@@ -83,7 +85,7 @@ export class Board extends DurableObject {
   }
   async api_drop(b) {
     const { acct } = await this.who(b.token); if (this.one("SELECT COUNT(*) c FROM acct").c < 2) throw new Bad("This is the only account.");
-    for (const t of ["item", "sess"]) this.q(`DELETE FROM ${t} WHERE acct=?`, acct); this.q("DELETE FROM acct WHERE id=?", acct); this.tellAll();
+    for (const t of ["item", "sess"]) this.q(`DELETE FROM ${t} WHERE acct=?`, acct); this.q("DELETE FROM sess WHERE acct=?", "@at:" + acct); this.q("DELETE FROM acct WHERE id=?", acct); this.tellAll();
   }
   /* only the oldest account may set the password that opens everything */
   async api_admin(b, ip) {
@@ -94,6 +96,39 @@ export class Board extends DurableObject {
   }
   /* notes on the opening screen: only browsers that have signed in before can see or change them */
   async api_landing(b) { await this.who(b.device, true); if (b.sea) { const sea = { pins: b.sea.pins, lines: b.sea.lines }; if (!Array.isArray(sea.pins) || !Array.isArray(sea.lines) || JSON.stringify(sea).length > 6e5) throw new Bad("Too big", 413); this.setMeta("landing", sea); } return { sea: this.meta("landing") || null }; }
+
+  /* a nudge plays a droplet on every page that person has open. It works with their board locked, and only from someone signed in */
+  async api_nudge(b) {
+    const { acct } = await this.who(b.token), to = str(b.to, 24); if (to === acct || !this.one("SELECT id FROM acct WHERE id=?", to)) throw new Bad("That account is gone.", 404);
+    this.gateCheck("nudge:" + acct, 12); this.gateMiss("nudge:" + acct, MIN);
+    const m = JSON.stringify({ op: "nudge", from: acct, id: rand().slice(0, 10) }); let heard = 0;
+    for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.at === to) try { w.send(m); heard++; } catch {}
+    return { heard };
+  }
+  /* ---- music: anyone signed in can add songs, browsers that have signed in before can play them. Songs are kept in 1 MB parts */
+  songs() { return { songs: this.q("SELECT id,name,kind,type,parts FROM song WHERE at>0 ORDER BY at") }; }
+  async api_songs(b) { await this.who(b.device, true); return this.songs(); }
+  async api_songpart(b) { await this.who(b.device, true); const r = this.one("SELECT v FROM songpart WHERE id=? AND n=?", str(b.id, 24), b.n | 0); if (!r) throw new Bad("That song is gone.", 404); return r; }
+  async api_songput(b) {
+    await this.who(b.token); const id = str(b.id, 24), n = b.n | 0, parts = b.parts | 0;
+    if (!/^\w{6,24}$/.test(id) || parts < 1 || parts > 30 || n < 0 || n >= parts || !str(b.v, 15e5)) throw new Bad("Songs can be up to 30 MB.", 413);
+    const had = this.one("SELECT at FROM song WHERE id=?", id);
+    if (!had) { for (const o of this.q("SELECT id FROM song WHERE at<0 AND at>?", 60 * MIN - Date.now())) this.unsong(o.id); /* uploads that never finished */
+      if (this.one("SELECT COUNT(*) c FROM song").c >= 80) throw new Bad("That’s the most songs it can hold."); this.q("INSERT INTO song VALUES(?,?,?,?,?,?)", id, str(b.name, 120) || "Song", b.kind === "loop" ? "loop" : "mix", /^audio\/[\w.+-]+$/.test(b.type) ? b.type : "audio/mpeg", parts, -Date.now()); }
+    else if (had.at > 0) throw new Bad("Already there.");
+    this.q("INSERT OR REPLACE INTO songpart VALUES(?,?,?)", id, n, str(b.v, 15e5));
+    if (this.one("SELECT COUNT(*) c FROM songpart WHERE id=?", id).c < parts) return;
+    this.q("UPDATE song SET at=? WHERE id=?", Date.now(), id);
+    if (b.kind === "loop") for (const o of this.q("SELECT id FROM song WHERE kind='loop' AND at>0 AND id<>?", id)) this.unsong(o.id);
+    this.tellSongs(); return this.songs();
+  }
+  async api_songdrop(b) { await this.who(b.token); this.unsong(str(b.id, 24)); this.tellSongs(); return this.songs(); }
+  unsong(id) { this.q("DELETE FROM songpart WHERE id=?", id); this.q("DELETE FROM song WHERE id=?", id); }
+  tellSongs() { this.tellHere({ op: "songs", ...this.songs() }); }
+
+  /* ---- who has the site open */
+  tellHere(m, not) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets()) if (w !== not && w.deserializeAttachment()?.at) try { w.send(s); } catch {} }
+  tellOn(not) { this.tellHere({ op: "on", who: [...new Set(this.ctx.getWebSockets().filter(w => w !== not).map(w => w.deserializeAttachment()?.at).filter(Boolean))] }, not); }
 
   /* ---- each account's own AI */
   async api_key(b) {
@@ -137,6 +172,9 @@ export class Board extends DurableObject {
         const s = await this.who(m.token); ws.serializeAttachment({ acct: s.acct, h: s.h });
         const a = this.one("SELECT ai,agent FROM acct WHERE id=?", s.acct); return ws.send(JSON.stringify({ op: "all", items: this.items(s.acct), ai: a.ai, agent: !!a.agent, room: this.room() }));
       }
+      /* a page that is only open, signed in or not: it shows its person as here, and hears nudges */
+      if (m.op === "here") { const s = await this.who(m.token, true); if (!s.acct.startsWith("@at:")) throw new Bad("Signed out", 401); ws.serializeAttachment({ at: s.acct.slice(4) }); ws.send(JSON.stringify({ op: "songs", ...this.songs() })); return this.tellOn(); }
+      if (me?.at) return m.op === "ping" ? ws.send('{"op":"pong"}') : undefined;
       if (!me || !this.one("SELECT id FROM acct WHERE id=?", me.acct)) throw new Bad("Signed out", 401);
       if (m.op === "ping") { this.q("UPDATE sess SET until=? WHERE h=?", Date.now() + STAY, me.h); return ws.send('{"op":"pong"}'); }
       /* the voice jar: who is in it, and passing the browsers' call setup between them. The sound itself goes straight from person to person. */
@@ -147,8 +185,9 @@ export class Board extends DurableObject {
   }
   room(not) { return this.ctx.getWebSockets().filter(w => w !== not).map(w => w.deserializeAttachment()).filter(a => a?.peer).map(a => ({ peer: a.peer, acct: a.acct, mute: a.mute })); }
   tellRoom(not) { const s = JSON.stringify({ op: "room", who: this.room(not) }); for (const w of this.ctx.getWebSockets()) if (w !== not && w.deserializeAttachment()?.acct) try { w.send(s); } catch {} }
-  webSocketClose(ws) { const was = ws.deserializeAttachment()?.peer; try { ws.close(); } catch {} if (was) this.tellRoom(ws); }
-  webSocketError(ws) { if (ws.deserializeAttachment()?.peer) this.tellRoom(ws); }
+  gone(ws) { const was = ws.deserializeAttachment(); if (was?.peer) this.tellRoom(ws); if (was?.at) this.tellOn(ws); }
+  webSocketClose(ws) { this.gone(ws); try { ws.close(); } catch {} }
+  webSocketError(ws) { this.gone(ws); }
 
   /* ---- the account's own Claude, Grok or other assistant, through its private link */
   async mcp(req, key) {

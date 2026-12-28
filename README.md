@@ -26,3 +26,8 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 - After you use an account it opens without its password for an hour. Five minutes away takes you back to the droplets. **Lock** ends that at once.
 - When the token expires, the board offers to take a new one.
 - If two browsers edit the same task at once, the latest edit wins. Older versions are in the data repo's history.
+
+## People and music
+
+- A droplet is in full colour while that person has the site open anywhere, gray when not. Click someone else's droplet to nudge them: their page plays a drop.
+- The speaker at the top right has two switches: brown noise (made in the browser, or your own MP3) and a shuffle of MP3s. Songs are stored on the server and only play in browsers that have signed in.

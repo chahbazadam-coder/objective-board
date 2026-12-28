@@ -580,6 +580,7 @@ new ResizeObserver(()=>{if(atHome&&!locked&&ready)drawHome()}).observe($('map'))
 const toMap=()=>{atHome=true;draw();scrollTo(0,0)};$('b-map').onclick=toMap;
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||locked||!$('gate').hidden||e.target.closest?.('.win'))return;
+  const open_=Object.values(wins);if(e.key==='Escape'&&open_.length&&!e.target.closest?.('main,nav,#askform')){open_.sort((p,q)=>(+p.style.zIndex||0)-(+q.style.zIndex||0)).at(-1).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return}
   if(!atHome&&e.key==='Escape'){document.activeElement?.blur();return toMap()} /* also while writing: it is saved as you type */
   if(e.target.closest?.('input,textarea,select'))return;
   if(atHome&&chosen&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();snip(chosen)}

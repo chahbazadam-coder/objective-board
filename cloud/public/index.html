@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Objective board</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex"><script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
@@ -210,7 +210,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .pin{transition:border-color .45s,box-shadow .45s}.pin textarea,.pin header{transition:color .45s,opacity .45s}.pin:not(:focus-within):not(.held){border-color:var(--line);box-shadow:0 3px 12px rgb(0 0 0/.06)}.pin:not(:focus-within):not(.held) textarea{color:color-mix(in srgb,var(--ink) 48%,var(--bg))}.pin:not(:focus-within):not(:hover):not(.held) header{opacity:.45}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
 .jarbox{position:fixed;z-index:3;left:18px;bottom:14px;width:186px;display:grid;justify-items:center;background:var(--bg);border:1.5px solid var(--ink);border-radius:24px;padding:4px 8px 6px;transition:opacity .25s}.gate:not(.shut) .jarbox{display:none}.gate:not(.loop) .jarbox{opacity:0;pointer-events:none;visibility:hidden}.gate.drawing .jarbox{pointer-events:none}
-#sound,#clock{top:10px;right:14px;width:44px;height:44px;z-index:24}#clock{right:56px}#clock svg{width:24px;height:24px}
+#sound,#clock,#night{top:10px;right:14px;width:44px;height:44px;z-index:24}#clock{right:56px}#night{right:98px;position:fixed;background:var(--bg)}#night svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#clock svg{width:24px;height:24px}
 #timer{position:fixed;z-index:25;top:58px;right:34px;min-width:158px;padding:8px;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16);transform-origin:calc(100% - 44px) 0}#timer[hidden],#timeup[hidden]{display:none}#timer button{display:block;width:100%;min-height:42px;padding:0 14px;border-radius:11px;text-align:left;font-weight:500}#timer button:hover,#timer button:focus-visible{background:var(--ink);color:var(--flip);outline:0}#timer b{display:block;padding:8px 14px 6px;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
 #timeup{position:fixed;z-index:46;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:9px 10px 9px 20px;border-radius:30px;background:var(--ink);color:var(--flip);font-weight:500;white-space:nowrap}#timeup button{height:36px;padding:0 16px;border-radius:18px;background:var(--bg);color:var(--ink);font-size:15px}
 #music,#nudge{position:fixed;z-index:25;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16)}#music[hidden],#nudge[hidden],#poked[hidden]{display:none}
@@ -288,7 +288,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools"><button type="button" class="round" id="t-mute" hidden></button><div class="merow"><button type="button" id="minijar" aria-label="Go to the jar" title="Go to the jar" hidden><canvas></canvas></button><button type="button" class="meb" data-me title="Back to the droplets"></button></div></div>
 <button type="button" class="round" id="sound" aria-haspopup="dialog" aria-expanded="false" title="Music"></button>
-<button type="button" class="round" id="clock" aria-haspopup="dialog" aria-expanded="false"></button><div id="timer" role="dialog" aria-label="Timer" hidden></div><div id="timeup" role="alert" hidden></div>
+<button type="button" class="round" id="clock" aria-haspopup="dialog" aria-expanded="false"></button><button type="button" class="round" id="night" aria-pressed="false" aria-label="Night mode"></button><div id="timer" role="dialog" aria-label="Timer" hidden></div><div id="timeup" role="alert" hidden></div>
 <div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" multiple hidden></div>
 <div id="game" role="dialog" aria-label="Game" hidden><div id="gm-box"><div id="gm-top"></div><div id="gm-field"><canvas id="gm-can" tabindex="0" aria-label="The game"></canvas><div id="gm-wait" hidden></div><div id="gm-end" hidden><b></b><p></p><div><button type="button" id="gm-again">Play again</button><button type="button" id="gm-more">Another game</button></div></div></div></div></div>
 <div id="arcade" role="dialog" aria-label="Games in the jar" hidden></div><div id="gameask" class="banner" role="alertdialog" aria-label="Someone wants to play" hidden></div>
@@ -1384,7 +1384,7 @@ function tower(x,y,w,o={}){const h=GY-y,st=o.st||0,sd=o.seed||1;B(x,y,w,h,4.5);c
   B(x,GY-58,w,58,4);for(let xx=x+14;xx<x+w-40;xx+=58){B(xx,GY-46,40,46,2.5);K([[xx-4,GY-50],[xx+44,GY-50],[xx+40,GY-40],[xx,GY-40]])}}
 const mast=(x,y,h)=>{L([[x,y],[x,y-h]],4);L([[x-10,y],[x,y-h*.5],[x+10,y]],2);for(let i=1;i<4;i++)L([[x-9+i*2,y-h*i/4.6],[x+9-i*2,y-h*i/4.6]],2)};
 const car=(x,y,d,t,k)=>AT(x,y+sin(t*2+k)*3,0,d,1,()=>{S(sm([[-46,0],[-44,-12],[-20,-16],[-8,-28],[20,-28],[34,-14],[48,-10],[48,0]],4,true),3.5);K(sm([[-4,-24],[17,-24],[27,-14],[-12,-14]],3,true));L([[-40,-6],[44,-6]],1.6);for(const q of[-26,28])EL(q,3,12,4,2.5);K([[-46,-8],[-62-sin(t*30+k)*6,-5],[-46,-2]])});
-WORLDS.push({name:'Night city',sub:'Up the glass tube, across the sky by car, round the plasma jar, down to the monorail, and back under the streets.',start:[330,1736],gap:11,zap:-9,
+WORLDS.push({name:'Night city',sub:'Up the glass tube, across the sky by car, round the plasma jar, down to the monorail, and back under the streets.',start:[330,1736],gap:11,zap:-9,night:true,
   back(){
     g.fillStyle=INK;g.fillRect(0,0,W,GY);
     ink(()=>{const r=rnd(4);for(let i=0;i<260;i++){const x=r()*W,y=r()*1100,s=r();s>.93?(L([[x-7,y],[x+7,y]],1.6),L([[x,y-7],[x,y+7]],1.6)):O(x,y,.8+s*1.8,0,1)}
@@ -1886,9 +1886,9 @@ class WorldSea{
   constructor(i,accts){this.i=i;this.sc=WORLDS[i];this.K=1;this.t=0;this.drops=[];this.owe=0;FX=[];const n=Math.max(1,accts.length);this.gap=n<=5?this.sc.gap:this.sc.gap*5/n;accts.forEach(a=>this.add(a,true));for(let k=0;k<230*30;k++)this.step(1/30);FX=[];this.baked=''}
   add(a,first){const d=new Actor(this.drops.length,this.sc);d.a=a;d.face=a;d.go=first?this.drops.length*this.gap:this.t;this.drops.push(d);return d}
   step(dt){this.t+=dt;ACT=this.drops;g=null;this.sc.tick?.(dt,this.t);for(const d of this.drops){d.face=d.a;if(d.free)this.roam(d,dt);else d.step(dt,this.t)}}
-  jarHit(x,y){const b=JARBOX[this.i];return x>b[0]-46&&x<b[2]+46&&y>b[1]-70&&y<b[3]+20}
-  get jarRect(){return JARBOX[this.i]}
-  guestsDraw(){const l=this.guests||[],b=JARBOX[this.i],n=l.length;if(!n)return;const w=b[2]-b[0],sp=Math.min(64,(w-60)/n),A=this.ghost??=new Actor(0,this.sc);A.out=false;A.hide=false;
+  jarHit(x,y){const b=this.jarRect;return x>b[0]-46&&x<b[2]+46&&y>b[1]-70&&y<b[3]+20}
+  get jarRect(){return this.sc.jar||JARBOX[this.i]}
+  guestsDraw(){const l=this.guests||[],b=this.jarRect,n=l.length;if(!n)return;const w=b[2]-b[0],sp=Math.min(64,(w-60)/n),A=this.ghost??=new Actor(0,this.sc);A.out=false;A.hide=false;
     l.forEach((q,i)=>{A.face=q.a;A.sm=1.5+Math.min(.45,(q.amp||0)*3);A.big=1;A.sq=sin(this.t*3+i)*.05;A.rot=sin(this.t*1.3+i*2)*.12;A.hop=0;A.x=(b[0]+b[2])/2+(i-(n-1)/2)*sp;A.y=b[4]?b[1]+26+sin(this.t*2+i)*5:lerp(b[1],b[3],n>4&&i%2?.5:.72)+sin(this.t*1.6+i*1.7)*12;A.draw()})}
   grab(d){d.free='hand';d.out=false;d.hide=false;d.z=1;d.name='';d.tx=d.x;d.ty=d.y-R;d.vx=d.vy=0;d.hop=0;d.rot=0}
   release(d){d.free='toss';d.rest=0;const v=Math.hypot(d.vx,d.vy),m=Math.min(1,2600/(v||1));d.vx*=m;d.vy*=m}
@@ -1897,13 +1897,14 @@ class WorldSea{
     d.hop=0;d.z=1;d.hide=false;d.big+=((d.hot?1.3:1)-d.big)*Math.min(1,dt*8);d.sq+=(0-d.sq)*Math.min(1,dt*9);
     if(d.free==='hand'){const ty=d.ty+R;d.vx+=((d.tx-d.x)*320-d.vx*26)*dt;d.vy+=((ty-d.y)*320-d.vy*26)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2400,-.5,.5);return}
     if(d.free==='home'){d.u+=dt;const f=Math.min(1,d.u/d.T);d.x=lerp(d.hx,this.sc.start[0],f);d.y=lerp(d.hy,this.sc.start[1],f)-260*4*f*(1-f);d.rot=f*P2;if(f>=1){d.free=null;d.rot=0;d.i=-1;d.out=false;d.next(this.t)}return}
-    const fl=GROUND[this.i];d.vy+=2600*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2600,-.35,.35);
+    const fl=this.sc.ground??GROUND[this.i];d.vy+=2600*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2600,-.35,.35);
     if(d.y>fl){d.y=fl;if(d.vy>160){d.sq=.3;d.vy*=-.5;d.vx*=.8}else{d.vy=0;d.vx*=Math.pow(.05,dt);d.rest+=dt}}
     if(d.x<R||d.x>W-R){d.x=clamp(d.x,R,W-R);d.vx*=-.6}
     if(d.rest>.6){d.free='home';d.u=0;d.hx=d.x;d.hy=d.y;d.T=clamp(Math.hypot(d.x-this.sc.start[0],d.y-this.sc.start[1])/1500,.7,1.8)}
   }
   bake(ink,bg){const k=clamp(Math.max(screen.width,screen.height)*(devicePixelRatio||1)/W*1.2,.45,1);INK=ink;BG=bg;this.layer=['back','front'].map(n=>{if(!this.sc[n])return null;const c=document.createElement('canvas');c.width=W*k;c.height=H*k;g=c.getContext('2d');g.scale(k,k);g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;this.sc[n]();return c});this.baked=ink+bg}
   draw(g_,ink,bg){
+    if(this.sc.night&&parseInt((bg.match(/\d+/)||[255])[0])<128)[ink,bg]=[bg,ink]; /* a world that is already night keeps its black sky in night mode */
     if(this.baked!==ink+bg)this.bake(ink,bg);g=g_;INK=ink;BG=bg;ACT=this.drops;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;g.imageSmoothingQuality='high';
     if(this.layer[0])g.drawImage(this.layer[0],0,0,W,H);this.sc.draw(this.t);drawActors(0);this.guestsDraw();if(this.layer[1])g.drawImage(this.layer[1],0,0,W,H);this.sc.over?.(this.t);drawActors(1);g.globalAlpha=1;
   }
@@ -2836,6 +2837,13 @@ addEventListener('pointerdown',e=>{if(!e.target.closest?.('#timer,#clock'))timer
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('timer').hidden){e.stopImmediatePropagation();e.preventDefault();timerClose()}},true);
 addEventListener('storage',e=>{if(e.key!=='timer')return;try{clock=JSON.parse(e.newValue)}catch{clock=null}clockGo()});
 setInterval(()=>{if(clock&&!document.hidden){if(leftOf()<=0)clockRing();else clockDraw()}},1000);clockGo();
+
+/* ---- night: one button turns the page from paper to ink and back, and remembers which */
+{const N=$('night'),root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');let th=null;try{th=localStorage.getItem('theme')}catch{}
+  const dark=()=>th?th==='dark':sys.matches;
+  const show=()=>{if(th)root.dataset.theme=th;else delete root.dataset.theme;N.setAttribute('aria-pressed',dark());N.title=dark()?'Night mode is on. Back to day':'Night mode';N.innerHTML=dark()?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>'};
+  N.onclick=()=>{th=dark()?'light':'dark';if((th==='dark')===sys.matches)th=null;try{th?localStorage.setItem('theme',th):localStorage.removeItem('theme')}catch{}show();seaKey='';sail()};
+  sys.addEventListener('change',show);show()}
 
 /* ---------- start ---------- */
 (async()=>{

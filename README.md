@@ -23,6 +23,6 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 - Each account has its own tasks, password, logo and, if you like, its own AI key. The admin password opens every account.
 - Everyone on one board shares its data repo, so this keeps accounts apart on screen but is not a wall between people who don't trust each other. For that, connect a separate data repo.
 - The token, AI keys and offline copies are encrypted in the browser. Short passwords are allowed, but weak.
-- After you use an account, a refresh lets you back in for five minutes. **Lock** ends that at once.
+- After you use an account it opens without its password for an hour. Five minutes away takes you back to the droplets. **Lock** ends that at once.
 - When the token expires, the board offers to take a new one.
 - If two browsers edit the same task at once, the latest edit wins. Older versions are in the data repo's history.

@@ -6,7 +6,7 @@ const hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", 
 const rand = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
-const MIN = 60e3, STAY = 5 * MIN + 20e3, MAX_ACCOUNTS = 12, KEY = /^(tasks|ai|asks)\/[\w.-]{1,80}$/;
+const MIN = 60e3, STAY = 60 * MIN + 20e3, MAX_ACCOUNTS = 12, KEY = /^(tasks|ai|asks)\/[\w.-]{1,80}$/;
 class Bad extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 
 export class Board extends DurableObject {

@@ -85,9 +85,9 @@ export class Board extends DurableObject {
     const { acct } = await this.who(b.token); if (this.one("SELECT COUNT(*) c FROM acct").c < 2) throw new Bad("This is the only account.");
     for (const t of ["item", "sess"]) this.q(`DELETE FROM ${t} WHERE acct=?`, acct); this.q("DELETE FROM acct WHERE id=?", acct); this.tellAll();
   }
-  /* only the account that set the board up may set the password that opens everything */
+  /* only the oldest account may set the password that opens everything */
   async api_admin(b, ip) {
-    const { acct } = await this.who(b.token); if (acct !== "main") throw new Bad("Only the first account can set this.", 403);
+    const { acct } = await this.who(b.token); if (acct !== this.one("SELECT id FROM acct ORDER BY made LIMIT 1").id) throw new Bad("Only the oldest account can set this.", 403);
     this.gateCheck("in:" + ip, 10); const now = this.meta("admin");
     if (now && (await hex("admin:" + str(b.old, 100))) !== now.hash) { this.gateMiss("in:" + ip, MIN); throw new Bad("That’s not the current admin password.", 403); }
     this.setMeta("admin", { salt: str(b.salt, 60), hash: await hex("admin:" + str(b.h, 100)) }); this.tellAll();

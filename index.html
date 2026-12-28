@@ -53,7 +53,7 @@ details button{min-height:38px;padding:0 8px;font-size:14px}details button:hover
 <section aria-labelledby="h-l"><h2 id="h-l">Large</h2><div id="list-l"></div><form data-size="l"><input id="add-l" placeholder="+ Add large" aria-label="Add a large task" autocomplete="off" enterkeyhint="done"></form></section>
 <section aria-labelledby="h-m"><h2 id="h-m">Medium</h2><div id="list-m"></div><form data-size="m"><input id="add-m" placeholder="+ Add medium" aria-label="Add a medium task" autocomplete="off" enterkeyhint="done"></form></section>
 <div id="old" style="margin-top:auto"></div>
-<div class="lockrow"><button type="button" class="meb" data-me title="Switch account"></button><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button><button type="button" id="b-move">Move to the new site</button></div>
+<div class="lockrow"><button type="button" class="meb" data-me title="Back to the droplets"></button><button type="button" id="b-lock">Lock</button><button type="button" id="b-pass">Edit account</button><button type="button" id="b-admin">Admin password</button><button type="button" id="b-ai">AI</button><button type="button" id="b-move">Move to the new site</button></div>
 </nav>
 <style>
 .home{display:none;min-height:100%;padding:16px max(20px,2vw) 56px}
@@ -139,7 +139,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 @media(max-width:600px){.sug{flex-wrap:wrap;gap:0 16px}.sug p{flex:1 1 calc(100% - 50px);order:-2}.sug .x{order:-1}.map .node{font-size:15px;padding:10px 12px}.map .l .node{font-size:17px;padding:13px 14px}.why{text-align:left}.app{display:block}nav{border:0;border-bottom:1px solid var(--ink);padding:16px 8px}.pad{grid-template-columns:minmax(0,1fr);grid-template-areas:"small" "head" "note";grid-template-rows:auto;gap:20px 0}.small,.small.low{align-self:auto;height:auto;border:0;padding:0}.small .cap button{display:none}}
 </style>
 <div class="home" id="home">
-<header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1><button type="button" class="meb" data-me title="Switch account"></button></header>
+<header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1><button type="button" class="meb" data-me title="Back to the droplets"></button></header>
 <div class="map" id="map"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
 <p class="why" id="why" role="status"></p>
 <div class="below">
@@ -256,7 +256,6 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools">
-<button type="button" class="round" id="t-house" aria-label="Back to the droplets" title="Back to the droplets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
 </div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
@@ -745,7 +744,7 @@ function preview(jump){
 }
 $('g-shapes').onchange=e=>{look.shape=+e.target.value;preview()};
 $('g-inks').onchange=e=>{look.dark=e.target.value==='k';preview()};
-function badge(){document.querySelectorAll('[data-me]').forEach(b=>{b.innerHTML=locked?'':logo(accts[pid])+`<span>${esc(nameOf(pid))}</span>`;b.setAttribute('aria-label','Switch account, now '+nameOf(pid))})}
+function badge(){document.querySelectorAll('[data-me]').forEach(b=>{b.innerHTML=locked?'':logo(accts[pid])+`<span>${esc(nameOf(pid))}</span>`;b.setAttribute('aria-label',nameOf(pid)+', back to the droplets')})}
 function face(){
   const w=$('g-who');w.innerHTML=logo(accts[at])+'<i><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"></path></svg></i>';
   w.setAttribute('aria-label','Choose an account, now '+nameOf(at));if(mode==='enter')$('g-title').textContent=nameOf(at);
@@ -1090,9 +1089,9 @@ async function board(id,x,y,size){
   if(mode!=='loop'||at!==id)return;gate('enter');if(calm.matches)return;
   const q=$('g-who').getBoundingClientRect();$('g-who').animate([{transform:`translate(${x-q.left-q.width/2}px,${y-q.top-q.height/2}px) scale(${size/q.width})`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.25,1.2,.4,1)'});
 }
-/* ---------- the house, and the pen and notes on the opening screen (shared by everyone who opens it here) ---------- */
-/* back to the droplets; double clicking yours lets you straight back in for five minutes */
-$('t-house').onclick=()=>{flush();hush();used=Date.now();grant(pid);at=pid;gate('loop')};
+/* ---------- your name, and the pen and notes on the opening screen (shared by everyone who opens it here) ---------- */
+/* your name takes you back to the droplets; double clicking yours lets you straight back in for five minutes */
+document.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>{flush();hush();used=Date.now();grant(pid);at=pid;gate('loop')}});
 let lines_=[], seaPins=[], drawing=null, wipeKey='', seaSave=0;
 const unit=()=>Math.min(innerWidth/1600,innerHeight/940);
 const shape_=p=>{const u=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([innerWidth/2+p[i]*u,innerHeight/2+p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};

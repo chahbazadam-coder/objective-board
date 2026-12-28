@@ -140,7 +140,6 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 </style>
 <div class="home" id="home">
 <header><button type="button" class="menu" id="b-list" aria-label="Open the list" title="Open the list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 5h16M3 11h16M3 17h16"></path></svg></button><h1>Objectives</h1><button type="button" class="meb" data-me title="Switch account"></button></header>
-<svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div class="pins" id="pins-home"></div>
 <div class="map" id="map"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
 <p class="why" id="why" role="status"></p>
 <div class="below">
@@ -187,7 +186,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .gate p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}.gate p:empty{display:none}
 .gate p[role=alert]{color:var(--ink);font-weight:600}
 #sea{position:fixed;inset:0;width:100%;height:100%;background:var(--bg);transition:filter .45s cubic-bezier(.2,.8,.2,1)}
-.gate:not(.loop) #sea{filter:blur(11px)}.gate:not(.shut) :is(#sea,#tag,.shore,#sea-add,#sea-note,#pins-sea){display:none}.gate:not(.loop) :is(#tag,.shore,#sea-add,#sea-note,#pins-sea){opacity:0;pointer-events:none;visibility:hidden}
+.gate:not(.loop) #sea{filter:blur(11px)}.gate:not(.shut) :is(#sea,#tag,.shore,#gate>.round,.gate>.round,#pins-sea,#paper,#sheet){display:none!important}.gate:not(.loop) :is(#tag,.shore,.gate>.round,#pins-sea,#paper,#sheet){opacity:0;pointer-events:none;visibility:hidden}
 .gate.shut{background:none}.gate form,.pick{position:relative;z-index:1}.pick{position:fixed;z-index:21}.gate.loop form{display:none}
 #sea.over{cursor:pointer}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:4px 12px;border-radius:10px;background:var(--ink);color:var(--flip);font-size:14px;font-weight:500;opacity:0;transition:opacity .15s;white-space:nowrap}
@@ -195,14 +194,12 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:12px;pointer-events:auto}.mini button{display:grid;justify-items:center;gap:6px;width:84px;font-size:14px;font-weight:500;padding:4px 0;overflow-wrap:anywhere}.mini .ava{width:56px;height:56px}
 @media(min-width:761px){.mini:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .round{position:fixed;z-index:3;right:18px;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}.round svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}.round:hover svg{transform:scale(1.18)}
-#sea-add{bottom:max(18px,env(safe-area-inset-bottom))}#sea-note{bottom:76px}
-/* tools that stay put on the board */
-.tools{position:fixed;z-index:4;right:18px;bottom:max(18px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px}.tools .round{position:static;box-shadow:0 2px 10px rgb(0 0 0/.1);border:1px solid var(--line)}.tools .round:hover{border-color:var(--ink)}.tools .round[aria-pressed=true]{background:var(--ink);color:var(--flip)}
-.tools #t-house{margin-top:10px;border-color:var(--ink)}body:not(.athome) .tools .homeonly{display:none}body.locked .tools{display:none}
-@media(max-width:860px){.athome .tools{bottom:112px}}
-.home{position:relative}
-#paper{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}#paper path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.home.drawing #sheet{display:block}#sheet{display:none;position:absolute;inset:0;z-index:3;cursor:crosshair;touch-action:none}
+#sea-add{bottom:max(18px,env(safe-area-inset-bottom))}#sea-note{bottom:74px}#sea-wipe{bottom:130px}#sea-pen{bottom:186px}#sea-pen[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+/* the house stays put wherever you scroll */
+.tools{position:fixed;z-index:4;right:18px;bottom:max(18px,env(safe-area-inset-bottom))}.tools .round{position:static;background:none}body.locked .tools{display:none}
+@media(max-width:860px){.athome .tools{bottom:104px;right:8px}}
+#paper{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#paper path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#sheet{display:none;position:fixed;inset:0;z-index:2;cursor:crosshair;touch-action:none}.gate.drawing #sheet{display:block}
 .pins{position:absolute;inset:0;pointer-events:none;z-index:3}#pins-sea{position:fixed;transition:opacity .25s}
 .pin{position:absolute;width:230px;pointer-events:auto;background:var(--bg);border:1px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.14);overflow:hidden}
 .pin header{display:flex;justify-content:flex-end;height:30px;cursor:grab;touch-action:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}.pin.held{box-shadow:0 18px 44px rgb(0 0 0/.24)}.pin.held header{cursor:grabbing}
@@ -239,7 +236,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div><p>Double click your droplet</p></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div><p>Double click your droplet</p></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -257,9 +254,6 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
 <div class="tools" id="tools">
-<button type="button" class="round homeonly" id="t-pen" aria-pressed="false" aria-label="Draw" title="Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button>
-<button type="button" class="round homeonly" id="t-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-<button type="button" class="round homeonly" id="t-note" aria-label="Pin a note" title="Pin a note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button>
 <button type="button" class="round" id="t-house" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
 </div>
 <div id="wins"></div>
@@ -428,7 +422,7 @@ function drawHome(){
   const Q=(ai.suggestions||[]).filter(x=>!gone.includes(x.id)&&(x.tasks||[]).every(alive)), few=allSugs?Q:Q.slice(0,3);
   fill('sugs',Q.length?`<h2>Claude suggests</h2>${few.map(x=>`<div class="sug"><p>${esc(x.text)}</p>${x.steps?`<button type="button" data-add="${esc(x.id)}">Add ${x.steps.length===1?'subtask':x.steps.length+' subtasks'}</button>`:x.tasks?.[0]?`<button type="button" data-go="${esc(x.tasks[0])}">Open</button>`:''}<button type="button" class="x" data-nah="${esc(x.id)}" aria-label="Dismiss this suggestion">×</button></div>`).join('')}${Q.length>few.length?`<button type="button" class="more" data-more="1">${Q.length-few.length} more</button>`:''}`:'');
   fill('asks',asks.filter(q=>q.id!==talking).map(q=>`<div class="askrow"><p>${esc(q.text)}<small>${q.reply?esc(q.by||'Claude')+': '+esc(q.reply):q.id===asking?'Thinking':'Saved. Claude hasn’t read this yet.'}</small></p><button type="button" class="x" data-unask="${esc(q.id)}" aria-label="Remove">×</button></div>`).join(''));
-  paint();talk();boxLabel();lift();
+  talk();boxLabel();lift();
   const at=ai.readAt?new Date(ai.readAt):null, fresh=at?list.filter(t=>(t.order||0)>at.getTime()).length:0;
   $('readat').textContent=at?'Claude last read this board '+at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(fresh?`. ${fresh} ${fresh===1?'task is':'tasks are'} new since then.`:'.'):'';
 }
@@ -918,13 +912,23 @@ class Loop{
   fun(s,u){const a=Math.PI+2*Math.PI*s.turns*Math.pow(u,1.35)*s.spin,r=s.R*Math.pow(1-u,.72)+4;return[s.x+r*Math.cos(a),s.y+s.h*Math.pow(u,1.5)+r*.3*Math.sin(a)-R0*.7]}
   in_funnel(s,d){this.hit(d,d.vx*.5,d.vy*.5);[d.x,d.y]=this.fun(s,0)}
   go_funnel(s,d,dt){const u=Math.min(1,d.t/s.T),[x,y]=this.fun(s,u);d.vx=(x-d.x+d.ox)/dt;d.vy=(y-d.y+d.oy)/dt;d.x=x;d.y=y;d.tilt=clamp(d.vx/1500,-.3,.3);if(u>=1){if(this.clear(s.k,d)){d.vx=0;d.vy=200;d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}}}
+  /* ---- in your hand, thrown, and hopping back to the start of the loop */
+  grab(d){for(const s of this.S){if(s.load){const i=s.load.indexOf(d);if(i>=0)s.load[i]=null}if(s.who===d){s.who=null;s.go=2;s.rest_t=0}}d.k=null;d.free='hand';d.tx=d.x;d.ty=d.y;d.hx=d.hy=0;d.ox=d.oy=0;d.b=-1}
+  release(d){d.free='toss';d.rest=0;const v=Math.hypot(d.vx,d.vy),m=Math.min(1,1900/(v||1));d.vx*=m;d.vy*=m}
+  roam(d,dt){
+    if(d.free==='hand'){d.vx+=((d.tx-d.x)*320-d.vx*26)*dt;d.vy+=((d.ty-d.y)*320-d.vy*26)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.tilt=clamp(d.vx/1800,-.5,.5);return}
+    d.vy+=GR*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.tilt=clamp(d.vx/2400,-.35,.35);const f=850-R0;
+    if(d.y>f){d.y=f;if(d.vy>90){this.hit(d,0,d.vy);d.vy*=-.52;d.vx*=.8}else{d.vy=0;d.vx*=Math.pow(.05,dt);d.rest+=dt}}
+    if(d.x<R0||d.x>1600-R0){d.x=clamp(d.x,R0,1600-R0);this.hit(d,d.vx,0);d.vx*=-.6}
+    if(d.rest>.7){const c=this.S[0],p=c.C?c.C[0]:c.from||(c.wait||[c.to??c.x,c.y]);d.free='home';d.t=0;const F={to:[p[0],p[1]-6],apex:Math.min(d.y,p[1])-190};this.in_fly(F,d);d.F=F}
+  }
   /* ---- everything moves */
   step(dt){
     this.t+=dt;for(const s of this.S)this['run_'+s.type]?.(s,dt);
     for(const d of this.drops){
-      d.t+=dt;const s=this.S[d.k];this['go_'+s.type](s,d,dt);if(d.k===s.k){const f=Math.exp(-dt*11);d.ox*=f;d.oy*=f;d.x+=d.ox;d.y+=d.oy}
+      d.t+=dt;let s=this.S[d.k];if(d.free){s={type:'free'};if(d.free==='home'){const t=Math.min(d.t,d.T);d.x=d.fx+d.gx*t;d.y=d.fy+d.gy*t+GR*t*t/2;d.vx=d.gx;d.vy=d.gy+GR*t;if(d.t>=d.T){d.free=null;d.k=this.S.length-1;d.ox=d.oy=0;this.put(d,this.S.length)}}else this.roam(d,dt)}else this['go_'+s.type](s,d,dt);if(!d.free&&s.type!=='free'&&d.k===s.k){const f=Math.exp(-dt*11);d.ox*=f;d.oy*=f;d.x+=d.ox;d.y+=d.oy}
       /* jelly: stretch along the way it speeds up, squash when it stops */
-      const vx=(d.x-d.lx)/dt,vy=(d.y-d.ly)/dt,ax=vx-d.lvx,ay=vy-d.lvy;d.lx=d.x;d.ly=d.y;d.lvx=vx;d.lvy=vy;const v=Math.hypot(vx,vy),a2=2*Math.atan2(vy,vx),st=d.k!=null&&s.type==='fly'?clamp(v/5200,0,.2):clamp(v/11000,0,.07);
+      const vx=(d.x-d.lx)/dt,vy=(d.y-d.ly)/dt,ax=vx-d.lvx,ay=vy-d.lvy;d.lx=d.x;d.ly=d.y;d.lvx=vx;d.lvy=vy;const v=Math.hypot(vx,vy),a2=2*Math.atan2(vy,vx),st=s.type==='fly'||s.type==='free'?clamp(v/5200,0,.2):clamp(v/11000,0,.07);
       const tx=st*Math.cos(a2),ty=st*Math.sin(a2),kk=230,cc=6.5,aa=clamp(Math.hypot(ax,ay)/900,0,.5);if(aa>.12){const q=2*Math.atan2(ay,ax);d.dq[0]-=Math.cos(q)*aa*.8;d.dq[1]-=Math.sin(q)*aa*.8}
       for(let i=0;i<2;i++){d.dq[i]+=((i?ty:tx)-d.q[i])*kk*dt-d.dq[i]*cc*dt;d.q[i]=clamp(d.q[i]+d.dq[i]*dt,-.23,.23);d.dh[i]+=-d.h[i]*420*dt-d.dh[i]*6*dt;d.h[i]=clamp(d.h[i]+d.dh[i]*dt,-.12,.12)}
       d.rot+=((d.tilt||0)-d.rot)*Math.min(1,dt*8);d.big+=((d.hot?1.22:1)-d.big)*Math.min(1,dt*12);
@@ -1042,7 +1046,7 @@ let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000
 /* the same shuffled order everywhere: all ten show before any comes back */
 function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
 function sail(){
-  if(!locked)return;
+  if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
   const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), k=turn()+JSON.stringify(l);
   if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');$('shore').querySelector('p').hidden=!l.length;const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
   if(!sailing){seaAt=performance.now();sailing=requestAnimationFrame(row_)}
@@ -1058,10 +1062,14 @@ function row_(t){
 }
 setInterval(()=>{if(locked)sail()},30000);
 function dropAt(e){if(!sea)return null;const f=seaFit(),x=(e.clientX*f.k-f.dx)/f.z,y=(e.clientY*f.k-f.dy)/f.z;let b=null,m=Math.max(R0*1.5,26*f.k/f.z);for(const d of sea.drops){const q=Math.hypot(d.x-x,d.y-y);if(q<m){m=q;b=d}}return b}
-$('sea').onpointermove=e=>{if(mode!=='loop')return;const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
+let carry=null;
+const seaAtXY=e=>{const f=seaFit();return[(e.clientX*f.k-f.dx)/f.z,(e.clientY*f.k-f.dy)/f.z]};
+$('sea').onpointerdown=e=>{if(mode!=='loop'||e.button)return;const d=dropAt(e);if(d){const[x,y]=seaAtXY(e);carry={d,x0:x,y0:y,on:false};$('sea').setPointerCapture(e.pointerId)}};
+$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
+$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
 $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 /* the droplet is moving, so a double click is two clicks on the same droplet */
-$('sea').onclick=e=>{if(mode!=='loop')return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
+$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
 $('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
 $('sea-add').onclick=()=>gate('add');
 async function board(id,x,y,size){
@@ -1070,54 +1078,51 @@ async function board(id,x,y,size){
   if(mode!=='loop'||at!==id)return;gate('enter');if(calm.matches)return;
   const q=$('g-who').getBoundingClientRect();$('g-who').animate([{transform:`translate(${x-q.left-q.width/2}px,${y-q.top-q.height/2}px) scale(${size/q.width})`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.25,1.2,.4,1)'});
 }
-/* ---------- house, pen and pinned notes ---------- */
+/* ---------- the house, and the pen and notes on the opening screen (shared by everyone who opens it here) ---------- */
 $('t-house').onclick=()=>{if(!atHome){atHome=true;draw()}scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
-let lines_=[], pinned=[], seaPins=[], drawing=null, wipeKey='', saveInk=0, savePins={};
-const unit=()=>{const w=$('home').clientWidth;return{w,u:Math.min(1180,w-40)/1000}};
-const shape_=p=>{const{w,u}=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([w/2+p[i]*u,p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};
-function paint(){const k=JSON.stringify([unit().w,lines_]);if(k!==wipeKey){wipeKey=k;$('paper').innerHTML=lines_.map(p=>`<path d="${shape_(p)}"></path>`).join('')}$('t-wipe').hidden=!lines_.length;pinsDraw('home')}
-function penOn(v){$('home').classList.toggle('drawing',v);$('t-pen').setAttribute('aria-pressed',v)}
-$('t-pen').onclick=()=>penOn(!$('home').classList.contains('drawing'));
+let lines_=[], seaPins=[], drawing=null, wipeKey='', seaSave=0;
+const unit=()=>Math.min(innerWidth/1600,innerHeight/940);
+const shape_=p=>{const u=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([innerWidth/2+p[i]*u,innerHeight/2+p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};
+function paint(){const k=JSON.stringify([innerWidth,innerHeight,lines_]);if(k!==wipeKey){wipeKey=k;$('paper').innerHTML=lines_.map(p=>`<path d="${shape_(p)}"></path>`).join('')}$('sea-wipe').hidden=!lines_.length;pinsDraw()}
+addEventListener('resize',paint);
+const penOn=v=>{$('gate').classList.toggle('drawing',v);$('sea-pen').setAttribute('aria-pressed',v)};
+$('sea-pen').onclick=()=>penOn(!$('gate').classList.contains('drawing'));
 addEventListener('keydown',e=>{if(e.key==='Escape')penOn(false)});
-const keepInk=()=>{clearTimeout(saveInk);saveInk=0;const o={lines:lines_.map(p=>p.join(' '))};saveAi('ink',o)};
+/* what is stored: {pins, lines} */
+const seaNow=()=>({pins:seaPins,lines:lines_.map(p=>p.join(' '))});
+function seaTake(o){if(seaSave||drawing)return;seaPins=(o?.pins||[]).map(n=>({...n}));lines_=(o?.lines||[]).map(l=>l.split(' ').map(Number));paint()}
+function seaKeep(ms=0){clearTimeout(seaSave);seaSave=setTimeout(()=>{seaSave=0;putSea(seaNow())},ms)}
 {
-  const S=$('sheet'), at=e=>{const r=$('home').getBoundingClientRect(),{w,u}=unit();return[Math.round((e.clientX-r.left-w/2)/u*10)/10,Math.round((e.clientY-r.top)/u*10)/10]};
+  const S=$('sheet'), at=e=>{const u=unit();return[Math.round((e.clientX-innerWidth/2)/u),Math.round((e.clientY-innerHeight/2)/u)]};
   S.onpointerdown=e=>{if(e.button)return;e.preventDefault();S.setPointerCapture(e.pointerId);drawing={p:at(e),el:$('paper').appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'))};drawing.el.setAttribute('d',shape_(drawing.p))};
-  S.onpointermove=e=>{if(!drawing)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[x,y]=at(q),n=drawing.p.length;if(Math.hypot(x-drawing.p[n-2],y-drawing.p[n-1])>=2.5)drawing.p.push(x,y)}drawing.el.setAttribute('d',shape_(drawing.p))};
-  S.onpointerup=S.onpointercancel=()=>{if(!drawing)return;lines_=[...lines_,drawing.p];drawing=null;
-    let n=lines_.reduce((c,p)=>c+p.length,0);if(n>50000){while(n>50000){n-=lines_[0].length;lines_=lines_.slice(1)}toast('The page is full, so the oldest lines were cleared.','OK',()=>{})}
-    $('t-wipe').hidden=false;clearTimeout(saveInk);saveInk=setTimeout(keepInk,900)};
+  S.onpointermove=e=>{if(!drawing)return;const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e]){const[x,y]=at(q),n=drawing.p.length;if(Math.hypot(x-drawing.p[n-2],y-drawing.p[n-1])>=4)drawing.p.push(x,y)}drawing.el.setAttribute('d',shape_(drawing.p))};
+  S.onpointerup=S.onpointercancel=()=>{if(!drawing)return;lines_=[...lines_,drawing.p];drawing=null;let n=lines_.reduce((c,p)=>c+p.length,0);while(n>40000){n-=lines_[0].length;lines_=lines_.slice(1)}$('sea-wipe').hidden=false;seaKeep(900)};
 }
-$('t-wipe').onclick=()=>{const was=lines_;lines_=[];paint();keepInk();toast('Drawing cleared.','Undo',()=>{lines_=was;paint();keepInk()})};
-/* notes: yours on the home page, and shared ones on the opening screen */
-const listOf=k=>k==='home'?pinned:seaPins, setList=(k,l)=>{if(k==='home')pinned=l;else seaPins=l};
-function pinSave(k,soon){clearTimeout(savePins[k]);const go=()=>{savePins[k]=0;const l=listOf(k);k==='home'?saveAi('pins',{list:l}):putSea(l)};if(soon)savePins[k]=setTimeout(go,700);else go()}
-function pinsDraw(k){
-  const box=$('pins-'+k), l=listOf(k), W=k==='home'?$('home').clientWidth:innerWidth, have=Object.fromEntries([...box.children].map(e=>[e.dataset.pin,e]));
-  for(const id in have)if(!l.some(n=>n.id===id)&&!have[id].going)have[id].remove();
-  for(const n of l){
+$('sea-wipe').onclick=()=>{lines_=[];paint();seaKeep()};
+function pinsDraw(){
+  const box=$('pins-sea'), W=innerWidth, H=innerHeight, have=Object.fromEntries([...box.children].map(e=>[e.dataset.pin,e]));
+  for(const id in have)if(!seaPins.some(n=>n.id===id)&&!have[id].going)have[id].remove();
+  for(const n of seaPins){
     let e=have[n.id];
-    if(!e){e=document.createElement('section');e.className='pin';e.dataset.pin=n.id;e.setAttribute('aria-label','Note');e.innerHTML='<header><button type="button" aria-label="Remove note">×</button></header><textarea aria-label="Note" placeholder="Write a note"></textarea>';box.append(e);pinWire(k,e,n.id);if(n.fresh){play(e,[{opacity:0,transform:'scale(.7) translateY(20px)'},{opacity:1,transform:'none'}],320);delete n.fresh;setTimeout(()=>e.querySelector('textarea').focus())}}
-    if(!e.classList.contains('held')){e.style.left=Math.max(8,Math.min(W-238,W/2+n.x))+'px';e.style.top=Math.max(k==='home'?64:8,k==='home'?n.y:Math.min(innerHeight-150,n.y*innerHeight))+'px'}
+    if(!e){e=document.createElement('section');e.className='pin';e.dataset.pin=n.id;e.setAttribute('aria-label','Note');e.innerHTML='<header><button type="button" aria-label="Remove note">×</button></header><textarea aria-label="Note" placeholder="Write a note"></textarea>';box.append(e);pinWire(e,n.id);if(n.fresh){play(e,[{opacity:0,transform:'scale(.7) translateY(20px)'},{opacity:1,transform:'none'}],320);delete n.fresh;setTimeout(()=>e.querySelector('textarea').focus())}}
+    if(!e.classList.contains('held')){e.style.left=Math.max(8,Math.min(W-238,W/2+n.x*W))+'px';e.style.top=Math.max(8,Math.min(H-150,n.y*H))+'px'}
     const T=e.querySelector('textarea');if(document.activeElement!==T)same(T,n.text);if(!CSS.supports('field-sizing','content'))grow(T);
   }
 }
-function pinWire(k,e,id){
-  const edit=(c,soon)=>{setList(k,listOf(k).map(n=>n.id===id?{...n,...c}:n));pinSave(k,soon)}, h=e.querySelector('header');let g=null;
-  e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},true);if(!CSS.supports('field-sizing','content'))grow(x.target)};
-  e.querySelector('button').onclick=()=>{const was=listOf(k);e.going=true;setList(k,was.filter(n=>n.id!==id));pinSave(k);play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove());if(k==='home')toast('Note removed.','Undo',()=>{setList(k,was);pinSave(k);pinsDraw(k)})};
+function pinWire(e,id){
+  const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaKeep(ms)}, h=e.querySelector('header');let g=null;
+  e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},700);if(!CSS.supports('field-sizing','content'))grow(x.target)};
+  e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);seaKeep();play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
   h.onpointerdown=x=>{if(x.target.closest('button'))return;x.preventDefault();g=[x.clientX-e.offsetLeft,x.clientY-e.offsetTop];h.setPointerCapture(x.pointerId);e.classList.add('held');e.parentNode.append(e)};
-  h.onpointermove=x=>{if(!g)return;const W=e.parentNode.clientWidth;e.style.left=Math.max(8,Math.min(W-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(e.parentNode.clientHeight-60,x.clientY-g[1]))+'px'};
-  h.onpointerup=h.onpointercancel=()=>{if(!g)return;g=null;e.classList.remove('held');const W=e.parentNode.clientWidth;edit({x:Math.round(e.offsetLeft-W/2),y:k==='home'?e.offsetTop:+(e.offsetTop/innerHeight).toFixed(4)})};
+  h.onpointermove=x=>{if(!g)return;e.style.left=Math.max(8,Math.min(innerWidth-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(innerHeight-60,x.clientY-g[1]))+'px'};
+  h.onpointerup=h.onpointercancel=()=>{if(!g)return;g=null;e.classList.remove('held');edit({x:+((e.offsetLeft-innerWidth/2)/innerWidth).toFixed(4),y:+(e.offsetTop/innerHeight).toFixed(4)},0)};
 }
-const newPin=k=>{const l=listOf(k), j=(l.length%5)*26;if(l.length>=30)return;setList(k,[...l,{id:uid(),text:'',x:(k==='home'?Math.min(120,innerWidth/2-250):-115)+j,y:k==='home'?scrollY+110+j:.12+j/900,fresh:1}]);pinsDraw(k);pinSave(k,true)};
-$('t-note').onclick=()=>newPin('home');$('sea-note').onclick=()=>newPin('sea');
+$('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];pinsDraw();seaKeep(700)};
 /* put one account away before opening another */
 function leave(){
-  if(saveInk)keepInk();if(savePins.home)pinSave('home');
   flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
   for(const w of Object.values(wins))w.remove();back=null;for(const o of[wins,hold,wait,touched])for(const k in o)delete o[k];
-  brain=null;if(saveInk)keepInk();if(savePins.home)pinSave('home');penOn(false);lines_=[];pinned=[];wipeKey='';$('paper').innerHTML=$('pins-home').innerHTML='';asking=talking=null;$('talk').hidden=true;tasks={};sel=null;ready=false;col=null;last=null;note='Loading your tasks';atHome=true;ai={links:[],suggestions:[]};gone=[];asks=[];mine=[];cutOff=[];layout={};allSugs=false;chosen=tying=null;$('step').value='';for(const k of SIZES)$('add-'+k).value='';clearHome();
+  brain=null;asking=talking=null;$('talk').hidden=true;tasks={};sel=null;ready=false;col=null;last=null;note='Loading your tasks';atHome=true;ai={links:[],suggestions:[]};gone=[];asks=[];mine=[];cutOff=[];layout={};allSugs=false;chosen=tying=null;$('step').value='';for(const k of SIZES)$('add-'+k).value='';clearHome();
 }
 function unlock(){
   if(at!==pid||!col){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
@@ -1176,7 +1181,7 @@ $('b-admin').onclick=()=>{flush();gate('admin')};
 $('g-drop').onclick=async()=>{
   if(mode==='ai'){await saveCable(null);at=pid;return unlock()}
   if(!sure){sure=true;$('g-drop').textContent='Press again to delete it and all its tasks';return}
-  const id=pid, l=[...Object.keys(tasks).map(k=>col.doc(k)),...asks.map(q=>dbc('asks').doc(q.id)),...['map','gone','strings','layout','brain','ink','pins'].map(k=>dbc('ai').doc(k))];
+  const id=pid, l=[...Object.keys(tasks).map(k=>col.doc(k)),...asks.map(q=>dbc('asks').doc(q.id)),...['map','gone','strings','layout','brain'].map(k=>dbc('ai').doc(k))];
   $('g-drop').disabled=true;
   try{for(const d of l)await d.delete();await dropAcct(id);revoke(id);fresh[id]=Date.now();const x={...accts};delete x[id];accts=x;tasks={};leave();pid=at=ids()[0]||'main';try{localStorage.setItem('acct',at)}catch{}gate('loop')}
   catch{$('g-err').textContent='That didn’t work. Try again.'}
@@ -1192,8 +1197,6 @@ function load(){
     if(!mineNow('gone'))gone=[...(d.gone?.ids||[])];
     if(!mineNow('strings')){mine=[...(d.strings?.mine||[])];cutOff=[...(d.strings?.cut||[])]}
     if(!mineNow('layout'))layout={...d.layout};
-    if(!mineNow('ink')&&!drawing&&!saveInk)lines_=(d.ink?.lines||[]).map(l=>l.split(' ').map(Number));
-    if(!mineNow('pins')&&!savePins.home)pinned=[...(d.pins?.list||[])];
     draw();
   });
   on(db.collection('asks'),s=>{const miss=Object.fromEntries(asks.map(a=>[a.id,a]));asks=s.docs.map(x=>({...x.data(),id:x.id})).map(a=>miss[a.id]?.miss&&!a.reply?{...a,miss:miss[a.id].miss}:miss[a.id]?.reply&&!a.reply?miss[a.id]:a).sort((a,b)=>b.at-a.at);draw()});
@@ -1213,7 +1216,7 @@ const api=async(p,b)=>{let q;try{q=await fetch('/api/'+p,b?{method:'POST',header
 async function slow(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un64(salt),iterations:600000},k,256)))}
 const keys={};let oldAdmin='';
 const box=()=>{try{return JSON.parse(localStorage.getItem('stay'))||{}}catch{return{}}}, putBox=o=>{try{localStorage.setItem('stay',JSON.stringify(o))}catch{}};
-const device=t=>{try{if(t)localStorage.setItem('dev',t);return localStorage.getItem('dev')}catch{return null}};
+const device=t=>{try{if(t){localStorage.setItem('dev',t);seaDead=false}return localStorage.getItem('dev')}catch{return null}};
 const grant=id=>{if(keys[id])putBox({...box(),[id]:{t:keys[id],until:Date.now()+STAY}})};
 const revoke=id=>{const o=box(), t=keys[id]||o[id]?.t;delete o[id];delete keys[id];putBox(o);if(t)api('out',{token:t}).catch(()=>{})};
 async function skip(id){const o=box()[id];if(!o)return false;if(o.until<Date.now()){revoke(id);return false}try{await api('check',{token:o.t})}catch{return false}keys[id]=o.t;return true}
@@ -1238,8 +1241,9 @@ function takeAccts(s){
   accts=next;acctsChanged();
 }
 const refresh=async()=>takeAccts(await api('state'));
-const putSea=l=>api('landing',{device:device(),pins:l}).catch(e=>toast('That note didn’t save.','OK',()=>{}));
-const seaLook=async()=>{const d=device();$('sea-note').hidden=!d;if(d&&!savePins.sea)try{seaPins=(await api('landing',{device:d})).pins;pinsDraw('sea')}catch(e){if(e==='Signed out')$('sea-note').hidden=true}};
+let seaDead=false;const seaOk=()=>!seaDead&&!!device();
+const putSea=o=>api('landing',{device:device(),sea:o}).catch(e=>toast('That didn’t save.','OK',()=>{}));
+const seaLook=async()=>{const d=device();if(d)try{seaTake((await api('landing',{device:d})).sea)}catch(e){if(e==='Signed out'){seaDead=true;sail()}}};
 
 /* one live line per open account */
 store=(()=>{

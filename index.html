@@ -185,6 +185,26 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .gate .plain{min-height:40px;color:var(--dim)}.gate .plain:hover{color:var(--ink)}
 .gate p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}.gate p:empty{display:none}
 .gate p[role=alert]{color:var(--ink);font-weight:600}
+#sea{position:fixed;inset:0;width:100%;height:100%;background:var(--bg);transition:filter .45s cubic-bezier(.2,.8,.2,1)}
+.gate:not(.loop) #sea{filter:blur(11px)}.gate:not(.shut) :is(#sea,#tag,.shore,#gate>.round,.gate>.round,#pins-sea,#paper,#sheet){display:none!important}.gate:not(.loop) :is(#tag,.shore,.gate>.round,#pins-sea,#paper,#sheet){opacity:0;pointer-events:none;visibility:hidden}
+.gate.shut{background:none}.gate form,.pick{position:relative;z-index:1}.pick{position:fixed;z-index:21}.gate.loop form{display:none}
+#sea.over{cursor:pointer}
+#tag{position:fixed;left:0;top:0;pointer-events:none;padding:4px 12px;border-radius:10px;background:var(--ink);color:var(--flip);font-size:14px;font-weight:500;opacity:0;transition:opacity .15s;white-space:nowrap}
+.shore{position:fixed;left:0;right:0;bottom:0;padding:0 84px max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;transition:opacity .25s}.shore p{margin:0;font-size:14px;color:var(--dim)}
+.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:12px;pointer-events:auto}.mini button{display:grid;justify-items:center;gap:6px;width:84px;font-size:14px;font-weight:500;padding:4px 0;overflow-wrap:anywhere}.mini .ava{width:56px;height:56px}
+@media(min-width:761px){.mini:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.round{position:fixed;z-index:3;right:18px;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}.round svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}.round:hover svg{transform:scale(1.18)}
+#sea-add{bottom:max(18px,env(safe-area-inset-bottom))}#sea-note{bottom:74px}#sea-wipe{bottom:130px}#sea-pen{bottom:186px}#sea-pen[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+/* the house stays put wherever you scroll */
+.tools{position:fixed;z-index:4;right:18px;bottom:max(18px,env(safe-area-inset-bottom))}.tools .round{position:static;background:none}body.locked .tools{display:none}
+@media(max-width:860px){.athome .tools{bottom:104px;right:8px}}
+#paper{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#paper path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#sheet{display:none;position:fixed;inset:0;z-index:2;cursor:crosshair;touch-action:none}.gate.drawing #sheet{display:block}
+.pins{position:absolute;inset:0;pointer-events:none;z-index:3}#pins-sea{position:fixed;transition:opacity .25s}
+.pin{position:absolute;width:230px;pointer-events:auto;background:var(--bg);border:1px solid var(--ink);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.14);overflow:hidden}
+.pin header{display:flex;justify-content:flex-end;height:30px;cursor:grab;touch-action:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}.pin.held{box-shadow:0 18px 44px rgb(0 0 0/.24)}.pin.held header{cursor:grabbing}
+.pin header button{width:34px;font-size:19px;line-height:1;color:var(--dim)}.pin header button:hover{color:var(--ink)}
+.pin textarea{padding:10px 14px 14px;font-size:16px;line-height:1.5;min-height:96px;field-sizing:content;max-height:46vh;overflow:auto}.pin textarea:focus{outline:0}
 #g-llm{width:100%;height:48px;padding:0 12px;border:1px solid var(--dim);border-radius:12px;background:var(--bg)}
 .row{display:flex;gap:10px}.row [type=submit]{flex:1}
 .plus{flex:none;width:44px;height:48px;border-radius:50%;display:grid;place-items:center}.plus:hover svg{transform:rotate(90deg) scale(1.15)}.plus svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
@@ -216,7 +236,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}
 </style>
-<div class="gate" id="gate"><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div><p>Double click your droplet</p></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -234,6 +254,9 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-cancel" hidden>Cancel</button>
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
+<div class="tools" id="tools">
+<button type="button" class="round" id="t-house" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"></path></svg></button>
+</div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
 <script>
@@ -729,9 +752,10 @@ function face(){
 /* wait: nothing to do yet. enter: password. first: the very first password. add, edit: an account's name, logo and password */
 function gate(m,msg='',quiet){
   const h0=!quiet&&!$('gate').hidden&&!$('gate').out&&G.offsetHeight;
+  if(m==='enter'&&quiet)m='loop';
   mode=m;sure=false;closePick(true);locked=!['edit','admin','ai'].includes(m);const form=m==='add'||m==='edit'||m==='first', setup=m==='setup', enter=m==='enter';
   document.body.classList.toggle('locked',locked);$('app').inert=true;
-  if($('gate').hidden||$('gate').out){$('gate').hidden=false;$('gate').out=false;$('gate').style.pointerEvents='';if(!quiet){play($('gate'),[{opacity:0},{opacity:1}],300);play(G,[{transform:'translateY(18px) scale(.96)'},{transform:'none'}],420)}}G.classList.toggle('enter',enter||m==='wait');
+  if($('gate').hidden||$('gate').out){$('gate').hidden=false;$('gate').out=false;$('gate').style.pointerEvents='';if(!quiet){play($('gate'),[{opacity:0},{opacity:1}],300);play(G,[{transform:'translateY(18px) scale(.96)'},{transform:'none'}],420)}}G.classList.toggle('enter',enter||m==='wait');$('gate').classList.toggle('shut',locked);$('gate').classList.toggle('loop',m==='loop');sail();
   $('g-who').hidden=!enter;$('g-look').hidden=$('g-shapes').hidden=!form;$('g-plus').hidden=!enter;
   $('g-title').textContent=enter?nameOf(at):setup?'Connect this board':m==='admin'?'Admin password':form?(m==='edit'?'Edit account':m==='first'?'Set up your account':'New account'):'Objective board';
   const old=m==='add'&&needOld();
@@ -748,7 +772,7 @@ function gate(m,msg='',quiet){
   }
   if(enter)face();
   draw();badge();readyGate();
-  if(m!=='wait')(form?$('g-name'):setup?$($('g-repo').value?'g-token':'g-repo'):swap?$('g-old'):$('g-pass')).focus({preventScroll:true});
+  if(m!=='wait'&&m!=='loop')(form?$('g-name'):setup?$($('g-repo').value?'g-token':'g-repo'):swap?$('g-old'):$('g-pass')).focus({preventScroll:true});
   if(h0&&!calm.matches){const h1=G.offsetHeight;if(h0!==h1){G.style.overflow='hidden';G.animate([{height:h0+'px'},{height:h1+'px'}],{duration:300,easing:ease}).onfinish=()=>{G.style.overflow=''}}}
 }
 /* the picker grows out of the logo and the chosen logo flies back into it */
@@ -782,17 +806,319 @@ function choose(id,tile){
 }
 /* for five minutes after you last used an account, a refresh or a click on your icon lets you straight back in */
 const STAY=3e5;let used=0;
-async function stayIn(){const id=at;if(mode==='enter'&&accts[id]?.salt&&await skip(id).catch(()=>false)&&mode==='enter'&&at===id)unlock()}
+async function stayIn(){const id=at;const in_=()=>mode==='enter'||mode==='loop';if(in_()&&accts[id]?.salt&&await skip(id).catch(()=>false)&&in_()&&at===id)unlock()}
 for(const k of['pointerdown','keydown'])addEventListener(k,()=>{if(!locked&&col&&Date.now()-used>15000){used=Date.now();grant(pid)}},true);
 $('g-who').onclick=openPick;
 $('g-plus').onclick=()=>gate('add');
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.acct)choose(b.dataset.acct,b);else gate('add')};
-$('gate').addEventListener('pointerdown',e=>{if(!$('pick').hidden&&!e.target.closest('#pick')){closePick();stayIn()}});
+$('gate').addEventListener('pointerdown',e=>{
+  if(mode==='enter'&&$('pick').hidden&&!e.target.closest('#gateform')){gate('loop');return}
+  if(!$('pick').hidden&&!e.target.closest('#pick')){closePick();stayIn()}});
 $('gate').addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('pick').hidden){closePick();$('g-who').focus();stayIn()}else if(!$('g-cancel').hidden)$('g-cancel').click()}
+  if(e.key==='Escape'){if(!$('pick').hidden){closePick();$('g-who').focus();stayIn()}else if(!$('g-cancel').hidden)$('g-cancel').click();else if(mode==='enter'){at=pid;gate('loop')}}
   if(!$('pick').hidden&&/^(Arrow|Tab)/.test(e.key)){const b=[...$('tiles').children], i=b.indexOf(document.activeElement), d=e.key==='ArrowLeft'||e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey)?-1:1;e.preventDefault();b[(i+d+b.length)%b.length].focus()}
 });
 document.querySelectorAll('[data-me]').forEach(b=>{b.onclick=()=>{used=Date.now();grant(pid);lockUp();requestAnimationFrame(openPick)}});
+/* ---------- the opening screen: every account is a droplet riding one of ten water loops, a new one every two hours ---------- */
+const {Loop,LOOPS,R0}=(()=>{
+/* ---------- a loop of machines that carries droplets round: 1600 x 900 stage ---------- */
+const GR=1500, R0=36, rad=a=>a*Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function curve(pts){ /* smooth line through points, sampled finely */
+  const o=[],n=pts.length;
+  for(let i=0;i<n-1;i++){const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(n-1,i+2)],m=Math.max(4,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/7));
+    for(let k=0;k<m;k++){const t=k/m,t2=t*t,t3=t2*t;o.push([0,1].map(q=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t2+(3*b[q]-a[q]-3*c[q]+d[q])*t3)))}}
+  o.push(pts[n-1]);return o;
+}
+const arc=(cx,cy,r,a,b)=>{const m=Math.ceil(Math.abs(b-a)*r/7);return Array.from({length:m+1},(_,i)=>{const t=a+(b-a)*i/m;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]})};
+const normals=P=>P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[1]-a[1])/d,-(b[0]-a[0])/d]});
+class Loop{
+  constructor(def,accts){this.S=def();this.t=0;this.bits=[];this.drops=[];this.queue=accts.slice();this.S.forEach((s,k)=>{s.k=k;this['set_'+s.type]?.(s)});
+    const gap=15/Math.max(3,accts.length);let next=0;for(let i=0;i<60*24;i++){if(this.queue.length&&this.t>=next){this.add(this.queue.shift());next+=gap}this.step(1/60)}this.bits=[]}
+  add(a){const d={a,x:0,y:0,vx:0,vy:0,ox:0,oy:0,q:[0,0],dq:[0,0],h:[0,0],dh:[0,0],rot:0,R:R0,big:1};this.drops.push(d);this.put(d,0,true);d.ox=d.oy=0;return d}
+  put(d,k,fresh){k%=this.S.length;const x=d.x,y=d.y;d.k=k;d.t=0;const s=this.S[k];this['in_'+s.type](s,d);if(!fresh){const[p,q]=[d.x,d.y];d.ox=x-p;d.oy=y-q}d.x+=d.ox;d.y+=d.oy;if(fresh){d.lx=d.x;d.ly=d.y;d.lvx=d.lvy=0}}
+  /* the next thing that can only hold one droplet has to be empty before we let go */
+  clear(k,d){for(let j=1;j<4;j++){const s=this.S[(k+j)%this.S.length];if(s.type==='fly')continue;if(s.type!=='cup')return true;if(!s.who&&s.ready){s.who=d;return true}return s.who===d}return true}
+  poke(d,x,y){d.dq[0]+=x;d.dq[1]+=y;d.dh[0]+=x*.5;d.dh[1]-=y*.5}
+  hit(d,vx,vy){const v=Math.hypot(vx,vy),a=2*Math.atan2(vy,vx),f=clamp(v/260,0,4.2);this.poke(d,-Math.cos(a)*f,-Math.sin(a)*f);if(v>420)this.spray(d.x,d.y+d.R*.7,Math.round(clamp(v/170,2,7)),v*.32)}
+  spray(x,y,n,v){for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*Math.random());this.bits.push({x,y,vx:Math.cos(a)*v*(.5+Math.random()),vy:Math.sin(a)*v*(.6+Math.random()*.7),r:2.5+Math.random()*4,t:0,life:.5+Math.random()*.5})}}
+  /* ---- slide: gravity along the line, droplets queue behind each other */
+  set_path(s){s.P=s.pts;s.N=normals(s.P);const g=s.side||1;s.C=s.P.map((p,i)=>[p[0]+s.N[i][0]*g*(R0+3),p[1]+s.N[i][1]*g*(R0+3)]);s.L=[0];for(let i=1;i<s.C.length;i++)s.L.push(s.L[i-1]+Math.hypot(s.C[i][0]-s.C[i-1][0],s.C[i][1]-s.C[i-1][1]));s.len=s.L.at(-1)}
+  at(s,u){let a=0,b=s.L.length-1;while(b-a>1){const m=(a+b)>>1;s.L[m]<=u?a=m:b=m}const f=clamp((u-s.L[a])/((s.L[b]-s.L[a])||1),0,1),p=s.C[a],q=s.C[b],l=(s.L[b]-s.L[a])||1;return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,(q[0]-p[0])/l,(q[1]-p[1])/l]}
+  in_path(s,d){d.s=0;const[x,y,tx,ty]=this.at(s,.01);d.v=clamp(d.vx*tx+d.vy*ty,s.v0||60,s.v1||900);this.hit(d,(d.vx-d.v*tx)*.8,(d.vy-d.v*ty)*.8);d.x=x;d.y=y}
+  go_path(s,d,dt){
+    const[,,tx,ty]=this.at(s,d.s);d.v+=(GR*.62*ty-(s.fr??.35)*d.v)*dt;d.v=clamp(d.v,s.v0||60,s.v1||1100);
+    let lim=s.len;for(const e of this.drops)if(e!==d&&e.k===d.k&&e.s>d.s)lim=Math.min(lim,e.s-R0*2.1);
+    let n=d.s+d.v*dt;if(n>lim&&lim<s.len){if(d.v>150)this.hit(d,d.v*.5*tx,d.v*.5*ty);d.v=Math.min(d.v,40);n=Math.max(d.s,lim)}
+    if(n>=s.len){if(!this.clear(s.k,d)){if(d.v>120)this.hit(d,d.v*.6*tx,d.v*.6*ty);n=s.len;d.v=0;s.shut=1}else{d.s=s.len;const[x,y,a,b]=this.at(s,s.len);d.vx=a*Math.max(d.v,140);d.vy=b*Math.max(d.v,140);s.shut=0;d.x=x+d.ox;d.y=y+d.oy;return this.put(d,s.k+1)}}
+    d.s=n;const[x,y,a,b]=this.at(s,n);d.x=x;d.y=y;d.vx=a*d.v;d.vy=b*d.v;d.tilt=clamp(Math.atan2(b*Math.sign(a||1),Math.abs(a)),-.6,.6)*.7;
+  }
+  /* ---- through the air: a real throw that always arrives */
+  in_fly(s,d){
+    const to=typeof s.to==='function'?s.to(this):s.to;let vy;d.fx=d.x;d.fy=d.y;
+    if(s.apex!=null)vy=-Math.sqrt(2*GR*Math.max(10,d.y-s.apex));else vy=clamp(d.vy,-400,600);
+    const T=(-vy+Math.sqrt(vy*vy+2*GR*Math.max(1,to[1]-d.y)))/GR;d.T=T;d.gx=(to[0]-d.x)/T;d.gy=vy;const jump=Math.hypot(d.gx-d.vx,vy-d.vy);if(jump>500){const a=2*Math.atan2(vy,d.gx);this.poke(d,Math.cos(a)*3.2,Math.sin(a)*3.2);this.spray(d.x,d.y+20,3,160)}
+  }
+  go_fly(s,d,dt){const t=Math.min(d.t,d.T);d.x=d.fx+d.gx*t;d.y=d.fy+d.gy*t+GR*t*t/2;d.vx=d.gx;d.vy=d.gy+GR*t;d.tilt=clamp(d.vx/2400,-.35,.35);if(d.t>=d.T){d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}}
+  /* ---- wheel: cradles come past, take one droplet each, and tip it out */
+  set_wheel(s){s.a=0;s.w=s.w||.62;s.load=Array(s.n).fill(null);s.push=0;s.span=((s.out-s.in)*s.dir%360+360)%360||360}
+  bucket(s,i){const a=s.a+i*2*Math.PI/s.n;return[s.cx+s.r*Math.cos(a),s.cy+s.r*Math.sin(a),a]}
+  in_wheel(s,d){d.b=-1;this.hit(d,d.vx*.7,d.vy*.7);d.wi=99;if(!s.wait){const a=rad(s.in);d.x=s.cx+s.r*Math.cos(a);d.y=s.cy+s.r*Math.sin(a)}else[d.x,d.y]=s.wait}
+  go_wheel(s,d,dt){
+    if(d.b<0){
+      const line=this.drops.filter(e=>e.k===s.k&&e.b<0).sort((a,b)=>b.t-a.t),i=line.indexOf(d),w=s.wait||[s.cx+s.r*Math.cos(rad(s.in)),s.cy+s.r*Math.sin(rad(s.in))];
+      const g=s.gap||[-R0*2.1*s.dir,0],x=w[0]+g[0]*i,y=w[1]+g[1]*i;d.wx=d.wi===99?x:d.wx+(x-d.wx)*Math.min(1,dt*7);d.wy=d.wi===99?y:d.wy+(y-d.wy)*Math.min(1,dt*7);d.wi=i;d.x=d.wx;d.y=d.wy;d.vx=d.vy=0;d.tilt=0;
+      if(i===0&&d.t>.12)for(let b=0;b<s.n;b++)if(!s.load[b]){const a=this.bucket(s,b)[2],e=((a-rad(s.in))*s.dir%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(e<s.w*dt*2.5){s.load[b]=d;d.b=b;d.went=e;const p=this.bucket(s,b);d.ox+=d.x-p[0];d.oy+=d.y-p[1];d.x=p[0];d.y=p[1];s.push=1;this.poke(d,.8,0);break}}
+      return;
+    }
+    d.went+=Math.abs(s.da);const p=this.bucket(s,d.b);d.x=p[0];d.y=p[1];const v=s.da/dt*s.r;d.vx=-Math.sin(p[2])*v;d.vy=Math.cos(p[2])*v;d.tilt=0;
+    if(d.went>=rad(s.span)&&this.clear(s.k,d)){s.load[d.b]=null;s.push=-.6;d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}
+  }
+  run_wheel(s,dt){s.push*=Math.pow(.2,dt);s.da=s.dir*s.w*(1+.35*Math.max(0,s.push))*dt;s.a+=s.da;if(s.stream&&Math.random()<dt*9)this.bits.push({x:s.stream[0]+(Math.random()-.5)*26,y:s.stream[2]-4,vx:(Math.random()-.5)*150,vy:-60-Math.random()*110,r:2+Math.random()*3,t:0,life:.55})}
+  /* ---- catapult */
+  set_cup(s){s.a=rad(s.rest);s.va=0;s.ready=true;s.goal=s.a}
+  tip(s){const f=s.throw,x=s.x+Math.cos(s.a)*s.arm,y=s.y+Math.sin(s.a)*s.arm;return[x-Math.sin(s.a)*(R0+4)*f,y+Math.cos(s.a)*(R0+4)*f,x,y]}
+  home(s){const a=rad(s.rest),f=s.throw;return[s.x+Math.cos(a)*s.arm-Math.sin(a)*(R0+4)*f,s.y+Math.sin(a)*s.arm+Math.cos(a)*(R0+4)*f]}
+  in_cup(s,d){s.who=d;s.ready=false;s.go=0;s.va+=-s.throw*clamp(d.vy,0,900)/900*3.2;this.hit(d,d.vx*.8,d.vy);[d.x,d.y]=this.tip(s)}
+  go_cup(s,d,dt){
+    if(d.t>.62&&!s.go){s.go=1;this.poke(d,1.6,0)}
+    const[x,y]=this.tip(s);d.x=x;d.y=y;const v=s.va*s.arm;d.vx=-Math.sin(s.a)*v;d.vy=Math.cos(s.a)*v;d.tilt=0;
+    if(s.go===1&&(s.a-rad(s.fire))*s.throw>=0){s.go=2;s.who=null;s.rest_t=0;d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}
+  }
+  run_cup(s,dt){
+    if(s.go===1)s.va+=s.throw*62*dt;
+    else{const back=rad(s.rest)-(s.who&&!s.go?s.throw*.1:0),slow=s.go===2;s.va+=((back-s.a)*(slow?34:90)-s.va*(slow?6:9))*dt;if(slow){s.rest_t+=dt;if(s.rest_t>.75){s.go=0;s.ready=true}}}
+    s.a+=s.va*dt;if(s.go===2){const m=rad(s.fire)+s.throw*.3;if((s.a-m)*s.throw>0){s.a=m;s.va*=-.35}}
+  }
+  /* ---- drum skin that throws a droplet on */
+  set_pad(s){s.d=0;s.vd=0}
+  in_pad(s,d){d.x=s.x;d.y=s.y-R0;s.vd=clamp(d.vy,300,1100)*.55;this.hit(d,0,d.vy)}
+  go_pad(s,d){d.x=s.x;d.y=s.y-R0+s.d;d.vx=0;d.vy=s.vd;d.tilt=0;if(d.t>.05&&s.vd<0&&s.d<8)this.put(d,s.k+1)}
+  run_pad(s,dt){s.vd+=(-s.d*520-s.vd*5)*dt;s.d+=s.vd*dt}
+  /* ---- pool with a real wave surface */
+  set_pool(s){s.m=Math.round(Math.abs(s.b-s.a)/14);s.lo=Math.min(s.a,s.b);s.hi=Math.max(s.a,s.b);s.z=new Float32Array(s.m+1);s.zv=new Float32Array(s.m+1)}
+  top(s,x){const f=clamp((x-s.lo)/(s.hi-s.lo),0,1)*s.m,i=Math.min(s.m-1,f|0);return s.y+s.z[i]+(s.z[i+1]-s.z[i])*(f-i)+Math.sin(x*.012+this.t*1.7)*3}
+  dent(s,x,v){const c=(x-s.lo)/(s.hi-s.lo)*s.m;for(let i=0;i<=s.m;i++)s.zv[i]+=v*Math.exp(-((i-c)**2)/5)}
+  in_pool(s,d){this.dent(s,d.x,420);this.hit(d,d.vx*.3,d.vy);this.spray(d.x,s.y,9,330);d.px=d.x;d.dip=0;d.vdip=clamp(d.vy,0,900)*.5;d.pv=d.vx*.35;d.y=this.top(s,d.x)-R0*.45}
+  go_pool(s,d,dt){
+    const g=Math.sign(s.to-d.px)||1;d.pv+=((s.speed||150)*g-d.pv)*dt*1.6;let n=d.px+d.pv*dt;
+    for(const e of this.drops)if(e!==d&&e.k===d.k&&(e.px-d.px)*g>0&&(e.px-n)*g<R0*2.15){n=d.px+(n-d.px)*.1;d.pv*=.9}
+    d.px=n;d.vdip+=(-d.dip*70-d.vdip*4.5)*dt;d.dip+=d.vdip*dt;d.x=n;d.y=this.top(s,n)-R0*.45+d.dip;d.vx=d.pv;d.vy=0;d.tilt=Math.sin(this.t*2+d.px*.01)*.12;if(Math.random()<dt*5)this.dent(s,n,14);
+    if((n-s.to)*g>=0){d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}
+  }
+  run_pool(s,dt){const z=s.z,v=s.zv;for(let q=0;q<2;q++){for(let i=0;i<=s.m;i++){const l=z[Math.max(0,i-1)],r=z[Math.min(s.m,i+1)];v[i]+=((l+r-2*z[i])*900-z[i]*18-v[i]*1.5)*dt/2}for(let i=0;i<=s.m;i++)z[i]+=v[i]*dt/2}}
+  /* ---- screw lift */
+  in_screw(s,d){d.s=0;this.hit(d,d.vx*.6,d.vy*.6);[d.x,d.y]=s.from}
+  go_screw(s,d,dt){const L=Math.hypot(s.to[0]-s.from[0],s.to[1]-s.from[1]);let n=d.s+s.speed*dt;for(const e of this.drops)if(e!==d&&e.k===d.k&&e.s>=d.s&&e.t>d.t)n=Math.min(n,Math.max(d.s,e.s-R0*2.2));const f=(d.s=n)/L,w=Math.sin(this.t*5)*3;d.x=s.from[0]+(s.to[0]-s.from[0])*f;d.y=s.from[1]+(s.to[1]-s.from[1])*f+w;d.vx=(s.to[0]-s.from[0])/L*s.speed;d.vy=(s.to[1]-s.from[1])/L*s.speed;d.tilt=0;if(f>=1&&this.clear(s.k,d)){d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}else d.s=Math.min(d.s,L)}
+  /* ---- funnel: round and round and down */
+  fun(s,u){const a=Math.PI+2*Math.PI*s.turns*Math.pow(u,1.35)*s.spin,r=s.R*Math.pow(1-u,.72)+4;return[s.x+r*Math.cos(a),s.y+s.h*Math.pow(u,1.5)+r*.3*Math.sin(a)-R0*.7]}
+  in_funnel(s,d){this.hit(d,d.vx*.5,d.vy*.5);[d.x,d.y]=this.fun(s,0)}
+  go_funnel(s,d,dt){const u=Math.min(1,d.t/s.T),[x,y]=this.fun(s,u);d.vx=(x-d.x+d.ox)/dt;d.vy=(y-d.y+d.oy)/dt;d.x=x;d.y=y;d.tilt=clamp(d.vx/1500,-.3,.3);if(u>=1){if(this.clear(s.k,d)){d.vx=0;d.vy=200;d.x+=d.ox;d.y+=d.oy;this.put(d,s.k+1)}}}
+  /* ---- in your hand, thrown, and hopping back to the start of the loop */
+  grab(d){for(const s of this.S){if(s.load){const i=s.load.indexOf(d);if(i>=0)s.load[i]=null}if(s.who===d){s.who=null;s.go=2;s.rest_t=0}}d.k=null;d.free='hand';d.tx=d.x;d.ty=d.y;d.hx=d.hy=0;d.ox=d.oy=0;d.b=-1}
+  release(d){d.free='toss';d.rest=0;const v=Math.hypot(d.vx,d.vy),m=Math.min(1,1900/(v||1));d.vx*=m;d.vy*=m}
+  roam(d,dt){
+    if(d.free==='hand'){d.vx+=((d.tx-d.x)*320-d.vx*26)*dt;d.vy+=((d.ty-d.y)*320-d.vy*26)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.tilt=clamp(d.vx/1800,-.5,.5);return}
+    d.vy+=GR*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.tilt=clamp(d.vx/2400,-.35,.35);const f=850-R0;
+    if(d.y>f){d.y=f;if(d.vy>90){this.hit(d,0,d.vy);d.vy*=-.52;d.vx*=.8}else{d.vy=0;d.vx*=Math.pow(.05,dt);d.rest+=dt}}
+    if(d.x<R0||d.x>1600-R0){d.x=clamp(d.x,R0,1600-R0);this.hit(d,d.vx,0);d.vx*=-.6}
+    if(d.rest>.7){const c=this.S[0],p=c.C?c.C[0]:c.from||(c.wait||[c.to??c.x,c.y]);d.free='home';d.t=0;const F={to:[p[0],p[1]-6],apex:Math.min(d.y,p[1])-190};this.in_fly(F,d);d.F=F}
+  }
+  /* ---- everything moves */
+  step(dt){
+    this.t+=dt;for(const s of this.S)this['run_'+s.type]?.(s,dt);
+    for(const d of this.drops){
+      d.t+=dt;let s=this.S[d.k];if(d.free){s={type:'free'};if(d.free==='home'){const t=Math.min(d.t,d.T);d.x=d.fx+d.gx*t;d.y=d.fy+d.gy*t+GR*t*t/2;d.vx=d.gx;d.vy=d.gy+GR*t;if(d.t>=d.T){d.free=null;d.k=this.S.length-1;d.ox=d.oy=0;this.put(d,this.S.length)}}else this.roam(d,dt)}else this['go_'+s.type](s,d,dt);if(!d.free&&s.type!=='free'&&d.k===s.k){const f=Math.exp(-dt*11);d.ox*=f;d.oy*=f;d.x+=d.ox;d.y+=d.oy}
+      /* jelly: stretch along the way it speeds up, squash when it stops */
+      const vx=(d.x-d.lx)/dt,vy=(d.y-d.ly)/dt,ax=vx-d.lvx,ay=vy-d.lvy;d.lx=d.x;d.ly=d.y;d.lvx=vx;d.lvy=vy;const v=Math.hypot(vx,vy),a2=2*Math.atan2(vy,vx),st=s.type==='fly'||s.type==='free'?clamp(v/5200,0,.2):clamp(v/11000,0,.07);
+      const tx=st*Math.cos(a2),ty=st*Math.sin(a2),kk=230,cc=6.5,aa=clamp(Math.hypot(ax,ay)/900,0,.5);if(aa>.12){const q=2*Math.atan2(ay,ax);d.dq[0]-=Math.cos(q)*aa*.8;d.dq[1]-=Math.sin(q)*aa*.8}
+      for(let i=0;i<2;i++){d.dq[i]+=((i?ty:tx)-d.q[i])*kk*dt-d.dq[i]*cc*dt;d.q[i]=clamp(d.q[i]+d.dq[i]*dt,-.23,.23);d.dh[i]+=-d.h[i]*420*dt-d.dh[i]*6*dt;d.h[i]=clamp(d.h[i]+d.dh[i]*dt,-.12,.12)}
+      d.rot+=((d.tilt||0)-d.rot)*Math.min(1,dt*8);d.big+=((d.hot?1.22:1)-d.big)*Math.min(1,dt*12);
+      if(s.type==='fly'&&Math.random()<dt*7)this.bits.push({x:d.x,y:d.y+d.R*.4,vx:vx*.35,vy:vy*.3,r:2+Math.random()*3,t:0,life:.6});
+    }
+    for(const b of this.bits){b.t+=dt;b.vy+=GR*.7*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}
+    if(this.bits.length)this.bits=this.bits.filter(b=>b.t<b.life&&b.y<900).slice(-140);
+  }
+  /* ---- drawing */
+  draw(g,ink,bg){
+    const T=this,line=(P,w)=>{g.lineWidth=w;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+    g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=ink;const floor=850;
+    for(const s of this.S){
+      if(s.posts){g.globalAlpha=.28;for(const x of s.posts){let y=floor;for(const p of s.P||[])if(Math.abs(p[0]-x)<8)y=Math.min(y,p[1]);if(y<floor)line([[x,y+4],[x,s.foot||floor]],2)}g.globalAlpha=1}
+    }
+    if(!this.S.some(s=>s.type==='pool')){g.globalAlpha=.28;line([[40,floor],[1560,floor]],2);g.globalAlpha=1}
+    for(const s of this.S){
+      if(s.type==='path'){line(s.P,5);const e=s.P.at(-1),n=s.N.at(-1),k=s.side||1;s.peg=(s.peg||0)+((s.shut&&this.drops.some(d=>d.k===s.k&&d.s>=s.len-1)?1:0)-(s.peg||0))*.2;if(s.peg>.03)line([e,[e[0]+n[0]*k*30*s.peg,e[1]+n[1]*k*30*s.peg]],5)}
+      if(s.type==='wheel'){
+        const{cx,cy,r}=s;g.globalAlpha=.28;if(!s.hang){line([[cx,cy],[cx-r*.42,floor]],2);line([[cx,cy],[cx+r*.42,floor]],2)}g.globalAlpha=1;
+        if(s.stream){const[x,y0,y1]=s.stream;line([[x-70*s.dir,y0-26],[x-12*s.dir,y0-18],[x+4*s.dir,y0]],5);g.lineWidth=3;for(let i=-1;i<2;i++){g.setLineDash([26,18]);g.lineDashOffset=-(this.t*420+i*15)%44;g.beginPath();g.moveTo(x+i*9+4*s.dir,y0+6);g.lineTo(x+i*9+4*s.dir,y1);g.stroke()}g.setLineDash([])}
+        g.lineWidth=5;g.beginPath();g.arc(cx,cy,r-R0*.2,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(cx,cy,r-R0*.2-16,0,7);g.stroke();
+        for(let i=0;i<s.n;i++){const[x,y,a]=this.bucket(s,i);g.lineWidth=2;g.beginPath();g.moveTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24);g.lineTo(cx+Math.cos(a)*(r-R0*.2-16),cy+Math.sin(a)*(r-R0*.2-16));g.stroke();
+          const lean=Math.sin(this.t*2+i)*.05;g.save();g.translate(x,y);g.rotate(lean);g.fillStyle=bg;g.lineWidth=5;g.beginPath();g.arc(0,0,R0+5,.12*Math.PI,.88*Math.PI);g.stroke();g.restore();g.fillStyle=ink}
+        g.fillStyle=ink;g.beginPath();g.arc(cx,cy,15,0,7);g.fill();g.fillStyle=bg;g.beginPath();g.arc(cx,cy,5,0,7);g.fill();g.fillStyle=ink;
+        if(s.ledge){line(s.ledge,5)}
+      }
+      if(s.type==='cup'){
+        const f=s.throw,[,,x,y]=this.tip(s),c=Math.cos(s.a),q=Math.sin(s.a),up=[-q*f,c*f],ft=s.foot||floor;g.globalAlpha=.28;if(ft-s.y>90){line([[s.x,s.y+60],[s.x,ft]],2)}g.globalAlpha=1;
+        const by=Math.min(ft,s.y+72);line([[s.x-46,by],[s.x,s.y],[s.x+46,by]],5);line([[s.x-60,by],[s.x+60,by]],5);
+        line([[s.x-c*54,s.y-q*54],[x,y]],7);g.beginPath();g.arc(s.x-c*62,s.y-q*62,19,0,7);g.fill();g.beginPath();g.arc(s.x,s.y,10,0,7);g.fill();
+        const m=[x+up[0]*(R0+4),y+up[1]*(R0+4)],a0=Math.atan2(-up[1],-up[0]);g.lineWidth=5;g.beginPath();g.arc(m[0],m[1],R0+5,a0-1.15,a0+1.15);g.stroke();
+      }
+      if(s.type==='pad'){const w=62;g.lineWidth=5;g.beginPath();g.moveTo(s.x-w,s.y);g.quadraticCurveTo(s.x,s.y+s.d*2,s.x+w,s.y);g.stroke();line([[s.x-w,s.y-7],[s.x-w,s.y+46]],5);line([[s.x+w,s.y-7],[s.x+w,s.y+46]],5);line([[s.x-w,s.y+46],[s.x+w,s.y+46]],5);g.globalAlpha=.28;line([[s.x,s.y+48],[s.x,floor]],2);g.globalAlpha=1}
+      if(s.type==='pool'){g.lineWidth=5;g.beginPath();for(let x=s.lo;x<=s.hi;x+=8)x===s.lo?g.moveTo(x,this.top(s,x)):g.lineTo(x,this.top(s,x));g.stroke();line([[s.lo,s.y-26],[s.lo,s.y+96],[s.lo+24,s.y+120],[s.hi-24,s.y+120],[s.hi,s.y+96],[s.hi,s.y-26]],5);g.globalAlpha=.28;g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();for(let x=s.lo+40*k;x<s.hi-40*k;x+=10){const y=s.y+24*k+(this.top(s,x)-s.y)*(1-k*.27);x===s.lo+40*k?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}g.globalAlpha=1}
+      if(s.type==='screw'){const[a,b]=s.from,[c,e]=s.to,L=Math.hypot(c-a,e-b),t=Math.atan2(e-b,c-a);g.save();g.translate(a,b);g.rotate(t);g.lineWidth=5;const h=R0+12;g.beginPath();g.moveTo(-40,h);g.lineTo(L+30,h);g.stroke();g.beginPath();g.moveTo(24,-h);g.lineTo(L-30,-h);g.stroke();const st=R0*2.2,ph=(this.t*s.speed)%st;g.lineWidth=3;for(let x=-st+ph;x<L+st;x+=st){const q=x+st*.5;if(q<-30||q>L+20)continue;g.beginPath();g.moveTo(q-14,-h);g.bezierCurveTo(q+18,-h*.4,q-18,h*.4,q+14,h);g.stroke()}g.restore();g.globalAlpha=.28;line([[c,e+h],[c,floor]],2);line([[(a+c)/2,(b+e)/2+h],[(a+c)/2,floor]],2);g.globalAlpha=1}
+      if(s.type==='funnel'){for(let i=0;i<=5;i++){const u=i/5,r=s.R*Math.pow(1-u,.72)+R0+10*(1-u),y=s.y+s.h*Math.pow(u,1.5);g.lineWidth=i===0||i===5?5:2;g.globalAlpha=i===0||i===5?1:.35;g.beginPath();g.ellipse(s.x,y,r,r*.3,0,0,7);g.stroke()}g.globalAlpha=1;for(const q of[-1,1])line(Array.from({length:30},(_,i)=>{const u=i/29;return[s.x+q*(s.R*Math.pow(1-u,.72)+R0+10*(1-u)),s.y+s.h*Math.pow(u,1.5)]}),5);g.globalAlpha=.28;for(const q of[-1,1])line([[s.x+q*(s.R+R0),s.y+20],[s.x+q*(s.R+R0),floor]],2);g.globalAlpha=1}
+    }
+    for(const b of this.bits){g.globalAlpha=clamp((b.life-b.t)*4,0,1);g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}g.globalAlpha=1;
+    for(const d of this.drops)this.drop(g,d,ink,bg);
+  }
+  drop(g,d,ink,bg){
+    const k=d.a.dark!==false,fill=k?'#000':'#fff',mark=k?'#fff':'#000',R=d.R*d.big,N=52;
+    const f=a=>1+d.q[0]*Math.cos(2*a)+d.q[1]*Math.sin(2*a)+d.h[0]*Math.cos(3*a)+d.h[1]*Math.sin(3*a);
+    g.save();g.translate(d.x,d.y);g.beginPath();for(let i=0;i<=N;i++){const a=i/N*2*Math.PI,r=R*f(a);i?g.lineTo(r*Math.cos(a),r*Math.sin(a)):g.moveTo(r*Math.cos(a),r*Math.sin(a))}
+    g.fillStyle=fill;g.fill();g.lineWidth=3.5;g.strokeStyle=ink;g.stroke();
+    const S=SHAPES[d.a.shape]||SHAPES[0],z=R/50;g.beginPath();S.r.forEach((v,i)=>{const a=i*TAU/PTS,x=v*Math.cos(a)*z,y=(S.dy+v*Math.sin(a))*z,c=Math.cos(d.rot),s=Math.sin(d.rot),X=x*c-y*s,Y=x*s+y*c,t=Math.atan2(Y,X),m=f(t);i?g.lineTo(X*m,Y*m):g.moveTo(X*m,Y*m)});g.closePath();g.lineWidth=6*z;g.strokeStyle=mark;g.lineJoin='round';g.stroke();
+    /* a wet highlight */
+    g.globalAlpha=.85;g.lineWidth=2.6;g.beginPath();g.arc(0,0,R*.84,-2.65,-2.05);g.stroke();g.restore();
+  }
+}
+/* ---------- ten loops ---------- */
+const slide=(pts,o={})=>({type:'path',pts:curve(pts),...o}), fly=(to,apex)=>({type:'fly',to,apex}), cup=(x,y,thr,o={})=>({type:'cup',x,y,arm:150,throw:thr,rest:thr<0?8:172,fire:thr<0?-72:252,...o});
+const into=j=>T=>T.home(T.S[j]);
+const LOOPS=[
+['The classic','Wheel, slide, catapult, and back over the top.',()=>[
+  slide([[50,690],[110,742],[210,782],[312,800]],{v0:90,v1:260}),
+  {type:'wheel',cx:420,cy:545,r:235,n:8,dir:1,in:113,out:302,wait:[322,762],gap:[-76,-12],stream:[690,300,520]},
+  slide([[556,368],[700,420],[830,520],[940,600],[1060,618],[1150,600]],{posts:[700,900,1080]}),
+  fly(into(4)),cup(1220,742,-1),fly([72,664],70)]],
+['Two wheels','One lifts them up, one carries them down.',()=>[
+  slide([[1270,662],[1080,722],[860,752],[620,772],[420,800],[330,806]],{side:-1,posts:[1160,980,640,480],v0:90}),
+  {type:'wheel',cx:290,cy:560,r:205,n:7,dir:1,in:88,out:302,wait:[322,766],gap:[76,-3],stream:[530,330,540]},
+  slide([[410,402],[520,440],[620,505],[700,515]],{posts:[560]}),
+  fly(into(4)),cup(880,585,1,{arm:140,foot:738}),fly([1132,262],90),
+  {type:'wheel',cx:1290,cy:400,r:205,n:7,dir:1,in:222,out:455,wait:[1136,262],gap:[-70,-20],ledge:[[1066,290],[1110,306],[1150,303]]}]],
+['Zigzag','Three ramps, back and forth, then the big throw.',()=>[
+  slide([[1560,676],[1500,740],[1420,784],[1330,802]],{side:-1,v0:90,v1:260}),
+  {type:'wheel',cx:1215,cy:545,r:235,n:8,dir:-1,in:66,out:238,wait:[1312,762],gap:[76,-12],stream:[940,300,520]},
+  slide([[1070,366],[900,378],[640,392],[420,430],[330,428]],{side:-1,posts:[640]}),
+  fly([262,508]),slide([[196,520],[290,566],[480,580],[700,606],[780,600]],{posts:[480]}),
+  fly([850,672]),slide([[920,690],[820,734],[640,748],[470,764],[420,760]],{side:-1}),
+  fly(into(8)),cup(405,772,1,{arm:165}),fly([1540,648],56)]],
+['Loop the loop','Fast enough to go upside down.',()=>[
+  slide([[50,690],[110,742],[210,782],[312,800]],{v0:90,v1:260}),
+  {type:'wheel',cx:420,cy:520,r:255,n:8,dir:1,in:113,out:300,wait:[322,760],gap:[-76,-12],stream:[716,250,470]},
+  {type:'path',pts:[...curve([[560,316],[640,390],[720,600],[800,750],[905,800]]),...arc(905,665,135,Math.PI/2,-1.5*Math.PI).slice(1),...curve([[905,800],[1000,798],[1090,760],[1170,700]]).slice(1)],fr:.12,v0:330,v1:1300,posts:[640]},
+  fly(into(4)),cup(1290,752,-1),fly([72,664],60)]],
+['The funnel','Round and round, then out of the bottom.',()=>[
+  slide([[50,690],[110,742],[210,782],[312,800]],{v0:90,v1:260}),
+  {type:'wheel',cx:400,cy:545,r:225,n:8,dir:1,in:113,out:300,wait:[312,762],gap:[-76,-12]},
+  slide([[530,374],[590,366],[660,330],[700,322]],{v0:200}),
+  {type:'funnel',x:960,y:330,R:215,h:250,turns:3.4,spin:-1,T:4.4},
+  fly(into(5)),cup(815,750,-1,{arm:150}),fly([72,664],56)]],
+['Drum bounce','Three drums between the slide and the throw.',()=>[
+  slide([[50,690],[110,742],[210,782],[312,800]],{v0:90,v1:260}),
+  {type:'wheel',cx:400,cy:545,r:225,n:8,dir:1,in:113,out:302,wait:[312,762],gap:[-76,-12]},
+  slide([[530,376],[610,400],[680,440]],{posts:[600]}),
+  fly([770,684]),{type:'pad',x:770,y:720},fly([945,664],450),{type:'pad',x:945,y:700},fly([1120,644],420),{type:'pad',x:1120,y:680},
+  fly(T=>T.home(T.S[10]),440),cup(1180,770,-1,{arm:165}),fly([72,664],60)]],
+['Mill pond','They splash down and drift back to the wheel.',()=>[
+  {type:'pool',a:70,b:1540,y:712,to:372,speed:170},
+  {type:'wheel',cx:340,cy:455,r:232,n:8,dir:1,in:84,out:302,wait:[364,694],gap:[76,0]},
+  slide([[474,280],[600,330],[700,410],[790,430]],{posts:[630],foot:700}),
+  fly(into(4)),cup(960,530,1,{arm:145,foot:705}),fly(T=>[1440,676],96)]],
+['The screw','A turning screw lifts them, the wheel hands them down.',()=>[
+  {type:'screw',from:[215,770],to:[610,250],speed:150},
+  slide([[668,262],[760,262],[850,238],[900,236]],{v0:190,posts:[760]}),
+  {type:'wheel',cx:1090,cy:410,r:200,n:7,dir:1,in:226,out:392,wait:[950,232],gap:[-76,6]},
+  slide([[1230,560],[1190,640],[1080,690],[960,690]],{side:-1,posts:[1080]}),
+  fly(into(5)),cup(985,776,-1,{arm:140,rest:187,fire:106,throw:1}),fly([190,730],210)]],
+['Relay','Thrown from one catapult to the next.',()=>[
+  slide([[50,690],[110,742],[210,782],[312,800]],{v0:90,v1:260}),
+  {type:'wheel',cx:400,cy:545,r:225,n:8,dir:1,in:113,out:302,wait:[312,762],gap:[-76,-12]},
+  slide([[530,376],[600,420],[640,510],[668,600]],{posts:[600]}),
+  fly(into(4)),cup(800,768,1,{arm:120}),fly(into(6),330),cup(1120,660,1,{arm:120}),fly(into(8),200),cup(1290,520,-1,{arm:125}),fly([72,664],54)]],
+['The big wheel','Everything happens inside one giant wheel.',()=>[
+  {type:'wheel',cx:800,cy:440,r:372,n:12,dir:1,in:152,out:290,w:.42,wait:[472,612],gap:[64,-22],hang:0,ledge:[[440,650],[500,652],[590,622],[640,596]]},
+  slide([[930,140],[950,220],[880,290],[740,330],[660,400],[720,470],[860,490],[930,482]].slice(2),{v0:120}),
+  fly(into(3)),cup(960,640,-1,{arm:130,foot:712}),fly([612,556],330)]]
+];
+
+return{Loop,LOOPS,R0}})();
+let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
+/* the same shuffled order everywhere: all ten show before any comes back */
+function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
+function sail(){
+  if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
+  const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), k=turn()+JSON.stringify(l);
+  if(k!==seaKey){seaKey=k;sea=new Loop(LOOPS[turn()][2],l);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');$('shore').querySelector('p').hidden=!l.length;const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
+  if(!sailing){seaAt=performance.now();sailing=requestAnimationFrame(row_)}
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{seaKey='';sail()});
+const seaFit=()=>{const c=$('sea'),k=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const z=Math.min(w/1600,h/940);return{k,w,h,z,dx:(w-1600*z)/2,dy:innerWidth<761?h*.16:(h-900*z)/2}};
+function row_(t){
+  sailing=0;if($('gate').hidden||(!locked&&!$('gate').out)||!sea)return;
+  const dt=Math.min(.05,(t-seaAt)/1000);seaAt=t;if(!calm.matches){sea.owe=(sea.owe||0)+dt;let n=0;while(sea.owe>=1/60&&n++<4){sea.step(1/60);sea.owe-=1/60}if(sea.owe>.1)sea.owe=0}
+  const f=seaFit(), g=$('sea').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,f.w,f.h);g.setTransform(f.z,0,0,f.z,f.dx,f.dy);sea.draw(g,wetInk,paper);
+  const T=$('tag');if(wet&&mode==='loop'){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+wet.x*f.z)/f.k}px,${(f.dy+(wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
+  sailing=requestAnimationFrame(row_);
+}
+setInterval(()=>{if(locked)sail()},30000);
+function dropAt(e){if(!sea)return null;const f=seaFit(),x=(e.clientX*f.k-f.dx)/f.z,y=(e.clientY*f.k-f.dy)/f.z;let b=null,m=Math.max(R0*1.5,26*f.k/f.z);for(const d of sea.drops){const q=Math.hypot(d.x-x,d.y-y);if(q<m){m=q;b=d}}return b}
+let carry=null;
+const seaAtXY=e=>{const f=seaFit();return[(e.clientX*f.k-f.dx)/f.z,(e.clientY*f.k-f.dy)/f.z]};
+$('sea').onpointerdown=e=>{if(mode!=='loop'||e.button)return;const d=dropAt(e);if(d){const[x,y]=seaAtXY(e);carry={d,x0:x,y0:y,on:false};$('sea').setPointerCapture(e.pointerId)}};
+$('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
+$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d)};
+$('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
+/* the droplet is moving, so a double click is two clicks on the same droplet */
+$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else tapped=[d,now]};
+$('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
+$('sea-add').onclick=()=>gate('add');
+async function board(id,x,y,size){
+  at=id;try{localStorage.setItem('acct',id)}catch{}
+  if(await skip(id).catch(()=>false)){if(at===id&&mode==='loop')unlock();return}
+  if(mode!=='loop'||at!==id)return;gate('enter');if(calm.matches)return;
+  const q=$('g-who').getBoundingClientRect();$('g-who').animate([{transform:`translate(${x-q.left-q.width/2}px,${y-q.top-q.height/2}px) scale(${size/q.width})`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.25,1.2,.4,1)'});
+}
+/* ---------- the house, and the pen and notes on the opening screen (shared by everyone who opens it here) ---------- */
+$('t-house').onclick=()=>{if(!atHome){atHome=true;draw()}scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+let lines_=[], seaPins=[], drawing=null, wipeKey='', seaSave=0;
+const unit=()=>Math.min(innerWidth/1600,innerHeight/940);
+const shape_=p=>{const u=unit(), P=[];for(let i=0;i<p.length;i+=2)P.push([innerWidth/2+p[i]*u,innerHeight/2+p[i+1]*u]);if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;for(let i=1;i<P.length-1;i++)d+=`Q${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} ${((P[i][0]+P[i+1][0])/2).toFixed(1)} ${((P[i][1]+P[i+1][1])/2).toFixed(1)}`;return d+`L${P.at(-1).map(v=>v.toFixed(1)).join(' ')}`};
+function paint(){const k=JSON.stringify([innerWidth,innerHeight,lines_]);if(k!==wipeKey){wipeKey=k;$('paper').innerHTML=lines_.map(p=>`<path d="${shape_(p)}"></path>`).join('')}$('sea-wipe').hidden=!lines_.length;pinsDraw()}
+addEventListener('resize',paint);
+const penOn=v=>{$('gate').classList.toggle('drawing',v);$('sea-pen').setAttribute('aria-pressed',v)};
+$('sea-pen').onclick=()=>penOn(!$('gate').classList.contains('drawing'));
+addEventListener('keydown',e=>{if(e.key==='Escape')penOn(false)});
+/* what is stored: {pins, lines} */
+const seaNow=()=>({pins:seaPins,lines:lines_.map(p=>p.join(' '))});
+function seaTake(o){if(seaSave||drawing)return;seaPins=(o?.pins||[]).map(n=>({...n}));lines_=(o?.lines||[]).map(l=>l.split(' ').map(Number));paint()}
+function seaKeep(ms=0){clearTimeout(seaSave);seaSave=setTimeout(()=>{seaSave=0;putSea(seaNow())},ms)}
+{
+  const S=$('sheet'), at=e=>{const u=unit();return[Math.round((e.clientX-innerWidth/2)/u),Math.round((e.clientY-innerHeight/2)/u)]};
+  S.onpointerdown=e=>{if(e.button)return;e.preventDefault();S.setPointerCapture(e.pointerId);drawing={p:at(e),el:$('paper').appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'))};drawing.el.setAttribute('d',shape_(drawing.p))};
+  S.onpointermove=e=>{if(!drawing)return;const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e]){const[x,y]=at(q),n=drawing.p.length;if(Math.hypot(x-drawing.p[n-2],y-drawing.p[n-1])>=4)drawing.p.push(x,y)}drawing.el.setAttribute('d',shape_(drawing.p))};
+  S.onpointerup=S.onpointercancel=()=>{if(!drawing)return;lines_=[...lines_,drawing.p];drawing=null;let n=lines_.reduce((c,p)=>c+p.length,0);while(n>40000){n-=lines_[0].length;lines_=lines_.slice(1)}$('sea-wipe').hidden=false;seaKeep(900)};
+}
+$('sea-wipe').onclick=()=>{lines_=[];paint();seaKeep()};
+function pinsDraw(){
+  const box=$('pins-sea'), W=innerWidth, H=innerHeight, have=Object.fromEntries([...box.children].map(e=>[e.dataset.pin,e]));
+  for(const id in have)if(!seaPins.some(n=>n.id===id)&&!have[id].going)have[id].remove();
+  for(const n of seaPins){
+    let e=have[n.id];
+    if(!e){e=document.createElement('section');e.className='pin';e.dataset.pin=n.id;e.setAttribute('aria-label','Note');e.innerHTML='<header><button type="button" aria-label="Remove note">×</button></header><textarea aria-label="Note" placeholder="Write a note"></textarea>';box.append(e);pinWire(e,n.id);if(n.fresh){play(e,[{opacity:0,transform:'scale(.7) translateY(20px)'},{opacity:1,transform:'none'}],320);delete n.fresh;setTimeout(()=>e.querySelector('textarea').focus())}}
+    if(!e.classList.contains('held')){e.style.left=Math.max(8,Math.min(W-238,W/2+n.x*W))+'px';e.style.top=Math.max(8,Math.min(H-150,n.y*H))+'px'}
+    const T=e.querySelector('textarea');if(document.activeElement!==T)same(T,n.text);if(!CSS.supports('field-sizing','content'))grow(T);
+  }
+}
+function pinWire(e,id){
+  const edit=(c,ms)=>{seaPins=seaPins.map(n=>n.id===id?{...n,...c}:n);seaKeep(ms)}, h=e.querySelector('header');let g=null;
+  e.querySelector('textarea').oninput=x=>{edit({text:x.target.value.slice(0,5000)},700);if(!CSS.supports('field-sizing','content'))grow(x.target)};
+  e.querySelector('button').onclick=()=>{e.going=true;seaPins=seaPins.filter(n=>n.id!==id);seaKeep();play(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],180,()=>e.remove())};
+  h.onpointerdown=x=>{if(x.target.closest('button'))return;x.preventDefault();g=[x.clientX-e.offsetLeft,x.clientY-e.offsetTop];h.setPointerCapture(x.pointerId);e.classList.add('held');e.parentNode.append(e)};
+  h.onpointermove=x=>{if(!g)return;e.style.left=Math.max(8,Math.min(innerWidth-238,x.clientX-g[0]))+'px';e.style.top=Math.max(8,Math.min(innerHeight-60,x.clientY-g[1]))+'px'};
+  h.onpointerup=h.onpointercancel=()=>{if(!g)return;g=null;e.classList.remove('held');edit({x:+((e.offsetLeft-innerWidth/2)/innerWidth).toFixed(4),y:+(e.offsetTop/innerHeight).toFixed(4)},0)};
+}
+$('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];pinsDraw();seaKeep(700)};
 /* put one account away before opening another */
 function leave(){
   flush();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
@@ -809,9 +1135,9 @@ function lockUp(){flush();hush();at=pid;gate('enter')}
 /* the list of accounts changed, here or on another device */
 function acctsChanged(){
   const l=ids();if(!l.length)return;
-  if(!accts[pid]?.salt&&col){leave();pid=at=l[0];return gate('enter')}
+  if(!accts[pid]?.salt&&col){leave();pid=at=l[0];return gate('loop')}
   if(!accts[at]?.salt)at=l.includes(readAcct())?readAcct():l[0];
-  if(mode==='enter')face();badge();
+  if(mode==='enter')face();badge();sail();
 }
 const readAcct=()=>{try{return localStorage.getItem('acct')}catch{return null}};
 async function putAcct(id,a){accts={...accts,[id]:a};fresh[id]=Date.now();await keepAcct(id,a)}
@@ -849,8 +1175,8 @@ G.addEventListener('submit',async e=>{
     await putAcct(id,a);await opened(id);at=id;unlock();
   }catch{bad('That didn’t work. Try again, or reload the page.')}
 });
-$('g-cancel').onclick=()=>{if(!locked){at=pid;unlock()}else gate('enter')};
-$('b-lock').onclick=()=>{revoke(pid);lockUp()};
+$('g-cancel').onclick=()=>{if(!locked){at=pid;unlock()}else gate('loop')};
+$('b-lock').onclick=()=>{revoke(pid);lockUp();gate('loop')};
 $('b-pass').onclick=()=>{flush();gate('edit')};
 $('b-admin').onclick=()=>{flush();gate('admin')};
 $('g-drop').onclick=async()=>{
@@ -858,7 +1184,7 @@ $('g-drop').onclick=async()=>{
   if(!sure){sure=true;$('g-drop').textContent='Press again to delete it and all its tasks';return}
   const id=pid, l=[...Object.keys(tasks).map(k=>col.doc(k)),...asks.map(q=>dbc('asks').doc(q.id)),...['map','gone','strings','layout','brain'].map(k=>dbc('ai').doc(k))];
   $('g-drop').disabled=true;
-  try{for(const d of l)await d.delete();await dropAcct(id);revoke(id);fresh[id]=Date.now();const x={...accts};delete x[id];accts=x;tasks={};leave();pid=at=ids()[0]||'main';try{localStorage.setItem('acct',at)}catch{}gate('enter')}
+  try{for(const d of l)await d.delete();await dropAcct(id);revoke(id);fresh[id]=Date.now();const x={...accts};delete x[id];accts=x;tasks={};leave();pid=at=ids()[0]||'main';try{localStorage.setItem('acct',at)}catch{}gate('loop')}
   catch{$('g-err').textContent='That didn’t work. Try again.'}
   $('g-drop').disabled=false;
 };
@@ -1008,13 +1334,15 @@ function readyGate(){
 const idb=(m,v,name='device')=>new Promise((ok,no)=>{const q=indexedDB.open('board',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('k',m).objectStore('k'), r=v?t.put(v,name):v===null?t.delete(name):t.get(name);r.onsuccess=()=>{q.result.close();ok(r.result)};r.onerror=()=>no(r.error)}});
 async function remember2(c){try{let k=await idb('readonly');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb('readwrite',k)}localStorage.setItem('device',JSON.stringify(await seal(k,c)))}catch{}}
 async function recall(){try{const d=JSON.parse(localStorage.getItem('device'));if(d){const c=await openSeal(await idb('readonly'),d);if(!cred||(c.t||0)>(cred.t||0))cred=c}}catch{}}
+const seaOk=()=>!!cred;
+const putSea=async o=>{try{localStorage.setItem('sea',JSON.stringify(o))}catch{}await warm();store?.collection('lock').doc('landing').set(o)};
 async function warm(){await recalled;if(!store&&cred){hook(cred);await store.sync()}}
 function hook(c){
   cred=c;remember2(c);store=github(c);
   store.collection('lock').onSnapshot(s=>{
     const next={...accts};s.docs.forEach(x=>{const d=x.data();if(d.salt)next[x.id]={...d}});
     for(const id in next)if(store.gone('lock/'+id))delete next[id];
-    accts=next;keepHere();acctsChanged();
+    accts=next;keepHere();const L=store.read('lock/landing');if(L){seaTake(L);try{localStorage.setItem('sea',JSON.stringify(L))}catch{}}acctsChanged();
   });
 }
 async function lockFor(pw){
@@ -1094,7 +1422,8 @@ if(location.hash.startsWith('#device=')){
   try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(8)))))), g=d.accts?sane(d.accts):okAcct(d)?{main:{...d}}:{};accts={...accts,...g};if(Object.keys(g).length)keepHere()}catch{}
   history.replaceState(null,'',location.pathname);
 }
-const recalled=recall();
+try{const o=JSON.parse(localStorage.getItem('sea'));seaTake(Array.isArray(o)?{pins:o}:o)}catch{}
+const recalled=recall();recalled.then(()=>sail());
 {const l=ids();at=pid=l.includes(readAcct())?readAcct():l[0]||'main';gate(l.length?'enter':'setup','',true);for(const id of l)skipOld(id);stayIn()}
 }
 </script>

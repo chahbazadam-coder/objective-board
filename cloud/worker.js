@@ -93,7 +93,7 @@ export class Board extends DurableObject {
     this.setMeta("admin", { salt: str(b.salt, 60), hash: await hex("admin:" + str(b.h, 100)) }); this.tellAll();
   }
   /* notes on the opening screen: only browsers that have signed in before can see or change them */
-  async api_landing(b) { await this.who(b.device, true); if (b.pins) { const v = JSON.stringify(b.pins); if (v.length > 2e5 || !Array.isArray(b.pins)) throw new Bad("Too big", 413); this.setMeta("landing", b.pins); } return { pins: this.meta("landing") || [] }; }
+  async api_landing(b) { await this.who(b.device, true); if (b.sea) { const sea = { pins: b.sea.pins, lines: b.sea.lines }; if (!Array.isArray(sea.pins) || !Array.isArray(sea.lines) || JSON.stringify(sea).length > 6e5) throw new Bad("Too big", 413); this.setMeta("landing", sea); } return { sea: this.meta("landing") || null }; }
 
   /* ---- each account's own AI */
   async api_key(b) {

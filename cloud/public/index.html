@@ -189,6 +189,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .gate:not(.loop) #sea{filter:blur(11px)}.gate:not(.shut) :is(#sea,#tag,.shore,#gate>.round,.gate>.round,#pins-sea,#paper,#sheet){display:none!important}.gate:not(.loop) :is(#tag,.shore,.gate>.round,#pins-sea,#paper,#sheet){opacity:0;pointer-events:none;visibility:hidden}
 .gate.shut{background:none}.gate form,.pick{position:relative;z-index:1}.pick{position:fixed;z-index:21}.gate.loop form{display:none}
 #sea.over{cursor:pointer}
+#sea-mix{position:fixed;z-index:3;left:0;top:0;width:60px;height:60px;opacity:0}#sea-mix:focus-visible{opacity:1}.gate:not(.shut) #sea-mix,.gate:not(.loop) #sea-mix{display:none}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:4px 12px;border-radius:10px;background:var(--ink);color:var(--flip);font-size:14px;font-weight:500;opacity:0;transition:opacity .15s;white-space:nowrap}
 .shore{position:fixed;left:0;right:0;bottom:0;padding:0 84px max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;transition:opacity .25s}.shore p{margin:0;font-size:14px;color:var(--dim)}
 .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:12px;pointer-events:auto}.mini button{display:grid;justify-items:center;gap:6px;width:84px;font-size:14px;font-weight:500;padding:4px 0;overflow-wrap:anywhere}.mini .ava{width:56px;height:56px}
@@ -257,7 +258,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}main{padding-bottom:76px}.tomap{align-self:start;display:flex;align-items:center;gap:11px;min-height:44px;margin:-14px 0 -8px;padding:0 14px 0 11px;border-radius:12px;font-size:18px;font-weight:600;letter-spacing:-.01em}.tomap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tools{display:grid;justify-items:end}.tools .meb{padding:4px 16px 4px 6px;border-radius:26px;background:var(--bg);max-width:200px}.tools .meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools .meb:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -1106,7 +1107,9 @@ let JAR=null, lift_=0;
 let isHere=()=>true, nudgeSoon=()=>{}, nudgeNow=()=>false; /* the online version fills these in */
 let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
 /* the same shuffled order everywhere: all ten show before any comes back */
-function turn(){const n=Math.floor(Date.now()/72e5);let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
+/* the hidden button at the top left picks another loop and jar, here only, until the next change */
+let picked=null;
+function turn(){const n=Math.floor(Date.now()/72e5);if(picked?.n===n)return picked.loop;let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
 function sail(){
   if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
   const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), wide=innerWidth<761?1:1.35, k=wide+'|'+turn()+JSON.stringify(l);
@@ -1138,6 +1141,7 @@ $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 $('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d)return;sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;nudgeSoon();const f=seaFit();board(d.a.id,(f.dx+d.x*f.z)/f.k,(f.dy+d.y*f.z)/f.k,R0*2*f.z/f.k)}else{tapped=[d,now];nudgeSoon(d.a.id,e.clientX,e.clientY)}};
 $('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();if(nudgeNow(b.dataset.drop,q.left+q.width/2,q.top+q.height/2))return;board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
 $('sea-add').onclick=()=>gate('add');
+$('sea-mix').onclick=()=>{const other=i=>(i+1+Math.floor(Math.random()*9))%10,a=turn(),b=window.jarNow?.()??0;picked={n:Math.floor(Date.now()/72e5),loop:other(a),jar:other(b)};sail()};
 async function board(id,x,y,size){
   at=id;try{localStorage.setItem('acct',id)}catch{}
   if(await skip(id).catch(()=>false)){if(at===id&&mode==='loop')unlock();return}
@@ -1452,7 +1456,7 @@ class Jar{
 }
 
 let jar=null, wanted=null, room_=[], myPeer=null, mic=null, muted=false, ears=null, joining=false;const calls={};
-const jarTurn=()=>(turn()*3+Math.floor(Date.now()/72e5)%2*5+1)%10; /* its own order, changing with the loops every two hours */
+const jarTurn=()=>picked?.n===Math.floor(Date.now()/72e5)?picked.jar:(turn()*3+Math.floor(Date.now()/72e5)%2*5+1)%10;window.jarNow=()=>jarTurn(); /* its own order, changing with the loops every two hours */
 const face_=id=>{const a=accts[id]||{};return{shape:shapeOf(a),dark:a.dark!==false}};
 function jarShow(){if(!jar||jar.i!==jarTurn()){const was=jar?.in||[];jar=new Jar(jarTurn());for(const d of was)if(!d.out)jar.add(d.a,d.key)}}
 JAR={
@@ -1646,7 +1650,7 @@ const mixDeck=Deck(()=>nextSong());
 const humDeck=(()=>{
   const F=6;let el=null,g=null,master=null,c=null,now=0,turn=0;const me={id:null,blocked:false,loading:false,
     get on(){return!!me.id&&!!el&&!el[now].paused&&c.state==='running'},
-    vol(){master?.gain.setTargetAtTime(me.id?level():0,c.currentTime,.12)},
+    vol(){master?.gain.setTargetAtTime(me.id?Math.min(1,mus.vol**.7)*(myPeer?.3:1):0,c.currentTime,.12)},
     stop(){turn++;const was=me.id;me.id=null;me.blocked=me.loading=false;if(was&&el){me.vol();const t=turn;setTimeout(()=>{if(t===turn)el.forEach(a=>a.pause())},600)}musicDraw()},
     wake(){if(c&&c.state!=='running')c.resume().then(musicDraw).catch(()=>{});if(me.blocked){me.blocked=false;begin(now,1.2).catch(()=>{me.blocked=true})}},
     async go(id){const s=songs.find(x=>x.id===id);if(!s)return me.stop();const t=++turn;me.id=id;me.loading=true;musicDraw();
@@ -1685,7 +1689,7 @@ function musicDraw(){
   const on=sounding();$('sound').innerHTML=SPK+(on?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"></path></svg>':'<path d="M16 9.500l5 5M21 9.500l-5 5"></path></svg>');$('sound').setAttribute('aria-label',on?'Music, playing':'Music, not playing');
   const M=$('music');if(M.hidden)return;const mix=ofKind('mix'), can=!!me_(), now=songs.find(s=>s.id===mixDeck.id);
   const row=(k,t,sub)=>`<div class="mrow"><span>${t}<small>${sub}</small></span><button type="button" role="switch" aria-checked="${!!mus[k]}" aria-label="${t}" data-sw="${k}"><i></i></button></div>`, act=(d,t)=>`<button type="button" class="madd" ${d}>${t}</button>`;
-  const h=row('brown','Brown noise',humDeck.loading?'Loading':'On loop')
+  const h=row('brown','Brown noise',!brownFile()?'Not on the server':humDeck.loading?'Loading':humDeck.blocked?'Click anywhere to start':'On loop')
     +row('mix','Shuffle',now?esc(now.name):mix.length?mix.length+(mix.length===1?' song':' songs'):'No songs yet')+(can?act('data-up="mix"','Add MP3s'):'')+(mus.mix&&mix.length>1?act('data-next','Next song'):'')
     +(mix.length?`<ul>${mix.map(s=>`<li class="${s===now?'now':''}"><button type="button" data-song="${s.id}">${esc(s.name)}</button>${can?`<button type="button" data-rid="${s.id}" aria-label="Remove ${esc(s.name)}">×</button>`:''}</li>`).join('')}</ul>`:'')
     +(adding?`<p>${esc(adding)}</p>`:'')+(can?'':'<p>Open your droplet to add songs.</p>');

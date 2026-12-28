@@ -1113,7 +1113,7 @@ function fx(t){FX=FX.filter(f=>t-f.t0<f.life);for(const f of FX){const u=t-f.t0,
 /* ---------- a droplet on its journey. A journey is a list of legs; x,y is where its foot touches ---------- */
 const FACES=[[0,1],[3,0],[6,1],[9,0],[7,1]];
 class Actor{
-  constructor(j,sc){this.j=j;this.sc=sc;this.face={shape:FACES[j%5][0],dark:!!FACES[j%5][1]};this.sm=1;this.legs=sc.legs;this.i=-1;this.x=sc.start[0];this.y=sc.start[1];this.fx=this.x;this.fy=this.y;this.hop=0;this.rot=0;this.laps=0;this.sq=0;this.big=1;this.go=j*sc.gap;this.out=true;this.name=''}
+  constructor(j,sc){this.j=j;this.sc=sc;const R_=[sc,...(sc.more||[])],r=R_[j%R_.length];this.home=r.start;this.face={shape:FACES[j%5][0],dark:!!FACES[j%5][1]};this.sm=1;this.legs=r.legs;this.i=-1;this.x=r.start[0];this.y=r.start[1];this.fx=this.x;this.fy=this.y;this.hop=0;this.rot=0;this.laps=0;this.sq=0;this.big=1;this.go=j*sc.gap;this.out=true;this.name=''}
   next(t){this.i=(this.i+1)%this.legs.length;if(!this.i)this.laps++;this.u=0;this.d=0;this.fx=this.x;this.fy=this.y;this.w=null;const l=this.legs[this.i];this.name=l.n||'';l.enter?.(this,t);if(l.k==='jump'){const q=typeof l.to==='function'?l.to(this,t+l.d):l.to;this.tx=q[0];this.ty=q[1]}}
   step(dt,t){
     if(this.out){if(t<this.go)return;this.out=false;this.next(t)}
@@ -1193,6 +1193,7 @@ const cageY=t=>{const p=frac(t/14);return 1730-970*(p<.2?0:p<.5?ease((p-.2)/.3):
 const cartX=(k,t)=>3300-((t*250+k*500)%3500);
 const CH=sm([[3072,1046],[3118,1150],[3010,1262],[3118,1380],[3012,1500],[3070,1620],[2990,1700],[2960,1712]],8);
 const onGear=(n,a1,dir)=>({k:'on',n:'gear',b:.25,enter(a,t){const G=GS[n];a.a0=Math.atan2(a.y-G[1],a.x-G[0]);a.t0=t;a.need=((dir*(a1-a.a0))%P2+P2)%P2},pos(a,t){const G=GS[n],b=a.a0+G[3]*(t-a.t0);return[G[0]+(G[2]+1)*cos(b),G[1]+(G[2]+1)*sin(b),b+PI/2]},end:(a,t)=>abs(GS[n][3])*(t-a.t0)>=a.need});
+const FLUE=way(sm([[300,236],[330,150],[480,110],[700,150],[900,220],[985,262]],10));
 const arch=(x,y,w,h)=>[[x,y+h],[x,y+w/2],...Array.from({length:13},(_,i)=>[x+w/2-cos(i*PI/12)*w/2,y+w/2-sin(i*PI/12)*w/2]),[x+w,y+h]];
 WORLDS.push({name:'Steamworks',sub:'Up the pit lift, across the rocking beam, round the flywheel, through the boiling jar, over three gears, under the press, and home on the mine line.',start:[215,1712],gap:12,
   back(){
@@ -1332,12 +1333,28 @@ WORLDS.push({name:'Steamworks',sub:'Up the pit lift, across the rocking beam, ro
     {k:'slide',p:CH.slice(1),v0:200,g:500,max:560},
     {k:'wait',til(a,t){for(let k=0;k<7;k++)if(abs(cartX(k,t)-2960)<5){a.k=k;return true}return false}},
     {k:'on',n:'cart',b:.2,pos:(a,t)=>[cartX(a.k,t),1716+sin(t*19+a.k)*1.2],end:(a,t)=>cartX(a.k,t)<=216}
-  ]});
+  ],
+  more:[{start:[1380,GY],legs:[
+    {k:'walk',p:[[427,GY]],v:130},
+    {k:'walk',p:[[427,1176]],v:110,h:4,st:22},
+    {k:'walk',p:[[300,1176]],v:90},
+    {k:'wait',hide:true,still:true,s:1.6},
+    {k:'move',small:true,z:1,d:5.6,enter(a,t){a.x=a.fx=300;a.y=a.fy=236;puff(300,230,t,3)},fn:(f,a,t)=>{const p=pt(FLUE,ease(f)*FLUE.len);return[p[0]+sin(t*2.2+a.j)*10*sin(f*PI),p[1]+cos(t*1.7+a.j)*8*sin(f*PI),sin(t*2)*.4]}},
+    {k:'slide',p:[[1035,286],[1062,332],[1470,456]],v0:120,g:480,max:520},
+    {k:'jump',to:[1530,426],h:50,d:.5},
+    {k:'walk',p:[[1594,426]],v:90},
+    {k:'jump',to:[1692,540],h:40,d:.6},
+    {k:'jump',to:[1796,1092],h:30,d:.9,spin:1},
+    {k:'walk',p:[[1811,1092]],v:80},
+    {k:'walk',p:[[1811,GY]],v:120,h:4,st:22},
+    {k:'walk',p:[[1380,GY]],v:120}
+  ]}]});
 }
 /* ---------- Night city: tubes, sky cars, a plasma jar, the monorail and the underground ---------- */
 {
 const GY=1500,JX=1600;
 const T1=sm([[300,1736],[300,1500],[300,640],[312,580],[360,548],[440,548]],8),T3=sm([[2170,560],[2250,580],[2292,700],[2310,900],[2350,994],[2400,1014]],8),T2=sm([[3080,1008],[3124,1028],[3130,1100],[3130,1560],[3110,1650],[3030,1712],[2900,1736]],8);
+const upX=(k,t)=>3520-((t*200+750+k*640)%3840),podX=(k,t)=>((t*120+k*700)%3500)-150;
 const carX=(k,t)=>((t*250+k*640)%3840)-320, monoX=(n,t)=>((t*300+n*1900)%3800)-300, subX=(n,t)=>3700-((t*430+n*2050)%4100);
 /* a tower: body, then windows punched out in a pattern */
 function tower(x,y,w,o={}){const h=GY-y,st=o.st||0,sd=o.seed||1;B(x,y,w,h,4.5);clip(box(x,y,w,h),()=>{g.fillStyle=INK;g.beginPath();
@@ -1444,7 +1461,23 @@ WORLDS.push({name:'Night city',sub:'Up the glass tube, across the sky by car, ro
     {k:'slide',n:'tube',p:T2.slice(1),v0:260,g:500,max:620},
     {k:'wait',til(a,t){for(let n=0;n<2;n++)if(abs(subX(n,t)+190-2900)<8){a.k=n;return true}return false}},
     {k:'on',b:.2,pos:(a,t)=>[subX(a.k,t)+190-(a.j%5)*24+48,1734],end:(a,t)=>subX(a.k,t)+190<=330}
-  ]});
+  ],
+  more:[{start:[2960,628],legs:[
+    {k:'jump',to:[2990,580],h:30,d:.4},
+    {k:'wait',til(a,t){for(let k=0;k<6;k++)if(abs(upX(k,t+.8)-2990)<7){a.k=k;return true}return false}},
+    {k:'jump',to:(a,t)=>[upX(a.k,t)-4,272],h:90,d:.8},
+    {k:'on',n:'car2',b:.01,pos:(a,t)=>[upX(a.k,t)-4,272+sin(t*2+a.k+9)*3],end:(a,t)=>upX(a.k,t)<=1192},
+    {k:'jump',to:[1150,378],h:30,d:.4},
+    {k:'slide',p:[[1190,420]],v0:100,g:400,max:300},
+    {k:'jump',to:[1242,GY],h:20,d:1.3,spin:2,exit(a,t){puff(a.x,GY,t,3)}},
+    {k:'wait',til(a,t){for(const k of[1,3])if(abs(podX(k,t+.4)-1250)<6){a.k=k;return true}return false}},
+    {k:'jump',z:1,to:(a,t)=>[podX(a.k,t),GY-4],h:40,d:.4},
+    {k:'on',z:1,b:.01,pos:(a,t)=>[podX(a.k,t),GY-4],end:(a,t)=>podX(a.k,t)>=2880},
+    {k:'jump',to:[2930,GY],h:40,d:.5},
+    {k:'walk',p:[[2990,GY]],v:90},
+    {k:'wait',hide:true,still:true,s:2.4},
+    {k:'walk',p:[[2960,628]],v:70,enter(a){a.x=a.fx=3020;a.y=a.fy=628}}
+  ]}]});
 function arch_(x,y,w,h){return[[x,y+h],[x,y+w/2],...Array.from({length:13},(_,i)=>[x+w/2-cos(i*PI/12)*w/2,y+w/2-sin(i*PI/12)*w/2]),[x+w,y+h]]}
 }
 /* ---------- 1. Dragon court ---------- */
@@ -1584,12 +1617,24 @@ WORLDS.push({name:'Dragon court',sub:'They ride the dragon into the urn, drift d
     {k:'on',b:.35,pos:(a,t)=>{const p=bucket(a.k,t);return[p[0],p[1]+10]},end:(a,t)=>bucket(a.k,t)[2]-a.a0>=3.05,enter(a,t){splash(a.x,1596,t,5,120)}},
     {k:'jump',to:[2850,1230],h:46,d:.5},{k:'walk',p:[[2990,1230]],v:110},{k:'wait',s:.8},
     {k:'move',n:'fly',d:14,fn:(f,a,t)=>{const p=pt(FLY,ease(f)*FLY.len);return[p[0]+sin(t*.9+a.j)*10*sin(f*PI),p[1]+(1-abs(1-2*f))*-0]},exit(a,t){a.sc.bong=t}}
-  ]});
+  ],
+  more:[{start:[410,1744],legs:[
+    ...[[470,1760],[528,1738],[586,1760],[644,1738],[702,1760],[760,1738],[818,1760]].map(q=>({k:'jump',to:q,h:36,d:.45})),
+    {k:'jump',to:[912,1552],h:90,d:.7},
+    {k:'walk',p:[[2036,1552],[2044,1566]],v:125},
+    {k:'walk',z:1,p:[[2130,1478],[2225,1446],[2320,1478],[2410,1568]],v:100},
+    {k:'walk',p:[[2440,1552],[2600,1552]],v:110},
+    {k:'jump',to:[2640,1504],h:50,d:.5},
+    {k:'walk',p:[[700,1504]],v:135},
+    {k:'jump',to:[640,1584],h:60,d:.6},
+    {k:'jump',to:[410,1744],h:80,d:.8}
+  ]}]});
 }
 /* ---------- Jar works: a factory cut open. Up the bucket lift, along the line, into the great jar, bottled, washed and back ---------- */
 {
 const GY=1500,F3=640,F2=1140,B1=590,B2=1090,B3=1450,JX=1600;
 const bucketY=(k,t)=>1486-((t*130+k*116)%928), jarX=(k,t)=>1452+((t*105+k*152)%1216);
+const fk=t=>{const u=frac(t*.035),x=u<.5?400+u*2*2200:2600-(u-.5)*2*2200,d=u<.5?1:-1;return[x+d*71,1760-(30+26*sin(t*.9))-36]};
 const CHT=sm([[2622,1104],[2690,1150],[2700,1250],[2640,1330],[2580,1400],[2540,1450]],8);
 const belt=(x0,x1,y,t,dir,fl)=>{B(x0,y,x1-x0,16,3.5);g.setLineDash([16,11]);g.lineDashOffset=-t*dir;L([[x0+8,y+3],[x1-8,y+3]],2.5);g.setLineDash([]);for(let x=x0+12;x<=x1-10;x+=(x1-x0-22)/Math.round((x1-x0)/90))AT(x,y+8,t*dir/8,1,1,()=>{O(0,0,7,2.5);L([[-7,0],[7,0]],1.6)})};
 const legs_=(x0,x1,y,fl)=>{for(let x=x0+30;x<x1;x+=170){L([[x-10,y+16],[x-14,fl]],3.5);L([[x+10,y+16],[x+14,fl]],3.5);L([[x-12,(y+fl)/2+8],[x+12,(y+fl)/2+8]],2)}};
@@ -1654,6 +1699,7 @@ WORLDS.push({name:'Jar works',sub:'The bucket lift, the top line with its scanne
     earth(GY,{seed:2,n:60,skip:(x,y)=>x>240&&x<2800&&y<1780});g.fillStyle=BG;g.fillRect(240,1540,2560,220);L([[240,1540],[2800,1540],[2800,1760],[240,1760],[240,1540]],4);
     hatch(box(240,1540,2560,220),11,1.25,.08,1.4);
     for(let x=320;x<2700;x+=330){if(x>1200&&x<1700)continue;L([[x,1560],[x,1760]],4);L([[x+230,1560],[x+230,1760]],4);for(const y of[1620,1690])B(x,y,230,8,3);for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(hsh(x+r,c)>.25)jarS(x+34+c*54,[1620,1690,1760][r],true,hsh(c,x+r)>.5)}
+    for(const x of[2766,446]){B(x-4,GY-2,28,46,0,1);L([[x-4,GY],[x-4,1542]],3);L([[x+24,GY],[x+24,1542]],3);ladder(x,GY,1760,20)}
     for(let x=400;x<2800;x+=420){L([[x,1540],[x,1562]],2);S([[x-14,1562],[x+14,1562],[x+20,1578],[x-20,1578]],2.5)}
   },
   front(){
@@ -1724,7 +1770,18 @@ WORLDS.push({name:'Jar works',sub:'The bucket lift, the top line with its scanne
     {k:'slide',p:CHT.slice(1),v0:200,g:500,max:520},
     {k:'move',n:'line3',d:14.6,fn:(f,a,t)=>{const x=2520-f*2080;a.hide=(x>1890&&x<2212)||(x>1098&&x<1412);return[x,B3,0]}},
     {k:'jump',to:[340,1470],h:30,d:.4},{k:'walk',p:[[262,1470]],v:80}
-  ]});
+  ],
+  more:[{start:[380,1760],legs:[
+    {k:'wait',til:(a,t)=>frac(t*.035)<.02},
+    {k:'jump',to:(a,t)=>fk(t),h:60,d:.5},
+    {k:'on',b:.01,pos:(a,t)=>fk(t),end:(a,t)=>{const u=frac(t*.035);return u>=.485&&u<.6}},
+    {k:'jump',to:[2716,1760],h:70,d:.6},
+    {k:'walk',p:[[2776,1760]],v:90},
+    {k:'walk',p:[[2776,GY]],v:120,h:4,st:22},
+    {k:'walk',p:[[456,GY]],v:135},
+    {k:'walk',p:[[456,1760]],v:120,h:4,st:22},
+    {k:'walk',p:[[380,1760]],v:90}
+  ]}]});
 }
 /* ---------- Lighthouse bay: fired from the pier to the light, down the rope to the ship, off the plank, and home by submarine ---------- */
 {
@@ -1840,12 +1897,25 @@ WORLDS.push({name:'Lighthouse bay',sub:'Shot from the cannon to the light, round
     {k:'wait',n:'swim',z:-1,til:(a,t)=>frac(t/24)<.1},
     {k:'on',n:'sub',b:.4,pos:(a,t)=>[subX(t)+(a.j%3-1)*50,1560+sin(t*1.4)*5+R],end:(a,t)=>{const p=frac(t/24);return p>.51&&p<.6},small:true},
     {k:'move',n:'swim',z:-1,d:.8,fn:(f,a)=>[lerp(a.fx,1060,ease(f)),lerp(a.fy,1558,ease(f))]}
-  ]});
+  ],
+  more:[{start:[720,QY-10],legs:[
+    {k:'walk',p:[[700,QY-10],[640,1000],[520,800],[330,642],[296,640]],v:120},
+    {k:'wait',til(a,t){for(let k=0;k<4;k++)if(abs((t*.6+k*PI/2)%P2-2.5)<.04){a.k=k;return true}return false}},
+    {k:'on',n:'sail',z:1,b:.4,enter(a,t){a.t0=t},pos:(a,t)=>{const th=t*.6+a.k*PI/2;return[200+22*cos(th)+120*sin(th),470+22*sin(th)-120*cos(th)+19,0]},end:(a,t)=>.6*(t-a.t0)>=4.2},
+    {k:'jump',to:[339,QY-594],h:70,d:.9,spin:1},
+    {k:'jump',to:[407,QY-330],h:40,d:.7},
+    {k:'jump',to:[564,QY-370],h:70,d:.7},
+    {k:'jump',to:[812,860],h:110,d:.9},
+    {k:'walk',p:[[1070,860]],v:100},
+    {k:'jump',to:[1004,QY-10],h:10,d:.8,spin:1},
+    {k:'walk',p:[[720,QY-10]],v:110}
+  ]}]});
 }
 /* ---------- Moon base: up the gantry, out of the rocket's nose, over the cabins, up through the garden jar, down the wire, a rover ride, and home by the tunnel ---------- */
 {
 const GY=1400,RX=560,JX=1600,TY=1738;
 const liftY=t=>{const p=frac(t/10);return GY-700*(p<.1?0:p<.5?ease((p-.1)/.4):p<.6?1:1-ease((p-.6)/.4))};
+const hop=t=>{const p=frac(t/24),Y0=300,L=[740,GY-26],Rp=[1880,GY],e=(a,b)=>ease((p-a)/(b-a));return p<.12?L:p<.24?[740,lerp(L[1],Y0,e(.12,.24))]:p<.4?[lerp(740,1880,e(.24,.4)),Y0]:p<.52?[1880,lerp(Y0,GY,e(.4,.52))]:p<.62?Rp:p<.74?[1880,lerp(GY,Y0,e(.62,.74))]:p<.9?[lerp(1880,740,e(.74,.9)),Y0]:[740,lerp(Y0,L[1],e(.9,1))]};
 const roverX=t=>2640+260*sin(t*.35), podX=(k,t)=>3100-((t*260+k*970)%2900);
 const CAB=sm([[1604,452],[1800,640],[2000,790],[2190,890]],8),ZIP=CAB.map(p=>[p[0],p[1]+48]);
 const J=[[1480,1376],[1470,1356],[1470,700],[1490,650],[1530,590],[1530,560],[1500,560],[1494,540],[1706,540],[1700,560],[1670,560],[1670,590],[1710,650],[1730,700],[1730,1356],[1720,1376]];
@@ -1941,6 +2011,8 @@ WORLDS.push({name:'Moon base',sub:'Up the gantry, out of the rocket\u2019s nose,
     ink(()=>{L([[1604,512],[1604,440]],4.5);L([[1590,470],[1618,470]],2.5)});
     S([[1436,GY-22],[1436,GY-96],[1452,GY-110],[1470,GY-110],[1470,GY-22]],4);K(sm([[1444,GY-30],[1444,GY-84],[1456,GY-96],[1464,GY-96],[1464,GY-30]],2,true));
     ink(()=>L(CAB,3));
+    S([[1764,GY-22],[1764,GY-96],[1748,GY-110],[1730,GY-110],[1730,GY-22]],4);K(sm([[1756,GY-30],[1756,GY-84],[1744,GY-96],[1736,GY-96],[1736,GY-30]],2,true));
+    EL(1880,GY+12,64,12,3.5);L([[1866,GY+6],[1866,GY+18]],3);L([[1894,GY+6],[1894,GY+18]],3);L([[1866,GY+12],[1894,GY+12]],3);B(712,GY-30,56,5,0,2);
   },
   front(){
     L(J,6,true);D(.45,()=>{L([[1488,720],[1488,1300]],5);L([[1504,760],[1504,960]],2.5)});
@@ -1969,6 +2041,7 @@ WORLDS.push({name:'Moon base',sub:'Up the gantry, out of the rocket\u2019s nose,
     D(.6,()=>{for(let i=0;i<5;i++){const u=frac(t*.7+i/5);L([[242+i*10,1630-u*200],[242+i*10,1606-u*200]],2)}});
     drawActors(-1);
     rover(roverX(t),t,cos(t*.35)>=0?1:-1);
+    {const h=hop(t),p=frac(t/24),fly=h[1]<(h[0]<1000?GY-28:GY-2);AT(h[0],h[1],fly?sin(t*3)*.04:0,1,1,()=>{for(const d of[-1,0,1]){L([[d*30,-16],[d*44,-2]],3.5);L([[d*44-8,-2],[d*44+8,-2]],3)}if(fly){const f=10+abs(sin(t*30))*22;S([[-12,-10],[0,-10+f+18],[12,-10]],2.5)}S(sm([[-58,-22],[-40,-40],[40,-40],[58,-22],[40,-12],[-40,-12]],4,true),4);S(sm([[-26,-40],[-20,-62],[20,-62],[26,-40]],4),3.5);for(const d of[-36,-12,12,36])O(d,-26,4,2,frac(t*2+d)<.5?2:1)})}
     /* the wire's pulleys */
     ink(()=>{for(const a of inLeg('zip')){L([[a.x,a.y-48],[a.x,a.y-36]],2.5);O(a.x,a.y-50,5,2,1)}});
   },
@@ -2000,7 +2073,15 @@ WORLDS.push({name:'Moon base',sub:'Up the gantry, out of the rocket\u2019s nose,
     {k:'jump',to:[262,TY],h:50,d:.6},
     {k:'move',d:2.4,fn:(f,a,t)=>[262+sin(f*9)*8,TY-(TY-GY)*ease(f),sin(f*9)*.2],exit(a,t){puff(262,GY,t,3)}},
     {k:'walk',p:[[300,GY]],v:70}
-  ]});
+  ],
+  more:[{start:[1820,GY],legs:[
+    {k:'walk',p:[[1784,GY],[1762,GY-22],[1738,GY-22]],v:100},
+    {k:'walk',z:-1,p:[[1700,1338],[1600,1330],[1500,1338],[1466,GY-22]],v:80,h:8},
+    {k:'walk',p:[[1440,GY-22],[1418,GY],[812,GY],[782,GY-26],[744,GY-26]],v:125},
+    {k:'wait',til:(a,t)=>frac(t/24)<.09},
+    {k:'on',n:'hop',z:1,b:.3,pos:(a,t)=>{const h=hop(t);return[h[0],h[1]-54]},end:(a,t)=>{const p=frac(t/24);return p>=.53&&p<.6}},
+    {k:'jump',to:[1820,GY],h:50,d:.55,exit(a,t){puff(a.x,GY,t,3)}}
+  ]}]});
 }
 /* ---------- Castle: flung by the trebuchet onto the tower, along the wall, up the keep, into the jar on its roof, out of the gargoyle, down the well and home by boat under the stones ---------- */
 {
@@ -2167,7 +2248,23 @@ WORLDS.push({name:'Castle',sub:'Flung by the trebuchet onto the tower, along the
     {k:'wait',til:(a,t)=>{const p=frac(t/16);return p<.54||p>.985}},
     {k:'walk',p:[[690,GY]],v:120},
     {k:'walk',p:[[300,GY]],v:115}
-  ]});
+  ],
+  more:[{start:[2560,GY],legs:[
+    {k:'walk',p:[[2606,GY]],v:90},
+    {k:'on',n:'wheel',b:.5,enter(a,t){a.t0=t},pos:(a,t)=>{const an=PI*.82+.7*(t-a.t0);return[2700+100*cos(an),1400+100*sin(an)+10]},end:(a,t)=>.7*(t-a.t0)>=1.75},
+    {k:'jump',to:[2582,GY-116],h:60,d:.7},
+    {k:'wait',til:(a,t)=>sin(t*.4)>.965},
+    {k:'jump',to:(a,t)=>[2470,900+260*(.5+.5*sin(t*.4))],h:150,d:.9},
+    {k:'on',b:.01,pos:(a,t)=>[2470,900+260*(.5+.5*sin(t*.4))],end:(a,t)=>sin(t*.4)<-.975},
+    {k:'jump',to:[2362,660],h:120,d:.9,spin:1},
+    {k:'walk',p:[[2214,660]],v:100},
+    {k:'jump',to:[2168,WY],h:40,d:.9},
+    {k:'walk',p:[[1792,WY]],v:120},
+    {k:'jump',to:[1972,GY],h:90,d:1.1,spin:1,exit(a,t){puff(a.x,GY,t,3)}},
+    {k:'walk',p:[[2290,GY]],v:110},
+    {k:'wait',hide:true,still:true,s:1.2},
+    {k:'walk',p:[[2560,GY]],v:100,enter(a){a.x=a.fx=2394;a.y=a.fy=GY}}
+  ]}]});
 }
 /* ---------- Alchemist's cellar: down the funnel and the glass coil, boiled in the retort, over the swan neck into the great jar, across the test tubes and the scales, down the scroll and home by toy train ---------- */
 {
@@ -2320,7 +2417,21 @@ WORLDS.push({name:'Alchemist\u2019s cellar',sub:'Up the ladder, down the funnel 
     {k:'jump',to:(a,t)=>[wagonX(a.k,t),GY-22],h:40,d:.45},
     {k:'on',b:.01,pos:(a,t)=>[wagonX(a.k,t),GY-22],end:(a,t)=>wagonX(a.k,t)<=330},
     {k:'jump',to:[262,GY],h:60,d:.6}
-  ]});
+  ],
+  more:[{start:[2200,GY],legs:[
+    {k:'walk',p:[[2756,GY]],v:110},
+    {k:'jump',to:[2800,GY-62],h:50,d:.5},{k:'jump',to:[2866,GY-53],h:30,d:.4},
+    {k:'jump',to:[2912,BY-25],h:120,d:.8},
+    {k:'jump',to:[2900,930],h:150,d:.95},
+    {k:'walk',p:[[2224,930]],v:110},
+    {k:'jump',to:[2184,760],h:90,d:.8},
+    {k:'walk',p:[[2530,760]],v:110},
+    {k:'jump',to:(a,t)=>[2560,531+sin(t*.7)*4],h:120,d:.85},
+    {k:'move',d:3.6,fn:(f,a,t)=>{const x=lerp(2560,2896,f),l=x-2666;return[x,560+(l<40?-29:lerp(-29,4,(l-40)/194))+sin(t*.7)*4-abs(sin(f*PI*9))*8,0]}},
+    {k:'jump',to:[3045,580],h:70,d:.7},
+    {k:'jump',to:[3134,GY],h:20,d:1,spin:1,exit(a,t){puff(a.x,GY,t,3)}},
+    {k:'walk',p:[[2200,GY]],v:125}
+  ]}]});
 const T1W=way(T1);
 }
 /* ---------- Mountain railway: up the rack line, into the hot spring jar on the summit, down the ice run, and home through the mine ---------- */
@@ -2362,6 +2473,7 @@ WORLDS.push({name:'Mountain railway',sub:'Up the rack line over the viaduct, int
         for(const[x,y,s,a]of[[1400,1400,1,-.2],[1440,1410,1.5,.1],[1480,1414,.9,.4],[1760,1420,1.3,-.3],[1800,1404,1.8,.2],[1830,1400,1,.5]])AT(x,y,a,s,s,()=>{S([[-9,0],[-9,-34],[0,-48],[9,-34],[9,0]],0);g.strokeStyle=INK;L([[0,-48],[0,0]],1.2);L([[-9,-34],[0,-28],[9,-34]],1.2);g.strokeStyle=BG});
         S(sm([[1540,1412],[1530,1340],[1570,1290],[1640,1286],[1690,1320],[1700,1412]],5),0)}));
       for(const d of[-1,1]){O(1612+d*20,1330,11,2.5);L([[1604+d*20,1332],[1620+d*20,1332]],2.5)}K([[1606,1346],[1618,1346],[1612,1356]]);D(.7,()=>{for(let i=0;i<5;i++)L([[1560+i*26,1370],[1556+i*26,1396]],2)});L(sm([[1596,1366],[1612,1374],[1628,1366]],3),2.5)}
+    g.lineCap='butt';L([[1836,1326],[2000,1268],[2200,1190],[2352,1140]],66);g.lineCap='round';B(1482,1396,44,GY-1396,0,2);ink(()=>ladder(1494,1404,1598,20));
     /* viaduct over the gorge */
     {const dk=x=>{let a=TRK[0];for(const p of TRK)if(abs(p[0]-x)<abs(a[0]-x))a=p;return a[1]};
       L(sm([[748,1404],[770,1440],[800,1452],[880,1452],[912,1300]],3),0);D(.7,()=>{for(let i=0;i<6;i++)L([[786+i*16,1436+((i*7)%3)*6],[794+i*16,1436+((i*7)%3)*6]],2.5)});
@@ -2391,7 +2503,7 @@ WORLDS.push({name:'Mountain railway',sub:'Up the rack line over the viaduct, int
     g.lineCap='butt';L(BOB.map(p=>[p[0],p[1]+4]),36);g.strokeStyle=BG;L(BOB.map(p=>[p[0],p[1]+4]),28);g.strokeStyle=INK;g.lineCap='round';D(.4,()=>L(BOB.map(p=>[p[0],p[1]+12]),2));
     S([[1722,716],[1722,690],[1748,690],[1760,716]],3.5);
     /* ground, lake, earth and mine */
-    L([[0,GY],[2800,GY]],5);g.fillStyle=BG;g.fillRect(0,GY+2,W,20);earth(1520,{seed:12,n:90});
+    L([[0,GY],[2800,GY]],5);g.fillStyle=BG;g.fillRect(0,GY+2,W,20);earth(1520,{seed:12,n:90});ink(()=>ladder(1494,1500,1598,20));
     g.fillStyle=BG;g.fillRect(2800,GY-2,400,86);L(sm([[2800,GY],[2806,1560],[2840,1584],[3200,1584]],4),4.5);D(.5,()=>{for(let y=1524;y<1580;y+=18)for(let x=2816+(y%36?0:20);x<3200;x+=46)L([[x,y],[x+20,y]],2)});
     B(2790,GY-10,170,10,4);for(const x of[2830,2890,2950])L([[x,GY],[x,1560]],5);
     /* mine tunnel along the cart line, props, lamps */
@@ -2456,7 +2568,18 @@ WORLDS.push({name:'Mountain railway',sub:'Up the rack line over the viaduct, int
     {k:'jump',to:(a,t)=>{const p=pt(CW,cartD(a.k,t));return[p[0],p[1]-22]},h:36,d:.4},
     {k:'on',b:.01,pos:(a,t)=>{const p=pt(CW,cartD(a.k,t));return[p[0]+sin(p[2]+PI)*22,p[1]+cos(p[2]+PI)*-22,p[2]+PI]},end:(a,t)=>cartD(a.k,t)>=CW.len-118},
     {k:'jump',to:[210,GY],h:60,d:.6}
-  ]});
+  ],
+  more:[{start:[2000,1700],legs:[
+    {k:'walk',p:[[1504,1700]],v:110},
+    {k:'walk',p:[[1504,1404]],v:110,h:4,st:22},
+    {k:'walk',p:[[1540,1410],[1700,1412],[1836,1326]],v:90},
+    {k:'walk',p:[[2000,1268],[2200,1190],[2338,1146]],v:110},
+    {k:'jump',to:[2384,flankR(2384)],h:40,d:.5},
+    {k:'slide',p:[[2738,flankR(2738)],[2760,GY]],v0:120,g:300,max:430,exit(a,t){puff(a.x,GY,t,3)}},
+    {k:'walk',p:[[2700,GY]],v:100},
+    {k:'walk',p:[[2700,1700]],v:120,h:4,st:22},
+    {k:'walk',p:[[2000,1700]],v:120}
+  ]}]});
 }
 /* ---------- Circus: up the rope ladder, across on the trapeze, the high dive into the jar, out of the cannon, back along the wire and down the slide ---------- */
 {
@@ -2564,7 +2687,20 @@ WORLDS.push({name:'Circus',sub:'Up the rope ladder, across on the trapeze, the h
     {k:'move',n:'wire',d:12.5,fn:(f,a,t)=>[lerp(2040,1168,f),760+sin(f*PI)*16,sin(t*3.4+a.j)*.16]},
     {k:'slide',p:SLD,v0:150,g:470,max:560},
     {k:'walk',p:[[300,GY]],v:125}
-  ]});
+  ],
+  more:[{start:[2740,GY],legs:[
+    {k:'walk',p:[[2772,GY],[2790,GY-22]],v:90},
+    {k:'wait',til:(a,t)=>abs((t*.5)%P2-2.55)<.05},
+    {k:'on',n:'horse',b:.5,pos:(a,t)=>{const an=t*.5;return[2930+cos(an)*140,1380+sin(t*2)*16+sin(an)*10-30]},end:(a,t,u)=>u>=12.4},
+    {k:'jump',to:[3090,GY-22],h:70,d:.7},
+    {k:'wait',til:(a,t)=>frac(t*.3)<.03},
+    {k:'jump',to:[3159,1452],h:30,d:.3},
+    {k:'on',b:.01,pos:(a,t)=>{const u=frac(t*.3),h=u<.25?ease(u/.25):1-ease((u-.25)/.75);return[3159,1450-h*370]},end:(a,t)=>{const u=frac(t*.3);return u>=.235&&u<.5}},
+    {k:'jump',to:[2938,1074],h:90,d:1,spin:1},
+    {k:'slide',p:[[2752,1178]],v0:90,g:520,max:420},
+    {k:'jump',to:[2625,1326],h:70,d:.7},
+    {k:'jump',to:[2740,GY],h:60,d:.6,exit(a,t){puff(a.x,GY,t,2)}}
+  ]}]});
 }
 /* ---------- the opening page drives a world the way it used to drive a loop ---------- */
 const GROUND=[1560,1500,1480,1500,1700];
@@ -2584,11 +2720,11 @@ class WorldSea{
   roam(d,dt){
     d.hop=0;d.z=1;d.hide=false;d.big+=((d.hot?1.3:1)-d.big)*Math.min(1,dt*8);d.sq+=(0-d.sq)*Math.min(1,dt*9);
     if(d.free==='hand'){const ty=d.ty+R;d.vx+=((d.tx-d.x)*320-d.vx*26)*dt;d.vy+=((ty-d.y)*320-d.vy*26)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2400,-.5,.5);return}
-    if(d.free==='home'){d.u+=dt;const f=Math.min(1,d.u/d.T);d.x=lerp(d.hx,this.sc.start[0],f);d.y=lerp(d.hy,this.sc.start[1],f)-260*4*f*(1-f);d.rot=f*P2;if(f>=1){d.free=null;d.rot=0;d.i=-1;d.out=false;d.next(this.t)}return}
+    if(d.free==='home'){d.u+=dt;const f=Math.min(1,d.u/d.T);d.x=lerp(d.hx,d.home[0],f);d.y=lerp(d.hy,d.home[1],f)-260*4*f*(1-f);d.rot=f*P2;if(f>=1){d.free=null;d.rot=0;d.i=-1;d.out=false;d.next(this.t)}return}
     const fl=this.sc.ground??GROUND[this.i];d.vy+=2600*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2600,-.35,.35);
     if(d.y>fl){d.y=fl;if(d.vy>160){d.sq=.3;d.vy*=-.5;d.vx*=.8}else{d.vy=0;d.vx*=Math.pow(.05,dt);d.rest+=dt}}
     if(d.x<R||d.x>W-R){d.x=clamp(d.x,R,W-R);d.vx*=-.6}
-    if(d.rest>.6){d.free='home';d.u=0;d.hx=d.x;d.hy=d.y;d.T=clamp(Math.hypot(d.x-this.sc.start[0],d.y-this.sc.start[1])/1500,.7,1.8)}
+    if(d.rest>.6){d.free='home';d.u=0;d.hx=d.x;d.hy=d.y;d.T=clamp(Math.hypot(d.x-d.home[0],d.y-d.home[1])/1500,.7,1.8)}
   }
   bake(ink,bg){const k=clamp(Math.max(screen.width,screen.height)*(devicePixelRatio||1)/W*1.2,.45,1);INK=ink;BG=bg;this.layer=['back','front'].map(n=>{if(!this.sc[n])return null;const c=document.createElement('canvas');c.width=W*k;c.height=H*k;g=c.getContext('2d');g.scale(k,k);g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;this.sc[n]();return c});this.baked=ink+bg}
   draw(g_,ink,bg){

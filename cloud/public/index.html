@@ -3187,7 +3187,7 @@ function leave(){
 }
 function unlock(){
   if(wanted&&wanted===at){const id=wanted;wanted=null;$('g-pass').value='';gate('loop');seat_(id);return}
-  wanted=null;if(at!==pid||!col){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
+  wanted=null;if(at!==pid||!col||store.shut()){if(col)leave();pid=at;try{localStorage.setItem('acct',pid)}catch{}}
   locked=false;mode='';$('app').inert=false;$('gate').out=true;$('gate').style.pointerEvents='none';
   play(G,[{transform:'none'},{transform:'scale(1.04)'}],360,()=>{});play($('gate'),[{opacity:1},{opacity:0}],360,()=>{if($('gate').out){$('gate').hidden=true;$('gate').out=false}});document.body.classList.remove('locked');
   $('g-old').value=$('g-pass').value=$('g-again').value='';badge();draw();if(!col)load();used=Date.now();grant(pid);spot_(pid+'|'+used);jarFly(1);
@@ -3318,30 +3318,30 @@ const seaLook=async()=>{const d=device();if(d&&seaQ.length)return seaSend();if(d
 
 /* one live line per open account */
 store=(()=>{
-  let ws=null, token=null, items={}, got=false, cbs={}, wait=new Map(), n=0, back=500, timer=0, beat=0;
+  let ws=null, token=null, items={}, got=false, up=false, cbs={}, wait=new Map(), n=0, back=500, timer=0, beat=0;
   const me={down:false,ai:null};
   const docs=c=>({docs:Object.entries(items).filter(([k])=>k.startsWith(c+'/')).map(([k,v])=>({id:k.slice(c.length+1),data:()=>v}))});
   const snap=c=>{if(got)for(const k in cbs)if(!c||c===k)cbs[k]?.(docs(k))};
   const off=v=>{if(me.down!==v){me.down=v;status()}};
   function dial(){
-    clearTimeout(timer);const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live');
+    clearTimeout(timer);up=false;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live');
     w.onopen=()=>w.send(JSON.stringify({op:'hi',token}));
     w.onmessage=e=>{
       if(w!==ws)return;const m=JSON.parse(e.data);
-      if(m.op==='all'){items=m.items;back=500;off(false);for(const[,x]of wait){if(x.m.v===null)delete items[x.m.k];else items[x.m.k]=x.m.v;w.send(JSON.stringify(x.m))}got=true;me.ai=m.ai;snap();plug(m.ai);moveIn();if(myPeer)reDial();setRoom(m.room||[])}
-      else if(m.op==='you'){myPeer=m.peer;joining=false}else if(m.op==='room')setRoom(m.who);else if(m.op==='sig')signal(m.from,m.d);
+      if(m.op==='all'){items=m.items;back=500;off(false);for(const[,x]of wait){if(x.m.v===null)delete items[x.m.k];else items[x.m.k]=x.m.v;w.send(JSON.stringify(x.m))}got=up=true;me.ai=m.ai;snap();plug(m.ai);moveIn();if(myPeer||asked)reDial();setRoom(m.room||[])}
+      else if(m.op==='you'){myPeer=m.peer;joining=false;asked=0;clearTimeout(joinT)}else if(m.op==='room')setRoom(m.who);else if(m.op==='sig')signal(m.from,m.d);
       else if(m.op==='set'){if([...wait.values()].some(x=>x.m.k===m.k))return;if(m.v===null)delete items[m.k];else items[m.k]=m.v;snap(m.k.split('/')[0])}
       else if(m.op==='ok'){wait.get(m.n)?.ok();wait.delete(m.n)}
-      else if(m.op==='no'){if(m.status===401){me.close();delete keys[pid];if(!locked){at=pid;gate('enter','You were signed out. Type your password again.')}return}wait.get(m.n)?.no();wait.delete(m.n)}
+      else if(m.op==='no'){if(m.status===401){me.close();delete keys[pid];if(joining||myPeer){leaveJar(true);noJar(pid)}if(!locked){at=pid;gate('enter','You were signed out. Type your password again.')}return}wait.get(m.n)?.no();wait.delete(m.n)}
       else if(m.op==='accts')takeAccts(m);else if(m.op==='ai')plug(m.kind);
     };
     w.onclose=()=>{if(w!==ws||!token)return;off(true);timer=setTimeout(dial,back);back=Math.min(back*2,15000)};
   }
-  const send=(k,v)=>new Promise((ok,no)=>{const m={op:'set',k,v,n:++n};if(v===null)delete items[k];else items[k]=v;wait.set(m.n,{m,ok,no});if(ws?.readyState===1&&got)ws.send(JSON.stringify(m));snap(k.split('/')[0])});
+  const send=(k,v)=>new Promise((ok,no)=>{const m={op:'set',k,v,n:++n};if(v===null)delete items[k];else items[k]=v;wait.set(m.n,{m,ok,no});if(ws?.readyState===1&&up)ws.send(JSON.stringify(m));snap(k.split('/')[0])});
   me.open=t=>{me.close();token=t;items={};got=false;dial();beat=setInterval(()=>{if(ws?.readyState===1)ws.send('{"op":"ping"}')},50000)};
   me.close=()=>{token=null;clearTimeout(timer);clearInterval(beat);const w=ws;ws=null;w?.close();cbs={};wait.clear();got=false;off(false)};
   me.collection=c=>({onSnapshot(f){cbs[c]=f;if(got)f(docs(c));return()=>{if(cbs[c]===f)delete cbs[c]}},doc:id=>({set:v=>send(c+'/'+id,JSON.parse(JSON.stringify(v))),delete:()=>send(c+'/'+id,null)})});
-  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.live=()=>got&&ws?.readyState===1;me.raw=m=>{if(ws?.readyState===1&&got)ws.send(JSON.stringify(m))};me.busy=()=>wait.size>0;
+  me.empty=()=>!Object.keys(items).some(k=>k.startsWith('tasks/'));me.put=send;me.live=()=>up&&ws?.readyState===1;me.raw=m=>{if(ws?.readyState===1&&up)ws.send(JSON.stringify(m))};me.shut=()=>!token;me.again=()=>{if(!token)return;const w=ws;ws=null;w?.close();dial()};me.busy=()=>wait.size>0;
   addEventListener('online',()=>{if(token&&ws?.readyState!==1)dial()});
   return me;
 })();
@@ -3483,7 +3483,7 @@ async function goIn(id){
   await seat_(id);
 }
 async function seat_(id){
-  at=id;if(id!==pid||!col){if(col)leave();pid=id;try{localStorage.setItem('acct',id)}catch{}load()}
+  at=id;if(id!==pid||!col||store.shut()){if(col)leave();pid=id;try{localStorage.setItem('acct',id)}catch{}load()}
   used=Date.now();grant(id);for(let i=0;i<60&&!store.live();i++)await new Promise(r=>setTimeout(r,100));
   if(!store.live()){noJar(id);return toast('Can’t reach the call right now.','OK',()=>{})}
   await joinJar();
@@ -3510,26 +3510,39 @@ function roster(){
   $('t-mute').hidden=!myPeer;$('t-mute').innerHTML=muted?OFF:ON;$('t-mute').setAttribute('aria-pressed',muted);$('t-mute').title=muted?'Unmute':'Mute';$('t-mute').setAttribute('aria-label',muted?'Unmute':'Mute');
   $('jar').setAttribute('aria-label',myPeer?'Play a game in the jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');
 }
+/* the relay carries the sound when two networks won't talk straight to each other. Without it a call still tries the direct way */
+const STUN=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];let ice_=null, iceAt=0;
+async function relay(){
+  if(ice_&&Date.now()-iceAt<432e5)return;
+  try{const r=await Promise.race([api('ice',{token:keys[pid]}),new Promise(r=>setTimeout(r,4000))]);if(r?.iceServers){ice_=r.iceServers;iceAt=Date.now()}}catch(e){console.warn(e)}
+}
+/* asks the server for a place in the jar. A line that drops first asks again when it is back, no answer in 8 seconds makes a new line, and 8 more gives up so the jar can be clicked again */
+let asked=0, joinT=0, joinN=0;
+function askIn(){asked||=Date.now();store.raw({op:'room',on:true,mute:muted});clearTimeout(joinT);joinT=setTimeout(askAgain,8000)}
+function askAgain(){
+  if(Date.now()-asked<15000){store.again();joinT=setTimeout(askAgain,8000);return}
+  leaveJar(true);noJar(pid);toast('Couldn’t join the call. Check your internet and try again.','OK',()=>{});
+}
 async function joinJar(quiet){
-  if(myPeer||joining)return;joining=true;const me=pid;
-  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;mic={stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}}
-  catch(e){joining=false;mic=null;noJar(me);return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
-  if(pid!==me){joining=false;mic.stream.getTracks().forEach(t=>t.stop());mic=null;return}
-  mic.ear=listen(mic.stream);muted=!!quiet;mic.stream.getTracks().forEach(t=>{t.enabled=!muted});store.raw({op:'room',on:true,mute:muted});
+  if(myPeer||joining)return;joining=true;const me=pid, n=++joinN, ice=relay();let got;
+  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;got=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});await ice}
+  catch(e){if(n!==joinN)return;joining=false;mic=null;noJar(me);return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
+  if(pid!==me||n!==joinN){got.getTracks().forEach(t=>t.stop());if(n===joinN)joining=false;return}
+  mic={stream:got};mic.ear=listen(mic.stream);muted=!!quiet;mic.stream.getTracks().forEach(t=>{t.enabled=!muted});askIn();
 }
 function leaveJar(quiet){
-  joining=false;if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
+  joining=false;asked=0;joinN++;clearTimeout(joinT);if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
   for(const k in calls)hang(k);mic?.stream.getTracks().forEach(t=>t.stop());mic?.ear?.s.disconnect();mic=null;roster();gameRoom();
 }
 function hang(k){const c=calls[k];if(!c)return;delete calls[k];c.pc.close();c.ear?.s.disconnect();c.out?.remove()}
 /* one direct line to each other person. The one with the larger id starts it. */
 function call(k){
-  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}]}), c=calls[k]={pc,held:[]};
+  const pc=new RTCPeerConnection({iceServers:ice_||STUN}), c=calls[k]={pc,held:[]};
   c.dc=pc.createDataChannel('games',{negotiated:true,id:7});c.dc.onmessage=e=>{try{gameIn(k,JSON.parse(e.data))}catch(x){console.warn(x)}};
   for(const t of mic.stream.getTracks())pc.addTrack(t,mic.stream);
   pc.onicecandidate=e=>{if(e.candidate)store.raw({op:'sig',to:k,d:{ice:e.candidate.toJSON()}})};
   pc.ontrack=e=>{const s=e.streams[0]||new MediaStream([e.track]);c.out?.remove();c.out=new Audio();c.out.autoplay=true;c.out.srcObject=s;c.out.hidden=true;document.body.append(c.out);c.out.play().catch(()=>{});c.ear=listen(s)};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;toast('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks direct calls.','OK',()=>{})}}};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;toast('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks calls.','OK',()=>{})}}};
   return c;
 }
 async function signal(k,d){
@@ -3974,7 +3987,7 @@ async function reJoin(){
   let f;try{f=JSON.parse(sessionStorage.getItem('injar'));sessionStorage.removeItem('injar')}catch{}if(!f||Date.now()-f.at>30000||f.id!==at)return;
   if(locked)return goIn(f.id);for(let i=0;i<60&&!store.live();i++)await new Promise(r=>setTimeout(r,100));if(store.live())await joinJar(f.muted);
 }
-function reDial(){for(const k in calls)hang(k);myPeer=null;joining=true;store.raw({op:'room',on:true,mute:muted})}
+function reDial(){for(const k in calls)hang(k);myPeer=null;joining=true;relay();askIn()}
 
 /* ---------- a timer beside the speaker: 60, 90 or 120 minutes, then the puddle ---------- */
 let clock=null, clockT=0, splashT=0, splashN=0;try{clock=JSON.parse(localStorage.getItem('timer'))}catch{}

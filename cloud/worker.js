@@ -161,6 +161,15 @@ export class Board extends DurableObject {
     const j = await r.json(); return { text: j.content ? j.content.filter(c => c.type === "text").map(c => c.text).join("") : j.choices[0].message.content };
   }
 
+  /* ---- a relay for calls between networks that block direct ones. The key stays here, a page in a call gets a pass that lasts a day */
+  async api_ice(b) {
+    const { acct } = await this.who(b.token), { TURN_KEY_ID: id, TURN_KEY_API_TOKEN: key } = this.env; if (!id || !key) return { iceServers: null };
+    this.gateCheck("ice:" + acct, 60); this.gateMiss("ice:" + acct, 60 * MIN);
+    let r; try { r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify({ ttl: 86400 }), signal: AbortSignal.timeout(5000) }); } catch { throw new Bad("The call relay didn’t answer.", 502); }
+    if (!r.ok) throw new Bad("The call relay refused.", 502);
+    return { iceServers: (await r.json()).iceServers };
+  }
+
   /* ---- live line to open pages */
   live(req) {
     if (req.headers.get("upgrade") !== "websocket") throw new Bad("Not found", 404);

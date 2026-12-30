@@ -6,7 +6,7 @@ No tasks are in this repo. They live in `tasks.json` in a separate **private** r
 
 ## Cloudflare version (the main one)
 
-`cloud/worker.js` is the server: one Durable Object checks passwords, keeps each account's tasks apart, syncs open pages live, passes call setup for the voice jar, and gives each account a private link (`/mcp/...`) for its own assistant. The page in `cloud/public/index.html` is served straight from this repo, so a push updates it. A change to `cloud/worker.js` needs a new deploy (`npx wrangler deploy`).
+`cloud/worker.js` is the server: one Durable Object checks passwords, keeps each account's tasks apart, syncs open pages live, passes call setup for the voice jar, and gives each account a private link (`/mcp/...`) for its own assistant. The page in `cloud/public/index.html` is served straight from this repo, so a push updates it. A change to `cloud/worker.js` needs a new deploy (`npx wrangler deploy`). Calls between networks that block direct ones go through a Cloudflare TURN relay: its key is kept in the Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. Without them calls still try the direct way.
 
 ## GitHub-only version
 

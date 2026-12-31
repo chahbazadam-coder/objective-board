@@ -174,7 +174,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .toast button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 </style>
 <style>
-.app{transition:filter .5s cubic-bezier(.2,.8,.2,1)}body.locked .app{filter:blur(9px)}body.locked #askform{display:none}body.locked #wins,body.locked #toast{display:none}
+.app{transition:filter .5s cubic-bezier(.2,.8,.2,1)}body.locked .app{filter:blur(9px)}body.locked #askform{display:none}body.locked #wins,body.locked #toast:not(.call){display:none}body.locked #toast.call{z-index:26}
 .gate{position:fixed;inset:0;z-index:20;display:grid;padding:16px;overflow:auto;background:color-mix(in srgb,var(--bg) 35%,transparent)}
 .gate form{margin:auto;width:min(340px,100%);display:grid;gap:12px;padding:28px;background:var(--bg);border:1px solid var(--ink);border-radius:20px;box-shadow:0 20px 60px rgb(0 0 0/.18)}
 .gate h1{margin:0;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -213,7 +213,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 #sound,#clock,#night{top:10px;right:14px;width:44px;height:44px;z-index:24}#clock{right:56px}#night{right:98px;position:fixed;background:var(--bg)}#night svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#clock svg{width:24px;height:24px}
 #timer{position:fixed;z-index:25;top:58px;right:34px;min-width:158px;padding:8px;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16);transform-origin:calc(100% - 44px) 0}#timer[hidden],#timeup[hidden]{display:none}#timer button{display:block;width:100%;min-height:42px;padding:0 14px;border-radius:11px;text-align:left;font-weight:500}#timer button:hover,#timer button:focus-visible{background:var(--ink);color:var(--flip);outline:0}#timer b{display:block;padding:8px 14px 6px;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
 #timeup{position:fixed;z-index:46;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:9px 10px 9px 20px;border-radius:30px;background:var(--ink);color:var(--flip);font-weight:500;white-space:nowrap}#timeup button{height:36px;padding:0 16px;border-radius:18px;background:var(--bg);color:var(--ink);font-size:15px}
-#music,#nudge{position:fixed;z-index:25;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16)}#music[hidden],#nudge[hidden],#poked[hidden]{display:none}
+#music,#nudge,#micask{position:fixed;z-index:25;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16)}#music[hidden],#nudge[hidden],#micask[hidden],#poked[hidden]{display:none}
 #music{top:58px;right:14px;width:min(310px,calc(100vw - 28px));padding:10px 18px 16px;transform-origin:calc(100% - 22px) 0;max-height:calc(100vh - 80px);overflow:auto}
 .mrow{display:flex;align-items:center;gap:14px;min-height:58px}.mrow span{flex:1;font-weight:600;line-height:1.35}.mrow small{display:block;font-size:14px;font-weight:400;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow [role=switch]{flex:none;width:48px;height:28px;border:1.5px solid var(--ink);border-radius:14px;padding:3px;transition:background-color .25s}.mrow [role=switch] i{display:block;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:transform .28s cubic-bezier(.3,1.3,.5,1),background-color .25s}.mrow [role=switch][aria-checked=true]{background:var(--ink)}.mrow [role=switch][aria-checked=true] i{transform:translateX(20px);background:var(--bg)}
@@ -221,6 +221,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 #music ul{max-height:188px;overflow:auto;margin:2px -8px 6px}#music li{display:flex;align-items:center;border-radius:9px;color:var(--dim);font-size:15px}#music li:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}#music li.now{color:var(--ink);font-weight:600}#music li button:first-child{flex:1;min-height:34px;padding:0 8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#music li button+button{width:34px;height:34px}
 #music p{margin:4px 0 6px;font-size:14px;line-height:1.45;color:var(--dim)}#music label{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--dim);padding-top:12px;border-top:1px solid var(--line)}
 #mvol{flex:1;appearance:none;height:24px;cursor:pointer;background:linear-gradient(var(--ink),var(--ink)) center/100% 1.5px no-repeat}#mvol::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink)}#mvol::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
+#micask{padding:16px;width:min(320px,calc(100vw - 32px))}#micask p{margin:0 0 14px;line-height:1.4}#micask b{display:block;font-weight:600;margin-bottom:3px}#micask small{display:block;font-size:14.5px;color:var(--dim)}#micask div{display:flex;gap:8px}#micask button{flex:1;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--ink);font-weight:500}#micask [data-ask]{flex:1.6;background:var(--ink);color:var(--flip)}
 #nudge{padding:14px;min-width:206px}#nudge>div:first-child{display:flex;align-items:center;gap:12px;margin-bottom:12px}#nudge .ava{flex:none;width:36px;height:36px}#nudge p{margin:0;line-height:1.3}#nudge b{font-weight:600}#nudge small{display:block;font-size:14px;color:var(--dim)}#nudge>div:last-child{display:flex;gap:8px}#nudge button{flex:1;height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--ink);font-weight:500}#nudge [data-n]{background:var(--ink);color:var(--flip)}#nudge button:disabled{opacity:.35;cursor:default}
 .merow{display:flex;align-items:center;gap:2px}#minijar{width:50px;height:54px;border-radius:14px;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}#minijar canvas{display:block;width:100%;height:100%}#minijar:hover{transform:translateY(-3px) scale(1.06)}#minijar[hidden]{display:none}
 #arcade{position:fixed;z-index:26;width:min(300px,calc(100vw - 24px));padding:12px;background:var(--bg);border:1px solid var(--ink);border-radius:18px;box-shadow:0 14px 40px rgb(0 0 0/.16)}#arcade[hidden],#game[hidden],#gameask[hidden],#gm-end[hidden],#gm-wait[hidden]{display:none}#arcade p{margin:2px 8px 8px;font-size:14px;line-height:1.4;color:var(--dim)}
@@ -292,7 +293,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" multiple hidden></div>
 <div id="game" role="dialog" aria-label="Game" hidden><div id="gm-box"><div id="gm-top"></div><div id="gm-field"><canvas id="gm-can" tabindex="0" aria-label="The game"></canvas><div id="gm-wait" hidden></div><div id="gm-end" hidden><b></b><p></p><div><button type="button" id="gm-again">Play again</button><button type="button" id="gm-more">Another game</button></div></div></div></div></div>
 <div id="arcade" role="dialog" aria-label="Games in the jar" hidden></div><div id="gameask" class="banner" role="alertdialog" aria-label="Someone wants to play" hidden></div>
-<div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="poked" role="status" hidden></div>
+<div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="micask" role="alertdialog" aria-label="Microphone" hidden></div><div id="poked" role="status" hidden></div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
 <script>
@@ -331,9 +332,11 @@ function put(id,change,soon){
 const flush=()=>{for(const id in wait)if(wait[id])write(id)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 function toast(msg,label,fn){
-  clearTimeout(tt);$('t-msg').textContent=msg;$('t-btn').textContent=label;undoFn=fn;if($('toast').hidden||$('toast').motion){$('toast').hidden=false;play($('toast'),[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],280)}
+  clearTimeout(tt);$('toast').classList.remove('call');$('t-msg').textContent=msg;$('t-btn').textContent=label;undoFn=fn;if($('toast').hidden||$('toast').motion){$('toast').hidden=false;play($('toast'),[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],280)}
   tt=setTimeout(hush,7000);
 }
+/* a word about the call. It shows on the opening screen too, where the jar is */
+const callSay=msg=>{toast(msg,'OK',()=>{});$('toast').classList.add('call')};
 const hush=()=>{clearTimeout(tt);if(!$('toast').hidden)play($('toast'),[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 14px'}],220,()=>{$('toast').hidden=true})};
 $('t-btn').onclick=()=>{hush();undoFn?.()};
 
@@ -3181,7 +3184,7 @@ function pinWire(e,id){
 $('sea-note').onclick=()=>{if(seaPins.length>=30)return;penOn(false);const j=(seaPins.length%5)*.02;seaPins=[...seaPins,{id:uid(),text:'',x:-115/innerWidth+j,y:.1+j,fresh:1}];seaOp({pin:{...seaPins.at(-1),fresh:undefined}});pinsDraw();$('sea-unpin').hidden=false};
 /* put one account away before opening another */
 function leave(){
-  leaveJar();room_=[];roster();flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
+  leaveJar();if(!doorRoom)room_=[];roster();flush();store?.close();seat.tasks=tasks;seat={};subs.forEach(u=>u());subs=[];
   for(const w of Object.values(wins))w.remove();back=null;for(const o of[wins,hold,wait,touched])for(const k in o)delete o[k];
   brain=null;asking=talking=null;$('talk').hidden=true;tasks={};sel=null;ready=false;col=null;last=null;note='Loading your tasks';atHome=true;ai={links:[],suggestions:[]};gone=[];asks=[];mine=[];cutOff=[];layout={};allSugs=false;chosen=tying=null;$('step').value='';for(const k of SIZES)$('add-'+k).value='';clearHome();
 }
@@ -3485,7 +3488,7 @@ async function goIn(id){
 async function seat_(id){
   at=id;if(id!==pid||!col||store.shut()){if(col)leave();pid=id;try{localStorage.setItem('acct',id)}catch{}load()}
   used=Date.now();grant(id);for(let i=0;i<60&&!store.live();i++)await new Promise(r=>setTimeout(r,100));
-  if(!store.live()){noJar(id);return toast('Can’t reach the call right now.','OK',()=>{})}
+  if(!store.live()){noJar(id);return callSay('Can’t reach the call right now.')}
   await joinJar();
 }
 /* how loud someone is right now, 0 to about 0.3 */
@@ -3521,17 +3524,45 @@ let asked=0, joinT=0, joinN=0;
 function askIn(){asked||=Date.now();store.raw({op:'room',on:true,mute:muted});clearTimeout(joinT);joinT=setTimeout(askAgain,8000)}
 function askAgain(){
   if(Date.now()-asked<15000){store.again();joinT=setTimeout(askAgain,8000);return}
-  leaveJar(true);noJar(pid);toast('Couldn’t join the call. Check your internet and try again.','OK',()=>{});
+  leaveJar(true);noJar(pid);callSay('Couldn’t join the call. Check your internet and try again.');
 }
+/* the microphone. Some browsers, Safari most of all, only ask right after a tap, or say no without asking. Then a small card offers a button that asks again. Where the site may already use the microphone nothing shows */
+let micStop=null;
+function micAsk(){
+  return new Promise((ok,no)=>{
+    let over=false, n=0, t=0;const end=(f,v)=>{if(over)return;over=true;clearTimeout(t);micStop=null;micHide();f(v)};micStop=()=>end(no,{name:'stop'});
+    const ask=tapped=>{
+      const me=++n;clearTimeout(t);t=setTimeout(()=>micCard('Waiting for your microphone','If your browser asks, choose Allow. If it didn’t ask, press the button.',ask),2500);
+      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>over?s.getTracks().forEach(t=>t.stop()):end(ok,s),e=>{
+        if(over||me!==n)return;clearTimeout(t);if(e?.name!=='NotAllowedError'&&e?.name!=='SecurityError')return end(no,e);
+        if(tapped)micCard('Your browser is blocking the microphone',micHow(),ask);else micCard('The microphone is off for this site','You need it to talk in the call.',ask)});
+    };ask(false);
+  });
+}
+function micHow(){
+  const u=navigator.userAgent, ios=/iPhone|iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+  if(ios)return/CriOS|FxiOS|EdgiOS/.test(u)?'Open your phone’s Settings, find this browser in the list of apps, and turn on Microphone. Then refresh this page.':'Open the page menu in the address bar, choose Website Settings, and set Microphone to Allow. Then refresh this page.';
+  if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg/.test(u))return'In the menu bar choose Safari, then Settings for this website, and set Microphone to Allow. Then refresh this page.';
+  return'Press the icon beside the web address, and turn on Microphone. Then refresh this page.';
+}
+function micCard(title,text,ask){
+  const C=$('micask');C.innerHTML=`<p><b>${title}</b><small>${text}</small></p><div><button type="button" data-no>Not now</button><button type="button" data-ask>${title[0]==='T'?'Turn on mic':'Ask again'}</button></div>`;
+  C.querySelector('[data-ask]').onclick=()=>{micHide();ask(true)};C.querySelector('[data-no]').onclick=()=>micStop?.();
+  C.hidden=false;let r=$('jar').getBoundingClientRect();if(locked&&sea?.jarHit){const f=seaFit(),b=sea.jarRect;r={left:(f.dx+b[0]*f.z)/f.k,width:(b[2]-b[0])*f.z/f.k,bottom:(f.dy+b[3]*f.z)/f.k}}else if(!r.width)r={left:0,width:innerWidth,bottom:innerHeight*.4};
+  const w=C.offsetWidth,h=C.offsetHeight;C.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';C.style.top=Math.max(12,Math.min(innerHeight-h-12,r.bottom+14))+'px';
+  play(C,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],220);C.querySelector('[data-ask]').focus({preventScroll:true});
+}
+const micHide=()=>{$('micask').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('micask').hidden){e.stopPropagation();e.preventDefault();micStop?.()}},true);
 async function joinJar(quiet){
   if(myPeer||joining)return;joining=true;const me=pid, n=++joinN, ice=relay();let got;
-  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;got=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});await ice}
-  catch(e){if(n!==joinN)return;joining=false;mic=null;noJar(me);return toast(e?.name==='NotFoundError'?'No microphone was found.':'Allow the microphone for this site to join the call.','OK',()=>{})}
+  try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};got=await micAsk();await ice}
+  catch(e){if(n!==joinN)return;joining=false;mic=null;noJar(me);if(e?.name!=='stop')callSay(e?.name==='none'?'This browser can’t use the microphone. Open the link in Safari or Chrome.':e?.name==='NotFoundError'?'No microphone was found.':'Your microphone didn’t start. Close other apps that use it and try again.');return}
   if(pid!==me||n!==joinN){got.getTracks().forEach(t=>t.stop());if(n===joinN)joining=false;return}
   mic={stream:got};mic.ear=listen(mic.stream);muted=!!quiet;mic.stream.getTracks().forEach(t=>{t.enabled=!muted});askIn();
 }
 function leaveJar(quiet){
-  joining=false;asked=0;joinN++;clearTimeout(joinT);if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
+  joining=false;asked=0;joinN++;clearTimeout(joinT);micStop?.();if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
   for(const k in calls)hang(k);mic?.stream.getTracks().forEach(t=>t.stop());mic?.ear?.s.disconnect();mic=null;roster();gameRoom();
 }
 function hang(k){const c=calls[k];if(!c)return;delete calls[k];c.pc.close();c.ear?.s.disconnect();c.out?.remove()}
@@ -3542,7 +3573,7 @@ function call(k){
   for(const t of mic.stream.getTracks())pc.addTrack(t,mic.stream);
   pc.onicecandidate=e=>{if(e.candidate)store.raw({op:'sig',to:k,d:{ice:e.candidate.toJSON()}})};
   pc.ontrack=e=>{const s=e.streams[0]||new MediaStream([e.track]);c.out?.remove();c.out=new Audio();c.out.autoplay=true;c.out.srcObject=s;c.out.hidden=true;document.body.append(c.out);c.out.play().catch(()=>{});c.ear=listen(s)};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;toast('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks calls.','OK',()=>{})}}};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;callSay('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks calls.')}}};
   return c;
 }
 async function signal(k,d){
@@ -3593,13 +3624,15 @@ const hereGet=()=>{try{return JSON.parse(localStorage.getItem('here'))}catch{ret
 function hereSet(id,t){try{t?localStorage.setItem('here',JSON.stringify({id,t})):localStorage.removeItem('here')}catch{}door()}
 /* the account this browser is signed in to right now */
 const me_=()=>{const h=hereGet(),b=h&&box()[h.id];return b&&b.until>Date.now()&&accts[h.id]?{id:h.id,t:keys[h.id]||b.t}:null};
-let doorWs=null, doorT=0, doorBack=500;
+let doorWs=null, doorT=0, doorBack=500, doorRoom=null;
+/* who is in the jar, for a page whose droplet isn't open. An open one hears it on its own line */
+function peek(){if(!doorRoom||!store.shut())return;if(!ids().length)return void setTimeout(peek,300);setRoom(doorRoom)}
 function door(){
-  clearTimeout(doorT);const old=doorWs, h=hereGet();doorWs=null;old?.close();if(!h){onNow=null;shade();return}
+  clearTimeout(doorT);const old=doorWs, h=hereGet();doorWs=null;old?.close();if(!h){onNow=null;shade();if(doorRoom){doorRoom=[];peek();doorRoom=null}return}
   const w=doorWs=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/live');
   w.onopen=()=>w.send(JSON.stringify({op:'here',token:h.t}));
   w.onmessage=e=>{if(w!==doorWs)return;const m=JSON.parse(e.data);
-    if(m.op==='on'){doorBack=500;onNow=new Set(m.who);shade()}else if(m.op==='songs')songsTake(m.songs);else if(m.op==='nudge')poked(m);else if(m.op==='sea')seaTake(m.sea);else if(m.op==='accts'&&locked)takeAccts(m);
+    if(m.op==='on'){doorBack=500;onNow=new Set(m.who);shade()}else if(m.op==='room'){doorRoom=m.who;peek()}else if(m.op==='songs')songsTake(m.songs);else if(m.op==='nudge')poked(m);else if(m.op==='sea')seaTake(m.sea);else if(m.op==='accts'&&locked)takeAccts(m);
     else if(m.op==='no'&&m.status===401)hereSet()};
   w.onclose=()=>{if(w!==doorWs)return;doorT=setTimeout(door,doorBack);doorBack=Math.min(doorBack*2,20000)};
 }

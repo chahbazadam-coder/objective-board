@@ -193,7 +193,7 @@ export class Board extends DurableObject {
         const a = this.one("SELECT ai,agent FROM acct WHERE id=?", s.acct); return ws.send(JSON.stringify({ op: "all", items: this.items(s.acct), ai: a.ai, agent: !!a.agent, room: this.room() }));
       }
       /* a page that is only open, signed in or not: it shows its person as here, and hears nudges */
-      if (m.op === "here") { const s = await this.who(m.token, true); if (!s.acct.startsWith("@at:")) throw new Bad("Signed out", 401); ws.serializeAttachment({ at: s.acct.slice(4) }); ws.send(JSON.stringify({ op: "songs", ...this.songs() })); return this.tellOn(); }
+      if (m.op === "here") { const s = await this.who(m.token, true); if (!s.acct.startsWith("@at:")) throw new Bad("Signed out", 401); ws.serializeAttachment({ at: s.acct.slice(4) }); ws.send(JSON.stringify({ op: "songs", ...this.songs() })); ws.send(JSON.stringify({ op: "room", who: this.room() })); return this.tellOn(); }
       if (me?.at) return m.op === "ping" ? ws.send('{"op":"pong"}') : undefined;
       if (!me || !this.one("SELECT id FROM acct WHERE id=?", me.acct)) throw new Bad("Signed out", 401);
       if (m.op === "ping") { this.q("UPDATE sess SET until=? WHERE h=?", Date.now() + STAY, me.h); return ws.send('{"op":"pong"}'); }
@@ -204,7 +204,7 @@ export class Board extends DurableObject {
     } catch (e) { ws.send(JSON.stringify({ op: "no", n: m.n, status: e.status || 500 })); }
   }
   room(not) { return this.ctx.getWebSockets().filter(w => w !== not).map(w => w.deserializeAttachment()).filter(a => a?.peer).map(a => ({ peer: a.peer, acct: a.acct, mute: a.mute })); }
-  tellRoom(not) { const s = JSON.stringify({ op: "room", who: this.room(not) }); for (const w of this.ctx.getWebSockets()) if (w !== not && w.deserializeAttachment()?.acct) try { w.send(s); } catch {} }
+  tellRoom(not) { const s = JSON.stringify({ op: "room", who: this.room(not) }); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (w !== not && (a?.acct || a?.at)) try { w.send(s); } catch {} } }
   gone(ws) { const was = ws.deserializeAttachment(); if (was?.peer) this.tellRoom(ws); if (was?.at) this.tellOn(ws); }
   webSocketClose(ws) { this.gone(ws); try { ws.close(); } catch {} }
   webSocketError(ws) { this.gone(ws); }

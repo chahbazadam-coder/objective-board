@@ -190,7 +190,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .gate.shut{background:none}.gate form,.pick{position:relative;z-index:1}.pick{position:fixed;z-index:21}.gate.loop form{display:none}
 #sea.over{cursor:pointer}
 .gate.worlds #jar{display:none}.gate.worlds .jarbox{border:0;background:none;padding:0;left:50%;bottom:auto;top:12px;transform:translateX(-50%)}.gate.worlds .jarbox:has(li){background:var(--bg);border:1.5px solid var(--ink);padding:2px 10px 4px}.gate.worlds #talkers{margin-top:0}
-#sea-mix{position:fixed;z-index:3;left:78px;top:0;width:60px;height:60px;opacity:0}#sea-kind{position:fixed;z-index:3;left:16px;top:16px;width:48px;height:28px;border:1.5px solid var(--ink);border-radius:14px;padding:3px;background:var(--bg);transition:background-color .25s}#sea-kind i{display:block;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:transform .28s cubic-bezier(.3,1.3,.5,1),background-color .25s}#sea-kind[aria-checked=true]{background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}#sea-kind[aria-checked=true] i{transform:translateX(20px);background:var(--bg)}.gate:not(.shut) #sea-kind,.gate:not(.loop) #sea-kind{display:none}#sea-mix:focus-visible{opacity:1}.gate:not(.shut) #sea-mix,.gate:not(.loop) #sea-mix{display:none}
+#sea-mix{position:fixed;z-index:3;left:78px;top:0;width:60px;height:60px;opacity:0}#sea-kind{position:fixed;z-index:3;left:16px;top:16px;width:48px;height:28px;border:1.5px solid var(--ink);border-radius:14px;padding:3px;background:var(--bg);transition:background-color .25s}#sea-kind i{display:block;width:19px;height:19px;border-radius:50%;background:var(--ink);transition:transform .28s cubic-bezier(.3,1.3,.5,1),background-color .25s}#sea-kind[data-k='1']{background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}#sea-kind[data-k='1'] i{transform:translateX(20px);background:var(--bg)}#sea-kind[data-k='2'] i{transform:translateX(10px)}.gate.plain #sea-mix{display:none}.gate.plain.loop #mini:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gate:not(.shut) #sea-kind,.gate:not(.loop) #sea-kind{display:none}#sea-mix:focus-visible{opacity:1}.gate:not(.shut) #sea-mix,.gate:not(.loop) #sea-mix{display:none}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:4px 12px;border-radius:10px;background:var(--ink);color:var(--flip);font-size:14px;font-weight:500;opacity:0;transition:opacity .15s;white-space:nowrap}
 .shore{position:fixed;left:0;right:0;bottom:0;padding:0 84px max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;transition:opacity .25s}.shore p{margin:0;font-size:14px;color:var(--dim)}
 .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:12px;pointer-events:auto}.mini button{display:grid;justify-items:center;gap:6px;width:84px;font-size:14px;font-weight:500;padding:4px 0;overflow-wrap:anywhere}.mini .ava{width:56px;height:56px}
@@ -270,7 +270,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}main{padding-bottom:76px}.tomap{align-self:start;display:flex;align-items:center;gap:11px;min-height:44px;margin:-14px 0 -8px;padding:0 14px 0 11px;border-radius:12px;font-size:18px;font-weight:600;letter-spacing:-.01em}.tomap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tools{display:grid;justify-items:end}.tools .meb{padding:4px 16px 4px 6px;border-radius:26px;background:var(--bg);max-width:200px}.tools .meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools .meb:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-kind" role="switch" aria-checked="true" aria-label="Worlds"><i></i></button><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-unpin" aria-label="Clear all notes" title="Clear all notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-kind" data-k="1" aria-label="Worlds"><i></i></button><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-unpin" aria-label="Clear all notes" title="Clear all notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -1119,7 +1119,7 @@ const LOOPS=[
 ];
 
 return{Loop,LOOPS,R0}})();
-const {WorldSea,NW,WW_,WH_}=(()=>{
+const {WorldSea,PlainSea,NW,WW_,WH_}=(()=>{
 /* ---------- worlds: big line drawings that droplets travel through. 3200 x 1800 units, everything in two inks ---------- */
 const W=3200,H=1800,R=19,PI=Math.PI,P2=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},frac=v=>v-Math.floor(v);
@@ -3057,7 +3057,7 @@ const GROUND=[1560,1500,1480,1500,1700];
 /* the jar in the middle of each world: its glass, and whether guests sit at the rim (the urn cannot be seen into) */
 const JARBOX=[[1516,600,1764,1086],[1484,470,1716,1014],[1400,600,1800,1180,1],[1484,470,1716,994],[1528,452,1672,696]];
 class WorldSea{
-  constructor(i,accts){this.i=i;this.sc=WORLDS[i];this.Z=this.sc.zoom||1;this.WW=W/this.Z;this.HH=H/this.Z;this.K=1;this.t=0;this.drops=[];this.owe=0;FX=[];const n=Math.max(1,accts.length);this.gap=n<=5?this.sc.gap:this.sc.gap*5/n;accts.forEach(a=>this.add(a,true));for(let k=0;k<230*30;k++)this.step(1/30);FX=[];this.baked=''}
+  constructor(i,accts,sc=WORLDS[i]){this.i=i;this.sc=sc;this.Z=this.sc.zoom||1;this.WW=W/this.Z;this.HH=H/this.Z;this.K=1;this.t=0;this.drops=[];this.owe=0;FX=[];const n=Math.max(1,accts.length);this.gap=n<=5?this.sc.gap:this.sc.gap*5/n;accts.forEach(a=>this.add(a,true));for(let k=0;k<230*30;k++)this.step(1/30);FX=[];this.baked=''}
   add(a,first){const d=new Actor(this.drops.length,this.sc);d.a=a;d.face=a;d.go=first?this.drops.length*this.gap:this.t;this.drops.push(d);return d}
   step(dt){this.t+=dt;ACT=this.drops;g=null;this.sc.tick?.(dt,this.t);for(const d of this.drops){d.face=d.a;if(d.free)this.roam(d,dt);else d.step(dt,this.t)}}
   jarHit(x,y){const b=this.jarRect;return x>b[0]-46&&x<b[2]+46&&y>b[1]-70&&y<b[3]+20}
@@ -3084,10 +3084,30 @@ class WorldSea{
   }
 }
 
-return{WorldSea,NW:WORLDS.length,WW_:W,WH_:H}})();
+/* ---------- the plain screen: nothing but the jar in the middle and everyone standing in a row under it. It never changes by itself ---------- */
+const PLAIN={zoom:2,dot:2.2,gap:0,start:[800,730],ground:730,jar:[690,240,910,600],legs:[{k:'wait',til:()=>false}],draw(t){
+  const glass=()=>{g.beginPath();g.moveTo(746,262);g.lineTo(746,282);g.bezierCurveTo(746,308,690,312,690,356);g.lineTo(690,572);g.quadraticCurveTo(690,600,718,600);g.lineTo(882,600);g.quadraticCurveTo(910,600,910,572);g.lineTo(910,356);g.bezierCurveTo(910,312,854,308,854,282);g.lineTo(854,262);g.closePath()};
+  glass();g.fillStyle=BG;g.fill();g.save();g.clip();const P=[];for(let x=680;x<=920;x+=8)P.push([x,366+sin(x*.05+t*1.8)*3.5+sin(x*.11-t*1.3)*2]);
+  D(.16,()=>{g.fillStyle=INK;pth([...P,[920,610],[680,610]],true);g.fill()});L(P,3.5);for(let i=0;i<6;i++){const u=frac(t*.06+i/6);D(Math.min(1,u*6)*.7,()=>O(716+hsh(i,3)*168+sin(t+i*2)*5,592-u*214,3+hsh(i,5)*4,2,0))}g.restore();
+  glass();g.lineWidth=5;g.stroke();D(.5,()=>L([[708,384],[708,556]],3.5));B(724,238,152,24,5)}};
+class PlainSea extends WorldSea{
+  constructor(accts){super(-1,[],PLAIN);accts.forEach(a=>this.add(a));this.line();for(const d of this.drops)d.x=d.home[0]}
+  add(a){const d=super.add(a);d.out=false;d.home=[...PLAIN.start];d.next(this.t);return d}
+  /* everyone keeps the same order, and closes up when someone goes into the jar */
+  line(){const o=ids(),l=[...this.drops].sort((a,b)=>o.indexOf(a.a.id)-o.indexOf(b.a.id)),n=l.length,sp=Math.min(132,620/Math.max(1,n));l.forEach((d,i)=>{d.home=[800+(i-(n-1)/2)*sp,PLAIN.ground]})}
+  step(dt){
+    this.t+=dt;ACT=this.drops;g=null;this.line();
+    for(const d of this.drops){d.face=d.a;if(d.free){this.roam(d,dt);continue}
+      const gap=d.home[0]-d.x,far=abs(gap)>3;d.x+=far?clamp(gap*5,-260,260)*dt:gap;d.y=PLAIN.ground;d.z=0;d.hide=false;d.rot*=Math.pow(.02,dt);d.hop=far?abs(sin(this.t*11))*16:0;d.sq+=((far?0:sin(this.t*2.1+d.j*1.7)*.025)-d.sq)*Math.min(1,dt*9);d.big+=((d.hot?1.14:1)-d.big)*Math.min(1,dt*8)}
+  }
+  guestsDraw(){const l=this.guests||[],n=l.length;if(!n)return;const sp=Math.min(66,150/n),A=this.ghost??=new Actor(0,this.sc);A.out=A.hide=false;
+    l.forEach((q,i)=>{A.face=q.a;A.sm=(n>3?.62:.76)+Math.min(.25,(q.amp||0)*2);A.big=1;A.hop=0;A.sq=sin(this.t*3+i)*.04;A.rot=sin(this.t*1.3+i*2)*.1;A.x=800+(i-(n-1)/2)*sp;A.y=(n>3&&i%2?460:530)+sin(this.t*1.6+i*1.7)*8;A.draw()})}
+}
+
+return{WorldSea,PlainSea,NW:WORLDS.length,WW_:W,WH_:H}})();
 
 /* the voice jar plugs in here where there is a server for it */
-let JAR=null, lift_=0, worldsOn=true;try{worldsOn=localStorage.getItem('worlds')!=='0'}catch{}
+let JAR=null, lift_=0, worldsOn=true, plainOn=false;try{const v=localStorage.getItem('worlds');worldsOn=v!=='0';plainOn=v==='2'}catch{} /* '1' the worlds, '0' the wheels, '2' the plain screen */
 let isHere=()=>true, nudgeSoon=()=>{}, nudgeNow=()=>false; /* the online version fills these in */
 let sea=null, sailing=0, seaAt=0, wet=null, tapped=null, seaKey='', wetInk='#000', paper='#fff';
 /* the same shuffled order everywhere: all ten show before any comes back */
@@ -3096,8 +3116,8 @@ let picked=null;
 function turn(){const n=Math.floor(Date.now()/72e5);if(picked?.n===n)return picked.loop;let x=Math.floor(n/10)*2654435761>>>0;const o=[...Array(10).keys()];for(let i=9;i>0;i--){x=(Math.imul(x^x>>>15,2246822507)+i)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o[n%10]}
 function sail(){
   if(!locked)return;$('sea-note').hidden=$('sea-pen').hidden=!seaOk();
-  const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), wide=innerWidth<761?1:1.35, k=worldsOn+'|'+wide+'|'+turn()+JSON.stringify(l);
-  $('gate').classList.toggle('worlds',worldsOn);if(k!==seaKey){seaKey=k;sea=worldsOn?new WorldSea(turn()%NW,l.filter(a=>!JAR?.has(a.id))):new Loop(LOOPS[turn()][2],l.filter(a=>!JAR?.has(a.id)),wide);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
+  const l=ids().map(id=>({id,name:nameOf(id),shape:shapeOf(accts[id]),dark:accts[id].dark!==false})), wide=innerWidth<761?1:1.35, k=(plainOn?'plain':worldsOn+'|'+wide+'|'+turn())+JSON.stringify(l);
+  $('gate').classList.toggle('worlds',worldsOn);$('gate').classList.toggle('plain',plainOn);if(k!==seaKey){seaKey=k;sea=plainOn?new PlainSea(l.filter(a=>!JAR?.has(a.id))):worldsOn?new WorldSea(turn()%NW,l.filter(a=>!JAR?.has(a.id))):new Loop(LOOPS[turn()][2],l.filter(a=>!JAR?.has(a.id)),wide);wet=null;play($('sea'),[{opacity:0},{opacity:1}],500);$('mini').innerHTML=l.map(a=>`<button type="button" data-drop="${esc(a.id)}">${logo(a)}<span>${esc(a.name)}</span></button>`).join('');const c=getComputedStyle(document.body);wetInk=c.color;paper=c.backgroundColor}
   if(!sailing){seaAt=performance.now();sailing=requestAnimationFrame(row_)}
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{seaKey='';sail()});
@@ -3128,8 +3148,9 @@ $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 $('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d){if(sea?.jarHit?.(...seaAtXY(e)))$('jar').click();return}sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;nudgeSoon();const f=seaFit();board(d.a.id,(f.dx+(d.px??d.x)*f.z)/f.k,(f.dy+(d.py??d.y)*f.z)/f.k,R0*2*f.z/f.k)}else{tapped=[d,now];nudgeSoon(d.a.id,e.clientX,e.clientY)}};
 $('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();if(nudgeNow(b.dataset.drop,q.left+q.width/2,q.top+q.height/2))return;board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
 $('sea-add').onclick=()=>gate('add');
-{const B_=$('sea-kind'),show=()=>{B_.setAttribute('aria-checked',worldsOn);B_.title=worldsOn?'Worlds are on. Switch to the wheels':'Wheels are on. Switch to the worlds'};B_.onclick=()=>{worldsOn=!worldsOn;try{localStorage.setItem('worlds',worldsOn?'1':'0')}catch{}picked=null;show();sail()};show()}
-$('sea-mix').onclick=()=>{const other=i=>(i+1+Math.floor(Math.random()*9))%10,a=turn(),b=window.jarNow?.()??0;picked={n:Math.floor(Date.now()/72e5),loop:worldsOn?(a%NW+1+Math.floor(Math.random()*(NW-1)))%NW:other(a),jar:other(b)};sail()};
+/* the switch at the top left goes round three screens: the worlds, the wheels, and the plain one */
+{const B_=$('sea-kind'),show=()=>{const k=plainOn?2:+worldsOn;B_.dataset.k=k;B_.title=['Wheels are on. Switch to the plain screen','Worlds are on. Switch to the wheels','Plain screen is on. Switch to the worlds'][k];B_.setAttribute('aria-label',B_.title)};B_.onclick=()=>{if(plainOn)plainOn=false;else if(worldsOn)worldsOn=false;else worldsOn=plainOn=true;try{localStorage.setItem('worlds',plainOn?'2':worldsOn?'1':'0')}catch{}picked=null;show();sail()};show()}
+$('sea-mix').onclick=()=>{if(plainOn)return;const other=i=>(i+1+Math.floor(Math.random()*9))%10,a=turn(),b=window.jarNow?.()??0;picked={n:Math.floor(Date.now()/72e5),loop:worldsOn?(a%NW+1+Math.floor(Math.random()*(NW-1)))%NW:other(a),jar:other(b)};sail()};
 async function board(id,x,y,size){
   at=id;try{localStorage.setItem('acct',id)}catch{}
   if(await skip(id).catch(()=>false)){if(at===id&&mode==='loop')unlock();return}

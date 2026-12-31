@@ -3084,24 +3084,61 @@ class WorldSea{
   }
 }
 
-/* ---------- the plain screen: nothing but the jar in the middle and everyone standing in a row under it. It never changes by itself ---------- */
-const PLAIN={zoom:2,dot:2.2,gap:0,start:[800,730],ground:730,jar:[690,240,910,600],legs:[{k:'wait',til:()=>false}],draw(t){
-  const glass=()=>{g.beginPath();g.moveTo(746,262);g.lineTo(746,282);g.bezierCurveTo(746,308,690,312,690,356);g.lineTo(690,572);g.quadraticCurveTo(690,600,718,600);g.lineTo(882,600);g.quadraticCurveTo(910,600,910,572);g.lineTo(910,356);g.bezierCurveTo(910,312,854,308,854,282);g.lineTo(854,262);g.closePath()};
-  glass();g.fillStyle=BG;g.fill();g.save();g.clip();const P=[];for(let x=680;x<=920;x+=8)P.push([x,366+sin(x*.05+t*1.8)*3.5+sin(x*.11-t*1.3)*2]);
-  D(.16,()=>{g.fillStyle=INK;pth([...P,[920,610],[680,610]],true);g.fill()});L(P,3.5);for(let i=0;i<6;i++){const u=frac(t*.06+i/6);D(Math.min(1,u*6)*.7,()=>O(716+hsh(i,3)*168+sin(t+i*2)*5,592-u*214,3+hsh(i,5)*4,2,0))}g.restore();
-  glass();g.lineWidth=5;g.stroke();D(.5,()=>L([[708,384],[708,556]],3.5));B(724,238,152,24,5)}};
+/* ---------- the plain screen: a wooden stake in the middle and everyone standing in a row under it. It never changes by itself.
+   To join the call a droplet is pushed down onto the point: it gives, holds, then goes through and slides down the wood ---------- */
+const SX=800,TIP=250,FOOT=604,PUSH=85; /* where the stake stands, and how far past the point you have to push */
+const stakeP=()=>[[SX,TIP],[SX+9,TIP+34],[SX+15,TIP+78],[SX+16,TIP+190],[SX+14.5,FOOT],[SX-15,FOOT],[SX-15.5,TIP+170],[SX-14,TIP+78],[SX-8,TIP+34]];
+/* the wood, from the point down to y1 */
+function stake(y1=FOOT+20){if(y1<=TIP)return;g.save();g.beginPath();g.rect(SX-60,TIP-20,120,y1-TIP+20);g.clip();const P=stakeP();S(P,0);
+  clip(P,()=>{hatch(box(SX+5,TIP+30,14,FOOT-TIP),6,1.1,.4,1.5);D(.5,()=>{for(const[x,a,b]of[[-9,96,214],[-9,250,330],[-3,120,180],[-2,226,338],[4,92,160],[4,196,300]])L(sm(Array.from({length:6},(_,i)=>[SX+x+sin(i*1.7+a)*1.3,TIP+a+(b-a)*i/5]),4),1.8)});EL(SX-3,TIP+203,4,8,2,0);L([[SX,TIP],[SX-3,TIP+50],[SX-7,TIP+84]],2.4);L([[SX+15,TIP+78],[SX+2,TIP+90],[SX-14,TIP+78]],2.4)});
+  L(P,4.5,true);g.restore()}
+const PLAIN={zoom:2,dot:2.2,gap:0,start:[800,730],ground:730,jar:[SX-50,TIP,SX+50,FOOT],legs:[{k:'wait',til:()=>false}],
+  draw(){stake();S(sm([[SX-58,FOOT+7],[SX-30,FOOT-4],[SX-8,FOOT-9],[SX+16,FOOT-7],[SX+36,FOOT-1],[SX+60,FOOT+7]],6),4);L([[SX-92,FOOT+7],[SX+94,FOOT+7]],4.5)},over(t){fx(t)}};
 class PlainSea extends WorldSea{
-  constructor(accts){super(-1,[],PLAIN);accts.forEach(a=>this.add(a));this.line();for(const d of this.drops)d.x=d.home[0]}
-  add(a){const d=super.add(a);d.out=false;d.home=[...PLAIN.start];d.next(this.t);return d}
-  /* everyone keeps the same order, and closes up when someone goes into the jar */
+  constructor(accts){super(-1,[],PLAIN);this.stake=true;this.on_=new WeakMap();accts.forEach(a=>this.add(a));this.line();for(const d of this.drops)d.x=d.home[0]}
+  add(a){const d=super.add(a);d.out=false;d.home=[...PLAIN.start];d.next(this.t);d.draw=()=>{Actor.prototype.draw.call(d);this.wood(d)};return d}
+  /* everyone keeps the same order, and closes up when someone goes onto the stake */
   line(){const o=ids(),l=[...this.drops].sort((a,b)=>o.indexOf(a.a.id)-o.indexOf(b.a.id)),n=l.length,sp=Math.min(132,620/Math.max(1,n));l.forEach((d,i)=>{d.home=[800+(i-(n-1)/2)*sp,PLAIN.ground]})}
   step(dt){
-    this.t+=dt;ACT=this.drops;g=null;this.line();
-    for(const d of this.drops){d.face=d.a;if(d.free){this.roam(d,dt);continue}
+    this.t+=dt;ACT=this.drops;g=null;this.line();this.slide(dt);
+    for(const d of this.drops){d.face=d.a;if(d.free==='hand'){for(let i=0;i<4;i++)this.hand(d,dt/4);continue}d.on=d.pin=false;if(d.free){this.roam(d,dt);continue}
       const gap=d.home[0]-d.x,far=abs(gap)>3;d.x+=far?clamp(gap*5,-260,260)*dt:gap;d.y=PLAIN.ground;d.z=0;d.hide=false;d.rot*=Math.pow(.02,dt);d.hop=far?abs(sin(this.t*11))*16:0;d.sq+=((far?0:sin(this.t*2.1+d.j*1.7)*.025)-d.sq)*Math.min(1,dt*9);d.big+=((d.hot?1.14:1)-d.big)*Math.min(1,dt*8)}
   }
-  guestsDraw(){const l=this.guests||[],n=l.length;if(!n)return;const sp=Math.min(66,150/n),A=this.ghost??=new Actor(0,this.sc);A.out=A.hide=false;
-    l.forEach((q,i)=>{A.face=q.a;A.sm=(n>3?.62:.76)+Math.min(.25,(q.amp||0)*2);A.big=1;A.hop=0;A.sq=sin(this.t*3+i)*.04;A.rot=sin(this.t*1.3+i*2)*.1;A.x=800+(i-(n-1)/2)*sp;A.y=(n>3&&i%2?460:530)+sin(this.t*1.6+i*1.7)*8;A.draw()})}
+  /* held: it hangs from the finger on a spring. Coming down on the point it squashes and holds; pushed far enough it gives way */
+  hand(d,dt){
+    d.hop=0;d.z=1;d.hide=false;d.big+=(1.08-d.big)*Math.min(1,dt*8);const r=R*2.2*d.big*d.sm,ty=d.ty+r,was=d.y;d.wob??=0;d.wv??=0;d.wv+=(-d.wob*420-d.wv*11)*dt;d.wob+=d.wv*dt;
+    if(d.on){
+      const p=ty-TIP,f=clamp(p/PUSH,0,1);d.f=f;d.vx=d.vy=0;d.x+=(SX+clamp((d.tx-SX)*.2,-8,8)-d.x)*Math.min(1,dt*14);d.y+=(TIP+26*f-d.y)*Math.min(1,dt*22);d.sq+=(.34*f-d.sq)*Math.min(1,dt*18);d.rot=clamp((d.tx-SX)/300,-.25,.25)+(f>.6?sin(this.t*70)*.02:0);
+      if(p<-4||abs(d.tx-SX)>95){d.on=false;d.f=0;d.wv=3}
+      else if(f>=1){d.on=false;d.pin=true;d.f=0;d.vy=1000;d.wob=-.05;d.wv=-7;splash(SX,TIP+8,this.t,6,150)}
+      return}
+    if(d.pin){
+      const low=this.seat((this.guests||[]).length);d.vy+=((ty-d.y)*320-d.vy*34)*dt;d.vy=clamp(d.vy,-1100,1100);d.y+=d.vy*dt;d.x+=(SX-d.x)*Math.min(1,dt*30);d.vx=0;d.rot+=(clamp((d.tx-SX)/900,-.12,.12)-d.rot)*Math.min(1,dt*10);d.sq+=(clamp(d.wob-abs(d.vy)*.00006,-.3,.3)-d.sq)*Math.min(1,dt*30);
+      if(d.y>low){if(d.vy>200)d.wv+=5;d.y=low;d.vy=0}
+      if(d.y<TIP+4&&ty<TIP-20){d.pin=false;d.wv=-6}
+      return}
+    d.vx+=((d.tx-d.x)*320-d.vx*26)*dt;d.vy+=((ty-d.y)*320-d.vy*26)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot=clamp(d.vx/2400,-.5,.5);d.sq+=(clamp(d.wob,-.3,.3)-d.sq)*Math.min(1,dt*20);
+    if(!d.a.baby&&was<=TIP&&d.y>TIP&&abs(d.x-SX)<36){d.on=true;d.y=TIP;d.f=0}
+  }
+  /* let go: through the stake means into the call. With less movement asked for, letting go over the stake is enough */
+  takes(d,over){const v=calm.matches?over:!!d.pin;if(v)this.from={y:d.y,vy:Math.max(0,d.vy||0),s:1};return v}
+  release(d){const near=abs(d.x-SX)<60&&d.y>TIP-10&&d.y<FOOT+40,up=d.on||d.pin;super.release(d);if(up){d.vx=(d.tx<SX?-1:1)*330;d.vy=-820}d.on=d.pin=false;d.f=0;if(near&&!d.a.baby)callSay('Push it down onto the point to join.')}
+  /* ---- everyone in the call, one above the other on the wood */
+  fit(){return Math.min(62,298/Math.max(1,(this.guests||[]).length))}
+  seat(i){return Math.max(TIP+30,FOOT-8-i*this.fit())}
+  slide(dt){(this.guests||[]).forEach((q,i)=>{
+    let s=this.on_.get(q.o);if(!s){s={y:TIP-70,vy:0,s:1,wob:0,wv:0,...this.from};this.from=null;this.on_.set(q.o,s)}
+    const y=this.seat(i),in_=s.y>TIP;s.wv+=(-s.wob*420-s.wv*11)*dt;s.wob+=s.wv*dt;s.s+=(this.fit()/62*.76-s.s)*Math.min(1,dt*5);
+    if(s.y>y+.5&&!s.vy){s.y+=(y-s.y)*Math.min(1,dt*8);return}
+    s.vy+=(2600-(in_?s.vy*7:0))*dt;s.y+=s.vy*dt;if(!in_&&s.y>TIP){s.vy*=.35;s.wv-=6;splash(SX,TIP+8,this.t,5,130)}
+    if(s.y>=y){s.y=y;if(s.vy>110){s.wv+=s.vy*.016;s.vy*=-.22}else s.vy=0}})}
+  guestsDraw(){const A=this.ghost??=new Actor(0,this.sc);A.out=A.hide=false;A.hop=0;
+    (this.guests||[]).forEach((q,i)=>{const s=this.on_.get(q.o)||{y:this.seat(i),s:this.fit()/62*.76,wob:0};A.face=q.a;A.sm=s.s*(1+Math.min(.22,(q.amp||0)*2));A.big=1;A.sq=clamp(s.wob,-.28,.28)+sin(this.t*2.3+i)*.02;A.rot=sin(this.t*1.1+i*2)*.03;A.x=SX;A.y=s.y;A.draw();A.pin=s.y>TIP;A.on=false;this.wood(A)})}
+  /* the part of the stake that shows in front: the point pressing in from below, or coming out at the top */
+  wood(d){
+    if(d.on&&d.f>.05){if(d.face.dark){g.save();g.beginPath();g.rect(SX-40,TIP-12,80,d.y-TIP+10);g.clip();g.strokeStyle=BG;L(stakeP(),11,true);g.restore()}stake(FOOT-14);return}
+    if(!d.pin)return;const r=R*d.big*d.sm*2.2,top=d.y-2*r*(1-d.sq)+5;if(top<TIP+6)return;const k=d.face.dark,w=Math.min(17,6+(top-TIP)*.16);
+    g.save();g.strokeStyle=k?BG:INK;g.fillStyle=k?INK:BG;g.lineWidth=3;g.beginPath();g.ellipse(SX,top+3,w+3,6,0,0,P2);g.fill();g.stroke();g.restore();stake(top+4)}
 }
 
 return{WorldSea,PlainSea,NW:WORLDS.length,WW_:W,WH_:H}})();
@@ -3133,7 +3170,7 @@ function row_(t){
   if(JAR){const to=JAR.room();lift_+=(to-lift_)*(lift_?Math.min(1,dt*6):1);JAR.tick(dt)}
   for(const d of sea.drops)d.away=!isHere(d.a.id);
   const f=seaFit(), g=$('sea').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,f.w,f.h);g.setTransform(f.z,0,0,f.z,f.dx,f.dy);sea.draw(g,wetInk,paper);
-  const T=$('tag');if(wet&&mode==='loop'){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+(wet.px??wet.x)*f.z)/f.k}px,${(f.dy+(wet.py!=null?wet.py-34:wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
+  const T=$('tag');if(wet&&mode==='loop'&&!wet.pin){T.textContent=wet.a.name;T.style.transform=`translate(${(f.dx+(wet.px??wet.x)*f.z)/f.k}px,${(f.dy+(wet.py!=null?wet.py-34:wet.y-R0*1.7)*f.z)/f.k}px) translate(-50%,-100%)`;T.style.opacity=1}else T.style.opacity=0;
   sailing=requestAnimationFrame(row_);
 }
 setInterval(()=>{if(locked)sail()},30000);
@@ -3485,14 +3522,14 @@ JAR={
   has:id=>room_.some(p=>p.acct===id)||jar?.in.some(d=>d.id===id&&!d.out),
   room:()=>$('jarbox').offsetHeight+22,
   tick(dt){
-    jarShow();babies();if(sea?.jarHit)sea.guests=jar.in.filter(d=>!d.out).map(d=>({a:d.a,amp:d.amp||0}));for(const d of jar.in)d.amp=levelOf(d.key);if(!calm.matches||jar.in.some(d=>d.t<3))jar.step(Math.min(dt,.034)||.016);
+    jarShow();babies();if(sea?.jarHit)sea.guests=jar.in.filter(d=>!d.out).map(d=>({a:d.a,amp:d.amp||0,o:d}));for(const d of jar.in)d.amp=levelOf(d.key);if(!calm.matches||jar.in.some(d=>d.t<3))jar.step(Math.min(dt,.034)||.016);
     const c=$('jarc'),k=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(w){if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),z=w/160;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(z,0,0,z,w/2,h-z*132);jar.paint(g,wetInk,paper)}
     for(const li of $('talkers').children)bars(li);
   },
   over(e){if(sea?.jarHit)return sea.jarHit(...seaAtXY(e));const q=$('jar').getBoundingClientRect();return e.clientX>q.left-34&&e.clientX<q.right+34&&e.clientY>q.top-44&&e.clientY<q.bottom+16},
   near(e){const v=e&&this.over(e);if(jar)jar.near=v?1:0;$('jarbox').classList.toggle('near',!!v)},
   /* a droplet let go over the jar: it falls in, and that person joins */
-  take(d,e){const v=this.over(e);this.near(null);if(!v||d.a.baby)return false;const q=$('jar').getBoundingClientRect();sea.drops=sea.drops.filter(x=>x!==d);if(wet===d)wet=null;jarShow();const n=jar.add(face_(d.a.id),'wait',Math.max(-14,Math.min(14,e.clientX-q.left-q.width/2)));n.id=d.a.id;goIn(d.a.id);return true}
+  take(d,e){const v=sea?.stake?sea.takes(d,this.over(e)):this.over(e);this.near(null);if(!v||d.a.baby)return false;const q=$('jar').getBoundingClientRect();sea.drops=sea.drops.filter(x=>x!==d);if(wet===d)wet=null;jarShow();const n=jar.add(face_(d.a.id),'wait',Math.max(-14,Math.min(14,e.clientX-q.left-q.width/2)));n.id=d.a.id;goIn(d.a.id);return true}
 };
 /* back out of the jar and onto the loop */
 function outOf(id){
@@ -4022,7 +4059,7 @@ function mini(t){
 /* ---- opening your page while in a call: the big jar travels to the small one beside your name, shrinking on the way (and back again) */
 let flying=null;
 function jarFly(down,s0){
-  if(flying){flying.stop();flying=null}if(!myPeer||!jar||calm.matches)return;const m=$('minijar');m.hidden=false;const s=s0||m.getBoundingClientRect();if(!s.width)return;
+  if(flying){flying.stop();flying=null}if(!myPeer||!jar||calm.matches||sea?.stake)return;const m=$('minijar');m.hidden=false;const s=s0||m.getBoundingClientRect();if(!s.width)return;
   let b;if(sea?.jarHit){const f=seaFit(),q=sea.jarRect;b={left:(f.dx+q[0]*f.z)/f.k,top:(f.dy+q[1]*f.z)/f.k,width:(q[2]-q[0])*f.z/f.k,height:(q[3]-q[1])*f.z/f.k}}else b=$('jar').getBoundingClientRect();if(!b.width)return;
   const H=clamp(b.height,s.height,300),Wd=H*s.width/s.height,x0=b.left+b.width/2-Wd/2,y0=b.top+b.height-H,k=s.height/H,c=document.createElement('canvas'),dp=Math.min(2,devicePixelRatio||1);
   c.width=Math.round(Wd*dp);c.height=Math.round(H*dp);c.style.cssText=`position:fixed;left:${x0}px;top:${y0}px;width:${Wd}px;height:${H}px;z-index:90;pointer-events:none;transform-origin:0 0`;document.body.appendChild(c);m.style.visibility='hidden';

@@ -185,7 +185,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .gate .plain{min-height:40px;color:var(--dim)}.gate .plain:hover{color:var(--ink)}
 .gate p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}.gate p:empty{display:none}
 .gate p[role=alert]{color:var(--ink);font-weight:600}
-#sea{position:fixed;inset:0;width:100%;height:100%;background:var(--bg);transition:filter .45s cubic-bezier(.2,.8,.2,1)}
+#sea{position:fixed;inset:0;width:100%;height:100%;background:var(--bg);touch-action:pinch-zoom;transition:filter .45s cubic-bezier(.2,.8,.2,1)}
 .gate:not(.loop) #sea{filter:blur(11px)}.gate:not(.shut) :is(#sea,#tag,.shore,#gate>.round,.gate>.round,#pins-sea,#paper,#sheet){display:none!important}.gate:not(.loop) :is(#tag,.shore,.gate>.round,#pins-sea,#paper,#sheet){opacity:0;pointer-events:none;visibility:hidden}
 .gate.shut{background:none}.gate form,.pick{position:relative;z-index:1}.pick{position:fixed;z-index:21}.gate.loop form{display:none}
 #sea.over{cursor:pointer}

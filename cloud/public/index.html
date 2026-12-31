@@ -238,8 +238,20 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 
 #talkers{width:100%;margin-top:6px}#talkers li{display:flex;align-items:center;gap:8px;min-height:38px}#talkers .ava{flex:none;width:28px;height:28px}#talkers canvas{flex:none;width:68px;height:26px}#talkers li.mute canvas{opacity:.35}
 #talkers button,#talkers i{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin-left:auto}#talkers button+button{margin-left:-4px}#talkers button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}#talkers button[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+.jarbox:has(li){width:238px}#talkers button+button{margin-left:-4px}#talkers button{flex:none}
+.jarbox.cams #jar{width:206px;height:216px}#cams-go{display:none;min-height:40px;padding:0 14px;font-weight:600;font-size:14.5px;border-radius:11px}.jarbox.cams #cams-go{display:block}#cams-go:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.tools #t-cam[aria-pressed=true]{background:var(--ink);color:var(--flip)}
+/* the videos live here all the time, because a browser may stop a video it thinks nobody can see. Opened, they fill the window */
+#cams{position:fixed;left:0;top:0;width:3px;height:3px;overflow:hidden;opacity:.01;pointer-events:none;z-index:24}
+#cams.open{right:0;bottom:0;width:auto;height:auto;opacity:1;pointer-events:auto;background:var(--bg);display:grid;grid-template-rows:1fr auto;justify-items:center;padding:12px 16px max(18px,env(safe-area-inset-bottom))}
+#cams-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;align-content:center;justify-content:center;cursor:zoom-out}
+#cams figure{margin:0;display:grid;justify-items:center;gap:6px;transition:scale .12s linear}#cams figcaption{font-weight:600;height:24px;line-height:24px}
+#cams .drop{box-sizing:border-box;width:var(--d,120px);height:var(--d,120px);overflow:hidden;isolation:isolate;border:3.5px solid var(--ink);border-radius:50%;background:var(--bg)}#cams video,#cams .drop .ava{display:block;width:100%;height:100%}#cams video{object-fit:cover}#cams .me video{transform:scaleX(-1)}#cams .drop .ava{transform:scale(1.07)}#cams .drop .ava circle{stroke:none}#cams figure.off video,#cams figure:not(.off) .ava{display:none}
+@media(prefers-reduced-motion:no-preference){#cams.open .drop{animation:wob 7s ease-in-out infinite}#cams.open figure:nth-child(even) .drop{animation-delay:-3.1s}}
+@keyframes wob{0%,100%{border-radius:50% 50% 50% 50%/50% 50% 50% 50%}25%{border-radius:54% 46% 48% 52%/48% 53% 47% 52%}50%{border-radius:47% 53% 54% 46%/53% 48% 52% 47%}75%{border-radius:52% 48% 46% 54%/47% 51% 49% 53%}}
+#cams-bar{display:flex;gap:10px}#cams-bar button{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg)}#cams-bar button[aria-pressed=true]{background:var(--ink);color:var(--flip)}#cams-bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #talkers svg:not(.ava){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:760px){.jarbox{left:50%;bottom:auto;top:46vh;transform:translateX(-50%)}}
+@media(max-width:760px){.jarbox{left:50%;bottom:auto;top:46vh;transform:translateX(-50%)}.gate.worlds .jarbox:has(li){top:68px}}
 .row{display:flex;gap:10px}.row [type=submit]{flex:1}
 .plus{flex:none;width:44px;height:48px;border-radius:50%;display:grid;place-items:center}.plus:hover svg{transform:rotate(90deg) scale(1.15)}.plus svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .plus svg,.addone svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -270,7 +282,7 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 .meb{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-align:left}.meb .ava{flex:none;width:32px;height:32px}
 .home header .meb{margin-left:auto}main{padding-bottom:76px}.tomap{align-self:start;display:flex;align-items:center;gap:11px;min-height:44px;margin:-14px 0 -8px;padding:0 14px 0 11px;border-radius:12px;font-size:18px;font-weight:600;letter-spacing:-.01em}.tomap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.tools{display:grid;justify-items:end}.tools .meb{padding:4px 16px 4px 6px;border-radius:26px;background:var(--bg);max-width:200px}.tools .meb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools .meb:hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 </style>
-<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-kind" data-k="1" aria-label="Worlds"><i></i></button><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-unpin" aria-label="Clear all notes" title="Clear all notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
+<div class="gate" id="gate"><canvas id="sea" aria-hidden="true"></canvas><svg id="paper" aria-hidden="true"></svg><div id="sheet"></div><div id="pins-sea" class="pins"></div><div id="tag" aria-hidden="true"></div><button type="button" id="sea-kind" data-k="1" aria-label="Worlds"><i></i></button><button type="button" id="sea-mix" aria-label="Shuffle the loop and the jar"></button><div class="shore" id="shore"><div class="mini" id="mini"></div></div><div class="jarbox" id="jarbox"><button type="button" id="jar" aria-label="Join the voice jar"><canvas id="jarc"></canvas></button><ul id="talkers"></ul><button type="button" id="cams-go">Make the video big</button></div><button type="button" class="round" id="sea-add" aria-label="Add an account" title="Add an account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button type="button" class="round" id="sea-pen" aria-pressed="false" aria-label="Draw here" title="Draw here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"></path></svg></button><button type="button" class="round" id="sea-wipe" aria-label="Clear the drawing" title="Clear the drawing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-unpin" aria-label="Clear all notes" title="Clear all notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><button type="button" class="round" id="sea-note" aria-label="Pin a note here" title="Pin a note here"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"></path></svg></button><form id="gateform" aria-labelledby="g-title">
 <button type="button" class="who" id="g-who" aria-haspopup="dialog" aria-expanded="false" hidden></button>
 <h1 id="g-title">Password</h1>
 <p id="g-help"></p>
@@ -287,13 +299,13 @@ main{position:relative;container-type:inline-size;display:flex;flex-direction:co
 <button type="button" class="plain" id="g-cancel" hidden>Cancel</button>
 <button type="button" class="plain" id="g-drop" hidden>Remove this account</button>
 </form><div class="pick" id="pick" role="dialog" aria-label="Choose an account" hidden><div class="tiles" id="tiles"></div></div></div>
-<div class="tools" id="tools"><button type="button" class="round" id="t-mute" hidden></button><div class="merow"><button type="button" id="minijar" aria-label="Go to the jar" title="Go to the jar" hidden><canvas></canvas></button><button type="button" class="meb" data-me title="Back to the droplets"></button></div></div>
+<div class="tools" id="tools"><button type="button" class="round" id="t-cam" data-cam hidden></button><button type="button" class="round" id="t-mute" hidden></button><div class="merow"><button type="button" id="minijar" aria-label="Go to the jar" title="Go to the jar" hidden><canvas></canvas></button><button type="button" class="meb" data-me title="Back to the droplets"></button></div></div>
 <button type="button" class="round" id="sound" aria-haspopup="dialog" aria-expanded="false" title="Music"></button>
 <button type="button" class="round" id="clock" aria-haspopup="dialog" aria-expanded="false"></button><button type="button" class="round" id="night" aria-pressed="false" aria-label="Night mode"></button><div id="timer" role="dialog" aria-label="Timer" hidden></div><div id="timeup" role="alert" hidden></div>
 <div id="music" role="dialog" aria-label="Music" hidden><div id="mbody"></div><label>Volume<input type="range" id="mvol" min="0" max="1" step="0.01"></label><input type="file" id="mfile" accept="audio/*,.mp3" multiple hidden></div>
 <div id="game" role="dialog" aria-label="Game" hidden><div id="gm-box"><div id="gm-top"></div><div id="gm-field"><canvas id="gm-can" tabindex="0" aria-label="The game"></canvas><div id="gm-wait" hidden></div><div id="gm-end" hidden><b></b><p></p><div><button type="button" id="gm-again">Play again</button><button type="button" id="gm-more">Another game</button></div></div></div></div></div>
 <div id="arcade" role="dialog" aria-label="Games in the jar" hidden></div><div id="gameask" class="banner" role="alertdialog" aria-label="Someone wants to play" hidden></div>
-<div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="micask" role="alertdialog" aria-label="Microphone" hidden></div><div id="poked" role="status" hidden></div>
+<div id="nudge" role="dialog" aria-label="Nudge" hidden></div><div id="micask" role="alertdialog" aria-label="Microphone" hidden></div><div id="poked" role="status" hidden></div><div id="cams" role="dialog" aria-label="Video" inert><div id="cams-row"></div><div id="cams-bar"><button type="button" id="cams-mute"></button><button type="button" data-cam></button><button type="button" id="cams-in" aria-label="Back to the droplets" title="Back to the droplets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5"></path></svg></button></div></div>
 <div id="wins"></div>
 <div class="toast" id="toast" role="status" hidden><span id="t-msg"></span><button type="button" id="t-btn"></button></div>
 <script>
@@ -1174,8 +1186,8 @@ class Actor{
   draw(){
     if(this.out||this.hide)return;const r=R*this.big*this.sm*(this.sc.dot||1),k=this.face.dark,S_=SHAPES[this.face.shape]||SHAPES[0];this.dim=(this.dim||0)+((this.away?1:0)-(this.dim||0))*.06;
     g.save();g.translate(this.x,this.y-this.hop);g.rotate(this.rot);g.scale(1+this.sq,1-this.sq);g.translate(0,-r);
-    g.beginPath();g.arc(0,0,r,0,P2);g.lineWidth=8.5;g.strokeStyle=BG;g.stroke();g.fillStyle=BG;g.fill();g.globalAlpha=1-.62*this.dim;g.fillStyle=k?INK:BG;g.fill();g.lineWidth=3.2;g.strokeStyle=INK;g.stroke();
-    g.beginPath();for(let i=0;i<PTS;i+=3){const a=i*TAU/PTS,v=S_.r[i]*r/50;i?g.lineTo(v*cos(a),S_.dy*r/50+v*sin(a)):g.moveTo(v*cos(a),S_.dy*r/50+v*sin(a))}g.closePath();g.lineWidth=r*.15;g.strokeStyle=k?BG:INK;g.stroke();
+    g.beginPath();g.arc(0,0,r,0,P2);g.lineWidth=8.5;g.strokeStyle=BG;g.stroke();g.fillStyle=BG;g.fill();g.globalAlpha=1-.62*this.dim;g.fillStyle=k?INK:BG;g.fill();if(this.cam){g.save();g.clip();camFill(g,this.cam,0,0,r);g.restore()}g.lineWidth=3.2;g.strokeStyle=INK;g.stroke();
+    if(!this.cam){g.beginPath();for(let i=0;i<PTS;i+=3){const a=i*TAU/PTS,v=S_.r[i]*r/50;i?g.lineTo(v*cos(a),S_.dy*r/50+v*sin(a)):g.moveTo(v*cos(a),S_.dy*r/50+v*sin(a))}g.closePath();g.lineWidth=r*.15;g.strokeStyle=k?BG:INK;g.stroke()}
     g.restore();g.globalAlpha=1;g.strokeStyle=INK;g.fillStyle=INK;
   }
   get px(){return this.x}
@@ -3062,8 +3074,11 @@ class WorldSea{
   step(dt){this.t+=dt;ACT=this.drops;g=null;this.sc.tick?.(dt,this.t);for(const d of this.drops){d.face=d.a;if(d.free)this.roam(d,dt);else d.step(dt,this.t)}}
   jarHit(x,y){const b=this.jarRect;return x>b[0]-46&&x<b[2]+46&&y>b[1]-70&&y<b[3]+20}
   get jarRect(){return this.sc.jar||JARBOX[this.i]}
-  guestsDraw(){const l=this.guests||[],b=this.jarRect,n=l.length;if(!n)return;const w=b[2]-b[0],sp=Math.min(64,(w-60)/n),A=this.ghost??=new Actor(0,this.sc);A.out=false;A.hide=false;
+  guestsDraw(){const l=this.guests||[],b=this.jarRect,n=l.length;if(!n)return;if(l.some(q=>q.cam))return this.camsDraw(l,b);const w=b[2]-b[0],sp=Math.min(64,(w-60)/n),A=this.ghost??=new Actor(0,this.sc);A.out=false;A.hide=false;
     l.forEach((q,i)=>{A.face=q.a;A.sm=1.5+Math.min(.45,(q.amp||0)*3);A.big=1;A.sq=sin(this.t*3+i)*.05;A.rot=sin(this.t*1.3+i*2)*.12;A.hop=0;A.x=(b[0]+b[2])/2+(i-(n-1)/2)*sp;A.y=b[4]?b[1]+26+sin(this.t*2+i)*5:lerp(b[1],b[3],n>4&&i%2?.5:.72)+sin(this.t*1.6+i*1.7)*12;A.draw()})}
+  /* with a camera on, the droplets swell until they fill the jar */
+  camsDraw(l,b){const n=l.length,w=b[2]-b[0],h=b[3]-b[1],A=this.ghost??=new Actor(0,this.sc);let c=0,m=1;for(let k=b[4]?n:1;k<=n;k++){const s=b[4]?Math.min(220,640/n):Math.min(w*.84/k,h*.9/Math.ceil(n/k));if(s>c){c=s;m=k}}A.out=A.hide=false;A.hop=0;A.big=1;
+    l.forEach((q,i)=>{const j=Math.floor(i/m),cols=Math.min(m,n-j*m),o=q.o,to=q.cam?c*.47:Math.min(30,c*.4);o.zr=(o.zr||28)+(to-(o.zr||28))*(calm.matches?1:.12);const r=o.zr*(1+Math.min(.06,(q.amp||0)*.6));A.face=q.a;A.cam=q.cam;A.sm=r/R/(this.sc.dot||1);A.sq=sin(this.t*2.2+i)*.015;A.rot=0;A.x=(b[0]+b[2])/2+(i%m-(cols-1)/2)*c;A.y=(b[4]?b[1]+28:b[3]-h*.04)-(j+.5)*c+r+sin(this.t*1.6+i*1.7)*2;A.draw();o.at=[A.x,A.y-r,r]});A.cam=null}
   grab(d){d.trav=null;d.free='hand';d.out=false;d.hide=false;d.z=1;d.name='';d.tx=d.x;d.ty=d.y-R;d.vx=d.vy=0;d.hop=0;d.rot=0}
   release(d){d.free='toss';d.rest=0;const v=Math.hypot(d.vx,d.vy),m=Math.min(1,2600/(v||1));d.vx*=m;d.vy*=m}
   poke(d){d.sq=.3}
@@ -3124,16 +3139,18 @@ class PlainSea extends WorldSea{
   takes(d,over){const v=calm.matches?over:!!d.pin;if(v)this.from={y:d.y,vy:Math.max(0,d.vy||0),s:1};return v}
   release(d){const near=abs(d.x-SX)<60&&d.y>TIP-10&&d.y<FOOT+40,up=d.on||d.pin;super.release(d);if(up){d.vx=(d.tx<SX?-1:1)*330;d.vy=-820}d.on=d.pin=false;d.f=0;if(near&&!d.a.baby)callSay('Push it down onto the point to join.')}
   /* ---- everyone in the call, one above the other on the wood */
-  fit(){return Math.min(62,298/Math.max(1,(this.guests||[]).length))}
-  seat(i){return Math.max(TIP+30,FOOT-8-i*this.fit())}
+  tall(q){return q.cam?176:62}
+  fit(){const l=this.guests||[];return Math.min(1,(l.some(q=>q.cam)?346:298)/Math.max(62,l.reduce((a,q)=>a+this.tall(q),0)))}
+  seat(i){let y=FOOT-8;for(const q of(this.guests||[]).slice(0,i))y-=this.tall(q)*this.fit();return Math.max(TIP+30,y)}
+  size(q){return this.fit()*(q.cam?2.06:.76)}
   slide(dt){(this.guests||[]).forEach((q,i)=>{
     let s=this.on_.get(q.o);if(!s){s={y:TIP-70,vy:0,s:1,wob:0,wv:0,...this.from};this.from=null;this.on_.set(q.o,s)}
-    const y=this.seat(i),in_=s.y>TIP;s.wv+=(-s.wob*420-s.wv*11)*dt;s.wob+=s.wv*dt;s.s+=(this.fit()/62*.76-s.s)*Math.min(1,dt*5);
+    const y=this.seat(i),in_=s.y>TIP;s.wv+=(-s.wob*420-s.wv*11)*dt;s.wob+=s.wv*dt;s.s+=(this.size(q)-s.s)*Math.min(1,dt*5);
     if(s.y>y+.5&&!s.vy){s.y+=(y-s.y)*Math.min(1,dt*8);return}
     s.vy+=(2600-(in_?s.vy*7:0))*dt;s.y+=s.vy*dt;if(!in_&&s.y>TIP){s.vy*=.35;s.wv-=6;splash(SX,TIP+8,this.t,5,130)}
     if(s.y>=y){s.y=y;if(s.vy>110){s.wv+=s.vy*.016;s.vy*=-.22}else s.vy=0}})}
   guestsDraw(){const A=this.ghost??=new Actor(0,this.sc);A.out=A.hide=false;A.hop=0;
-    (this.guests||[]).forEach((q,i)=>{const s=this.on_.get(q.o)||{y:this.seat(i),s:this.fit()/62*.76,wob:0};A.face=q.a;A.sm=s.s*(1+Math.min(.22,(q.amp||0)*2));A.big=1;A.sq=clamp(s.wob,-.28,.28)+sin(this.t*2.3+i)*.02;A.rot=sin(this.t*1.1+i*2)*.03;A.x=SX;A.y=s.y;A.draw();A.pin=s.y>TIP;A.on=false;this.wood(A)})}
+    (this.guests||[]).forEach((q,i)=>{const s=this.on_.get(q.o)||{y:this.seat(i),s:this.size(q),wob:0};A.face=q.a;A.cam=q.cam;A.sm=s.s*(1+Math.min(q.cam?.05:.22,(q.amp||0)*(q.cam?.5:2)));A.big=1;A.sq=clamp(s.wob,-.28,.28)+sin(this.t*2.3+i)*.02;A.rot=sin(this.t*1.1+i*2)*.03;A.x=SX;A.y=s.y;A.draw();{const r=R*A.sm*PLAIN.dot;q.o.at=[SX,s.y-r,r]}A.cam=null;A.pin=s.y>TIP;A.on=false;this.wood(A)})}
   /* the part of the stake that shows in front: the point pressing in from below, or coming out at the top */
   wood(d){
     if(d.on&&d.f>.05){if(d.face.dark){g.save();g.beginPath();g.rect(SX-40,TIP-12,80,d.y-TIP+10);g.clip();g.strokeStyle=BG;L(stakeP(),11,true);g.restore()}stake(FOOT-14);return}
@@ -3179,10 +3196,10 @@ let carry=null;
 const seaAtXY=e=>{const f=seaFit();return[(e.clientX*f.k-f.dx)/f.z,(e.clientY*f.k-f.dy)/f.z]};
 $('sea').onpointerdown=e=>{if(mode!=='loop'||e.button)return;const d=dropAt(e);if(d){const[x,y]=seaAtXY(e);carry={d,x0:x,y0:y,on:false};$('sea').setPointerCapture(e.pointerId)}};
 $('sea').onpointerup=$('sea').onpointercancel=e=>{if(!carry)return;const c=carry;carry=null;if(c.on){if(!(e.type==='pointerup'&&JAR?.take(c.d,e)))sea.release(c.d);$('sea').dragged=performance.now();$('sea').style.cursor=''}};
-$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y;JAR?.near(e)}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d||!!sea?.jarHit?.(...seaAtXY(e)))};
+$('sea').onpointermove=e=>{if(mode!=='loop')return;if(carry){const[x,y]=seaAtXY(e);if(!carry.on&&Math.hypot(x-carry.x0,y-carry.y0)>10){carry.on=true;sea.grab(carry.d);$('sea').style.cursor='grabbing'}if(carry.on){carry.d.tx=x;carry.d.ty=y;JAR?.near(e)}return}const d=dropAt(e);if(wet&&wet!==d)wet.hot=false;if(d&&d!==wet)sea.poke(d,1.4,.6);wet=d;if(d)d.hot=true;$('sea').classList.toggle('over',!!d||!!sea?.jarHit?.(...seaAtXY(e))||!!JAR?.camAt(e))};
 $('sea').onpointerleave=()=>{if(wet)wet.hot=false;wet=null};
 /* the droplet is moving, so a double click is two clicks on the same droplet */
-$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d){if(sea?.jarHit?.(...seaAtXY(e)))$('jar').click();return}sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;nudgeSoon();const f=seaFit();board(d.a.id,(f.dx+(d.px??d.x)*f.z)/f.k,(f.dy+(d.py??d.y)*f.z)/f.k,R0*2*f.z/f.k)}else{tapped=[d,now];nudgeSoon(d.a.id,e.clientX,e.clientY)}};
+$('sea').onclick=e=>{if(mode!=='loop'||performance.now()-($('sea').dragged||0)<80)return;const d=dropAt(e);if(!d){if(JAR?.camAt(e))camsOpen();else if(sea?.jarHit?.(...seaAtXY(e)))$('jar').click();return}sea.poke(d,3.2,-1.4);const now=performance.now();if(tapped&&tapped[0]===d&&now-tapped[1]<500){tapped=null;nudgeSoon();const f=seaFit();board(d.a.id,(f.dx+(d.px??d.x)*f.z)/f.k,(f.dy+(d.py??d.y)*f.z)/f.k,R0*2*f.z/f.k)}else{tapped=[d,now];nudgeSoon(d.a.id,e.clientX,e.clientY)}};
 $('mini').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.firstElementChild.getBoundingClientRect();if(nudgeNow(b.dataset.drop,q.left+q.width/2,q.top+q.height/2))return;board(b.dataset.drop,q.left+q.width/2,q.top+q.height/2,q.width)};
 $('sea-add').onclick=()=>gate('add');
 /* the switch at the top left goes round three screens: the worlds, the wheels, and the plain one */
@@ -3454,7 +3471,10 @@ const JN=22;
 class Jar{
   constructor(i,draw){this.i=i;this.t=0;this.in=[];this.lid=0;this.near=0;this.bits=[]}
   wall(y){return JARS[this.i][1](Math.max(0,Math.min(1,y)))*JW}
-  add(a,key,x=0){const R=this.in.length>3?14.5:19.5,d={a,key,R,t:0,amp:0,p:[],rot:0,cx:x,cy:-R-26};for(let i=0;i<JN;i++){const q=i/JN*2*Math.PI,px=x+R*Math.cos(q),py=d.cy+R*Math.sin(q);d.p.push({x:px,y:py,ox:px-(Math.random()-.5)*.3,oy:py-1.2})}d.area=Math.PI*R*R*.985;d.edge=2*Math.PI*R/JN;this.in.push(d);return d}
+  add(a,key,x=0){const R=this.in.length>3?14.5:19.5,d={a,key,R,t:0,amp:0,p:[],rot:0,cx:x,cy:-R-26};for(let i=0;i<JN;i++){const q=i/JN*2*Math.PI,px=x+R*Math.cos(q),py=d.cy+R*Math.sin(q);d.p.push({x:px,y:py,ox:px-(Math.random()-.5)*.3,oy:py-1.2})}d.area=Math.PI*R*R*.985;d.edge=2*Math.PI*R/JN;d.R0=R;this.in.push(d);return d}
+  /* a droplet showing a camera grows, as far as this jar has room */
+  camR(n){let A=0,w=0;for(let i=0;i<20;i++){const q=this.wall((i+.5)/20);A+=2*q*JH/20;w=Math.max(w,q)}return Math.min(36,w*.66,Math.sqrt(A*.5/Math.PI/Math.max(1,n)))}
+  swell(dt){const n=this.in.filter(d=>camOf(d.key)).length;for(const d of this.in){const to=n&&camOf(d.key)?this.camR(n):d.R0;if(Math.abs(to-d.R)<.02)continue;d.R+=(to-d.R)*Math.min(1,dt*4);d.area=Math.PI*d.R*d.R*.985;d.edge=2*Math.PI*d.R/JN}}
   drop(key){const d=this.in.find(e=>e.key===key&&!e.out);if(d){d.out=true;d.t=0}}
   mid(d){let x=0,y=0;for(const q of d.p){x+=q.x;y+=q.y}d.cx=x/JN;d.cy=y/JN}
   bump(d,x,y){for(const q of d.p){q.ox-=x;q.oy-=y}}
@@ -3464,7 +3484,7 @@ class Jar{
   }
   spray(x,y,v){for(let i=0;i<5;i++)this.bits.push({x,y,vx:(Math.random()-.5)*130,vy:-40-Math.random()*v*18,t:0})}
   step(dt){
-    this.t+=dt;this.lid+=((this.near||this.in.some(d=>d.cy<16||d.out)?1:0)-this.lid)*Math.min(1,dt*9);
+    this.swell(dt);this.t+=dt;this.lid+=((this.near||this.in.some(d=>d.cy<16||d.out)?1:0)-this.lid)*Math.min(1,dt*9);
     const n=4,h=dt/n;
     for(let s=0;s<n;s++){
       for(const d of this.in){d.t+=h;const g=d.out?-900:1500,k=Math.pow(d.out?.35:.55,h);for(const q of d.p){const vx=(q.x-q.ox)*k,vy=(q.y-q.oy)*k;q.ox=q.x;q.oy=q.y;q.x+=vx;q.y+=vy+g*h*h;if(d.out)q.x-=d.cx*h*2}}
@@ -3507,7 +3527,7 @@ class Jar{
   }
   blob(g,d,ink){
     const k=d.a.dark!==false,P=d.p;g.beginPath();P.forEach((q,i)=>{const b=P[(i+1)%JN],x=(q.x+b.x)/2,y=(q.y+b.y)/2;i?g.quadraticCurveTo(q.x,q.y,x,y):g.moveTo(x,y)});g.quadraticCurveTo(P[0].x,P[0].y,(P[0].x+P[1].x)/2,(P[0].y+P[1].y)/2);g.closePath();
-    g.fillStyle=k?'#000':'#fff';g.fill();g.lineWidth=2.4;g.strokeStyle=ink;g.stroke();
+    g.fillStyle=k?'#000':'#fff';g.fill();const v=camOf(d.key);if(v){let rx=1,ry=1;for(const q of P){rx=Math.max(rx,Math.abs(q.x-d.cx));ry=Math.max(ry,Math.abs(q.y-d.cy))}g.save();g.clip();camFill(g,v,d.cx,d.cy,rx,ry);g.restore()}g.lineWidth=2.4;g.strokeStyle=ink;g.stroke();if(v)return;
     const W=P.map(q=>[Math.atan2(q.y-d.cy,q.x-d.cx),Math.hypot(q.x-d.cx,q.y-d.cy)]).sort((a,b)=>a[0]-b[0]), far=a=>{let i=W.findIndex(w=>w[0]>a);if(i<0)i=0;const u=W[(i+JN-1)%JN],v=W[i];let s=v[0]-u[0],f=a-u[0];if(s<=0)s+=2*Math.PI;if(f<0)f+=2*Math.PI;return u[1]+(v[1]-u[1])*Math.min(1,f/s)};
     const S=SHAPES[d.a.shape]||SHAPES[0];g.beginPath();S.r.forEach((v,i)=>{if(i%2)return;const a=i*TAU/PTS,x=v*Math.cos(a),y=S.dy+v*Math.sin(a),t=wrap(Math.atan2(y,x)+d.rot),m=Math.hypot(x,y)/50*far(t);i?g.lineTo(d.cx+m*Math.cos(t),d.cy+m*Math.sin(t)):g.moveTo(d.cx+m*Math.cos(t),d.cy+m*Math.sin(t))});g.closePath();g.lineWidth=d.R*.12;g.strokeStyle=k?'#fff':'#000';g.stroke();
     g.globalAlpha=.85;g.lineWidth=1.6;g.beginPath();for(let i=0;i<=5;i++){const a=-2.6+i*.11,m=far(a)*.8;i?g.lineTo(d.cx+m*Math.cos(a),d.cy+m*Math.sin(a)):g.moveTo(d.cx+m*Math.cos(a),d.cy+m*Math.sin(a))}g.stroke();g.globalAlpha=1;
@@ -3522,10 +3542,12 @@ JAR={
   has:id=>room_.some(p=>p.acct===id)||jar?.in.some(d=>d.id===id&&!d.out),
   room:()=>$('jarbox').offsetHeight+22,
   tick(dt){
-    jarShow();babies();if(sea?.jarHit)sea.guests=jar.in.filter(d=>!d.out).map(d=>({a:d.a,amp:d.amp||0,o:d}));for(const d of jar.in)d.amp=levelOf(d.key);if(!calm.matches||jar.in.some(d=>d.t<3))jar.step(Math.min(dt,.034)||.016);
+    jarShow();babies();if(sea?.jarHit)sea.guests=jar.in.filter(d=>!d.out).map(d=>({a:d.a,amp:d.amp||0,o:d,cam:camOf(d.key)}));camsBeat();for(const d of jar.in)d.amp=levelOf(d.key);if(!calm.matches||jar.in.some(d=>d.t<3))jar.step(Math.min(dt,.034)||.016);
     const c=$('jarc'),k=Math.min(2,devicePixelRatio||1),w=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(w){if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),z=w/160;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(z,0,0,z,w/2,h-z*132);jar.paint(g,wetInk,paper)}
     for(const li of $('talkers').children)bars(li);
   },
+  /* the camera droplet under the finger */
+  camAt(e){if(!myPeer||!jar)return null;let x,y;if(sea?.jarHit){[x,y]=seaAtXY(e);return jar.in.find(d=>!d.out&&d.at&&camOf(d.key)&&Math.hypot(x-d.at[0],y-d.at[1])<d.at[2])||null}const q=$('jarc').getBoundingClientRect(),z=q.width/160;if(!z)return null;x=(e.clientX-q.left-q.width/2)/z;y=(e.clientY-q.bottom)/z+132;return jar.in.find(d=>!d.out&&camOf(d.key)&&Math.hypot(x-d.cx,y-d.cy)<d.R*1.1)||null},
   over(e){if(sea?.jarHit)return sea.jarHit(...seaAtXY(e));const q=$('jar').getBoundingClientRect();return e.clientX>q.left-34&&e.clientX<q.right+34&&e.clientY>q.top-44&&e.clientY<q.bottom+16},
   near(e){const v=e&&this.over(e);if(jar)jar.near=v?1:0;$('jarbox').classList.toggle('near',!!v)},
   /* a droplet let go over the jar: it falls in, and that person joins */
@@ -3561,7 +3583,7 @@ function roster(){
   $('talkers').querySelectorAll('li').forEach(e=>{if(!room_.some(p=>p.peer===e.dataset.peer)){e.dataset.peer='';play(e,[{opacity:1},{opacity:0}],180,()=>e.remove())}});
   for(const p of[...room_].sort((a,b)=>(b.peer===myPeer)-(a.peer===myPeer))){
     let e=$('talkers').querySelector(`[data-peer="${CSS.escape(p.peer)}"]`);const me=p.peer===myPeer;
-    if(!e){e=document.createElement('li');e.dataset.peer=p.peer;e.innerHTML=`${logo(accts[p.acct])}<canvas></canvas>${me?'<button type="button" data-mute></button><button type="button" data-bye aria-label="Leave the call" title="Leave">'+BYE+'</button>':'<i></i>'}`;$('talkers').append(e);play(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],280)}
+    if(!e){e=document.createElement('li');e.dataset.peer=p.peer;e.innerHTML=`${logo(accts[p.acct])}<canvas></canvas>${me?'<button type="button" data-mute></button><button type="button" data-cam></button><button type="button" data-bye aria-label="Leave the call" title="Leave">'+BYE+'</button>':'<i></i>'}`;$('talkers').append(e);play(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],280)}
     e.title=nameOf(p.acct);e.classList.toggle('mute',!!p.mute);
     if(me){const b=e.querySelector('[data-mute]');b.innerHTML=muted?OFF:ON;b.setAttribute('aria-label',muted?'Unmute':'Mute');b.title=muted?'Unmute':'Mute';b.setAttribute('aria-pressed',muted)}else e.querySelector('i').innerHTML=p.mute?OFF:'';
     if(!jar?.in.some(d=>d.key===p.peer&&!d.out)){jarShow();const w=me&&jar.in.find(d=>d.key==='wait'&&d.id===p.acct&&!d.out);if(w)w.key=p.peer;else jar.add(face_(p.acct),p.peer).id=p.acct}
@@ -3570,6 +3592,7 @@ function roster(){
   if(sea)for(const d of[...sea.drops])if(!d.a.baby&&room_.some(p=>p.acct===d.a.id)){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}
   $('t-mute').hidden=!myPeer;$('t-mute').innerHTML=muted?OFF:ON;$('t-mute').setAttribute('aria-pressed',muted);$('t-mute').title=muted?'Unmute':'Mute';$('t-mute').setAttribute('aria-label',muted?'Unmute':'Mute');
   $('jar').setAttribute('aria-label',myPeer?'Play a game in the jar':room_.length?`Join the voice jar, ${room_.length} inside`:'Join the voice jar');
+  camLook();
 }
 /* the relay carries the sound when two networks won't talk straight to each other. Without it a call still tries the direct way */
 const STUN=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];let ice_=null, iceAt=0;
@@ -3597,21 +3620,22 @@ function micAsk(){
     };ask(false);
   });
 }
-function micHow(){
+function micHow(w='Microphone'){
   const u=navigator.userAgent, ios=/iPhone|iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
-  if(ios)return/CriOS|FxiOS|EdgiOS/.test(u)?'Open your phone’s Settings, find this browser in the list of apps, and turn on Microphone. Then refresh this page.':'Open the page menu in the address bar, choose Website Settings, and set Microphone to Allow. Then refresh this page.';
-  if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg/.test(u))return'In the menu bar choose Safari, then Settings for this website, and set Microphone to Allow. Then refresh this page.';
-  return'Press the icon beside the web address, and turn on Microphone. Then refresh this page.';
+  if(ios)return/CriOS|FxiOS|EdgiOS/.test(u)?'Open your phone’s Settings, find this browser in the list of apps, and turn on '+w+'. Then refresh this page.':'Open the page menu in the address bar, choose Website Settings, and set '+w+' to Allow. Then refresh this page.';
+  if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg/.test(u))return'In the menu bar choose Safari, then Settings for this website, and set '+w+' to Allow. Then refresh this page.';
+  return'Press the icon beside the web address, and turn on '+w+'. Then refresh this page.';
 }
-function micCard(title,text,ask){
-  const C=$('micask');C.innerHTML=`<p><b>${title}</b><small>${text}</small></p><div><button type="button" data-no>Not now</button><button type="button" data-ask>${title[0]==='T'?'Turn on mic':'Ask again'}</button></div>`;
-  C.querySelector('[data-ask]').onclick=()=>{micHide();ask(true)};C.querySelector('[data-no]').onclick=()=>micStop?.();
+let cardNo=null;
+function micCard(title,text,ask,no=()=>micStop?.()){
+  const C=$('micask');cardNo=no;C.setAttribute('aria-label',title);C.innerHTML=`<p><b>${title}</b><small>${text}</small></p><div><button type="button" data-no>Not now</button><button type="button" data-ask>${title[0]==='T'?'Turn on mic':'Ask again'}</button></div>`;
+  C.querySelector('[data-ask]').onclick=()=>{micHide();ask(true)};C.querySelector('[data-no]').onclick=()=>no();
   C.hidden=false;let r=$('jar').getBoundingClientRect();if(locked&&sea?.jarHit){const f=seaFit(),b=sea.jarRect;r={left:(f.dx+b[0]*f.z)/f.k,width:(b[2]-b[0])*f.z/f.k,bottom:(f.dy+b[3]*f.z)/f.k}}else if(!r.width)r={left:0,width:innerWidth,bottom:innerHeight*.4};
   const w=C.offsetWidth,h=C.offsetHeight;C.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';C.style.top=Math.max(12,Math.min(innerHeight-h-12,r.bottom+14))+'px';
   play(C,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],220);C.querySelector('[data-ask]').focus({preventScroll:true});
 }
 const micHide=()=>{$('micask').hidden=true};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('micask').hidden){e.stopPropagation();e.preventDefault();micStop?.()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('micask').hidden){e.stopPropagation();e.preventDefault();cardNo?.()}},true);
 async function joinJar(quiet){
   if(myPeer||joining)return;joining=true;const me=pid, n=++joinN, ice=relay();let got;
   try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};got=await micAsk();await ice}
@@ -3620,34 +3644,87 @@ async function joinJar(quiet){
   mic={stream:got};mic.ear=listen(mic.stream);muted=!!quiet;mic.stream.getTracks().forEach(t=>{t.enabled=!muted});askIn();
 }
 function leaveJar(quiet){
-  joining=false;asked=0;joinN++;clearTimeout(joinT);micStop?.();if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
+  joining=false;asked=0;joinN++;clearTimeout(joinT);micStop?.();camStop();if(!quiet&&myPeer)store.raw({op:'room',on:false});room_=room_.filter(p=>p.peer!==myPeer);myPeer=null;
   for(const k in calls)hang(k);mic?.stream.getTracks().forEach(t=>t.stop());mic?.ear?.s.disconnect();mic=null;roster();gameRoom();
 }
 function hang(k){const c=calls[k];if(!c)return;delete calls[k];c.pc.close();c.ear?.s.disconnect();c.out?.remove()}
 /* one direct line to each other person. The one with the larger id starts it. */
-function call(k){
+function call(k,first){
   const pc=new RTCPeerConnection({iceServers:ice_||STUN}), c=calls[k]={pc,held:[]};
   c.dc=pc.createDataChannel('games',{negotiated:true,id:7});c.dc.onmessage=e=>{try{gameIn(k,JSON.parse(e.data))}catch(x){console.warn(x)}};
   for(const t of mic.stream.getTracks())pc.addTrack(t,mic.stream);
+  /* a place for the picture is made at the start, so a camera can come and go without setting the call up again */
+  if(first){c.vt=pc.addTransceiver('video',{direction:'sendrecv',streams:[mic.stream]});camPut(c)}
   pc.onicecandidate=e=>{if(e.candidate)store.raw({op:'sig',to:k,d:{ice:e.candidate.toJSON()}})};
-  pc.ontrack=e=>{const s=e.streams[0]||new MediaStream([e.track]);c.out?.remove();c.out=new Audio();c.out.autoplay=true;c.out.srcObject=s;c.out.hidden=true;document.body.append(c.out);c.out.play().catch(()=>{});c.ear=listen(s)};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;callSay('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks calls.')}}};
+  pc.ontrack=e=>{const s=new MediaStream([e.track]);if(e.track.kind==='video'){c.vs=s;return camLook()}c.out?.remove();c.out=new Audio();c.out.autoplay=true;c.out.srcObject=s;c.out.hidden=true;document.body.append(c.out);c.out.play().catch(()=>{});c.ear=listen(s)};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'&&calls[k]===c){camPut(c);camTell(k)}if(pc.connectionState==='failed'&&calls[k]===c){if(!c.told){c.told=true;callSay('Couldn’t connect the sound with '+nameOf(room_.find(p=>p.peer===k)?.acct)+'. One of the networks blocks calls.')}}};
   return c;
 }
 async function signal(k,d){
-  if(d?.g)return gameIn(k,d.g);if(!myPeer||!mic||!d)return;const c=calls[k]||call(k), pc=c.pc;
+  if(d?.g)return gameIn(k,d.g);if(!myPeer||!mic||!d)return;if('cam'in d){if(calls[k]){calls[k].cam=!!d.cam;camLook()}return}const c=calls[k]||call(k), pc=c.pc;
   try{
-    if(d.sdp){await pc.setRemoteDescription(d.sdp);for(const i of c.held.splice(0))await pc.addIceCandidate(i);if(d.sdp.type==='offer'){await pc.setLocalDescription();store.raw({op:'sig',to:k,d:{sdp:pc.localDescription}})}}
+    if(d.sdp){await pc.setRemoteDescription(d.sdp);for(const i of c.held.splice(0))await pc.addIceCandidate(i);if(d.sdp.type==='offer'){if(!c.vt&&(c.vt=pc.getTransceivers().find(t=>t.receiver.track.kind==='video'))){c.vt.direction='sendrecv';camPut(c)}await pc.setLocalDescription();store.raw({op:'sig',to:k,d:{sdp:pc.localDescription}})}}
     else if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.held.push(d.ice)}
   }catch(e){console.warn(e)}
 }
 function setRoom(who){
   room_=who;if(myPeer&&!who.some(p=>p.peer===myPeer))return leaveJar(true);
-  if(myPeer){for(const k in calls)if(!who.some(p=>p.peer===k))hang(k);for(const p of who)if(p.peer!==myPeer&&!calls[p.peer]&&myPeer>p.peer){const c=call(p.peer);c.pc.setLocalDescription().then(()=>store.raw({op:'sig',to:p.peer,d:{sdp:c.pc.localDescription}}))}}
+  if(myPeer){for(const k in calls)if(!who.some(p=>p.peer===k))hang(k);for(const p of who)if(p.peer!==myPeer&&!calls[p.peer]&&myPeer>p.peer){const c=call(p.peer,true);c.pc.setLocalDescription().then(()=>store.raw({op:'sig',to:p.peer,d:{sdp:c.pc.localDescription}}))}}
   roster();gameRoom();
 }
-$('jar').onclick=()=>{if(myPeer)return $('arcade').hidden?arcadeOpen($('jar')):arcadeClose();if(joining||!accts[at]?.salt)return;const d=sea?.drops.find(x=>x.a.id===at);if(d){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}jarShow();jar.add(face_(at),'wait').id=at;goIn(at)};
+/* ---------- the camera. It is off until its button is pressed, and only people in the call get the picture. While it is on, your droplet is your picture ---------- */
+const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.500h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM15 11l6-3.500v9L15 13"></path>', CAMOFF=CAM+'<path d="M4 4l16 16"></path></svg>', CAMON=CAM+'</svg>';
+let cam=null, camN=0, camWait=false;const figs={};
+const camOn=k=>k===myPeer?!!cam:!!calls[k]?.cam;
+/* the running video of someone in the call, or null */
+function camOf(k){if(!k||k==='wait'||!camOn(k))return null;const v=figs[k===myPeer?'me':k]?.v;return v&&v.readyState>1&&v.videoWidth?v:null}
+/* fills a space with the middle of the picture. Your own is a mirror */
+function camFill(g,v,x,y,rx,ry=rx){const w=v.videoWidth,h=v.videoHeight,k=Math.max(2*rx/w,2*ry/h)*1.02;g.save();g.translate(x,y);if(v.flip)g.scale(-1,1);g.drawImage(v,-w*k/2,-h*k/2,w*k,h*k);g.restore()}
+const camTell=k=>store.raw({op:'sig',to:k,d:{cam:!!cam}});
+async function camPut(c){
+  if(!c.vt)return;try{const s=c.vt.sender,t=cam?.track||null;if(s.track!==t)await s.replaceTrack(t);const p=s.getParameters();if(t&&p.encodings?.[0]&&p.encodings[0].maxBitrate!==7e5){p.encodings[0].maxBitrate=7e5;await s.setParameters(p)}}catch(e){console.warn(e)}
+}
+async function camFlip(){
+  if(!mic)return;if(cam||camWait)return camStop();
+  const n=++camN;camWait=true;let s;
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})}
+  catch(e){
+    if(n!==camN)return;camWait=false;
+    if(e?.name==='NotAllowedError'||e?.name==='SecurityError')return micCard('Your browser is blocking the camera',micHow('Camera'),camFlip,micHide);
+    return callSay(e?.name==='NotFoundError'||e?.name==='OverconstrainedError'?'No camera was found.':'Your camera didn’t start. Close other apps that use it and try again.');
+  }
+  if(n!==camN||!mic)return s.getTracks().forEach(t=>t.stop());
+  camWait=false;const t=s.getVideoTracks()[0];cam={stream:s,track:t};t.onended=()=>{if(cam?.track===t){camStop();callSay('Your camera stopped.')}};
+  for(const k in calls){camPut(calls[k]);camTell(k)}camLook();
+}
+function camStop(){camN++;camWait=false;const c=cam;if(!c)return;cam=null;c.track.stop();for(const k in calls){camPut(calls[k]);camTell(k)}camLook()}
+/* everything on the page that shows whose camera is on */
+function camLook(){
+  const on=!!cam, l=myPeer?room_:[], any=l.some(p=>camOn(p.peer)), keep=new Set();
+  for(const b of document.querySelectorAll('[data-cam]')){b.innerHTML=on?CAMON:CAMOFF;b.title=on?'Turn your camera off':'Turn your camera on';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',on)}
+  $('t-cam').hidden=!myPeer;{const b=$('cams-mute');b.innerHTML=muted?OFF:ON;b.title=muted?'Unmute':'Mute';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',muted)}
+  for(const p of l){
+    const me=p.peer===myPeer,k=me?'me':p.peer,src=me?cam?.stream:calls[k]?.vs, f=figs[k]??=(()=>{const f=document.createElement('figure');f.innerHTML='<div class="drop"><video playsinline muted></video></div><figcaption></figcaption>';f.v=f.querySelector('video');f.v.muted=true;f.v.flip=me;f.classList.toggle('me',me);$('cams-row').append(f);return f})();keep.add(k);
+    if(f.who!==p.acct){f.who=p.acct;f.querySelector('.ava')?.remove();f.firstElementChild.insertAdjacentHTML('beforeend',logo(accts[p.acct]));f.lastElementChild.textContent=nameOf(p.acct)}
+    const was=f.v.srcObject;if((src||null)!==was)f.v.srcObject=src||null;if(src&&camOn(p.peer)&&(f.v.paused||src!==was))f.v.play().catch(()=>{});f.classList.toggle('off',!camOn(p.peer));
+  }
+  for(const k in figs)if(!keep.has(k)){figs[k].v.srcObject=null;figs[k].remove();delete figs[k]}
+  if(any!==$('jarbox').classList.contains('cams')){$('jarbox').classList.toggle('cams',any)}if(jar&&calm.matches)for(const d of jar.in)if(!d.out)d.t=0; /* with less movement the jar stands still, so let it settle at the new sizes */
+  if(!any)camsShut();else if($('cams').classList.contains('open'))camsFit();
+}
+/* ---- the big view: everyone in the call, as large as the window allows */
+function camsFit(){
+  const n=Object.keys(figs).length, w=innerWidth-32, h=innerHeight-104;let d=0,m=1;for(let k=1;k<=n;k++){const r=Math.ceil(n/k),s=Math.min((w-24*(k-1))/k,(h-12*(r-1))/r-30,620);if(s>d){d=s;m=k}}
+  const R=$('cams-row');R.style.setProperty('--d',Math.floor(d*.96)+'px');R.style.maxWidth=Math.ceil(m*d+24*(m-1))+'px';
+}
+function camsOpen(){const C=$('cams');if(C.classList.contains('open')||!$('jarbox').classList.contains('cams'))return;arcadeClose();C.classList.add('open');C.inert=false;camsFit();play(C,[{opacity:0},{opacity:1}],220);$('cams-in').focus({preventScroll:true})}
+function camsShut(){const C=$('cams');if(!C.classList.contains('open'))return;C.classList.remove('open');C.inert=true;for(const k in figs)figs[k].style.scale=''}
+function camsBeat(){if(!$('cams').classList.contains('open')||calm.matches)return;for(const k in figs)figs[k].style.scale=1+Math.min(.04,levelOf(k==='me'?myPeer:k)*.4)}
+$('cams-go').onclick=camsOpen;$('cams-in').onclick=$('cams-row').onclick=camsShut;addEventListener('resize',()=>{if($('cams').classList.contains('open'))camsFit()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cams').classList.contains('open')&&$('micask').hidden){e.stopPropagation();e.preventDefault();camsShut();$('cams-go').focus({preventScroll:true})}},true);
+$('jar').onclick=e=>{if(myPeer&&e.clientX&&JAR.camAt(e))return camsOpen();if(myPeer)return $('arcade').hidden?arcadeOpen($('jar')):arcadeClose();if(joining||!accts[at]?.salt)return;const d=sea?.drops.find(x=>x.a.id===at);if(d){sea.grab(d);sea.drops=sea.drops.filter(x=>x!==d)}jarShow();jar.add(face_(at),'wait').id=at;goIn(at)};
 $('t-mute').onclick=()=>$('talkers').querySelector('[data-mute]')?.click();$('b-lock').addEventListener('click',()=>leaveJar());
+$('cams-mute').onclick=()=>$('t-mute').click();document.addEventListener('click',e=>{if(e.target.closest?.('[data-cam]'))camFlip()});
 $('talkers').onclick=e=>{if(e.target.closest('[data-bye]'))leaveJar();else if(e.target.closest('[data-mute]')){muted=!muted;mic?.stream.getTracks().forEach(t=>{t.enabled=!muted});store.raw({op:'room',on:true,mute:muted})}};
 addEventListener('pagehide',()=>{if(!myPeer)return;try{sessionStorage.setItem('injar',JSON.stringify({id:pid,at:Date.now(),muted}))}catch{}leaveJar()});
 
